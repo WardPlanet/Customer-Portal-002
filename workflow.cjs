@@ -1055,9 +1055,13 @@
     if (v.status === STATUS.DRAFT || v.status === STATUS.SENT_BACK) { actions.push('edit'); if (!pendingImport) { actions.push('submit'); } if (page.liveVersion && (lead || isMine(page, actor) || v.author === actor.name)) { actions.push('discard'); } }
     if ((v.status === STATUS.DRAFT || v.status === STATUS.SENT_BACK || v.status === STATUS.SUBMITTED) && canPublishDirectly(actor, team, page) && !pendingImport) { actions.push('publish'); }
     if (v.status === STATUS.SUBMITTED) {
-      // Locked for its owner until the team lead decides: no edit, no withdraw. The lead can still edit it, take it back, publish it or send it back.
+      // Locked for its owner until the team lead decides: no edit. The owner can cancel the review (withdraw); the lead can also edit it, take it back, publish it or send it back.
       if (lead) { actions.push('edit', 'withdraw', 'approve', 'send_back'); }
-      else if (isReviewerOf(page, actor, team)) { actions.push('approve', 'send_back'); }
+      else {
+        if (isReviewerOf(page, actor, team)) { actions.push('approve', 'send_back'); }
+        // The person who submitted it can cancel the review: it goes back to a draft they can edit
+        if (v.submittedBy === actor.name) { actions.push('withdraw'); }
+      }
     }
     var restorable = v.status === STATUS.SUPERSEDED || v.status === STATUS.UNPUBLISHED;
     if (restorable && !workingVersion(page)) { actions.push('restore'); }
