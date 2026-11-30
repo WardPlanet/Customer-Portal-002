@@ -208,6 +208,27 @@ function cleanResult(raw) {
   };
 }
 
+// Suggestions (and flagged points) for a page that has already been built, as in a batch upload where the layout was done separately.
+// Same rules, style guide and limits as a single-document import; the page is never changed.
+export async function suggestForPage(page) {
+  var guidelines = await readImportGuidelines();
+  var styleGuide = await readStyleGuide();
+  var team = await readTeam().catch(function () { return null; });
+  var shown = cleanResult({ title: page && page.title, description: page && page.description, blocks: page && page.blocks });
+  var task = [
+    'The page below has ALREADY been built from the document. Do not rebuild it and do not change it.',
+    'Reply with ONLY a JSON object: { "review_notes": [...], "suggestions": [...] }, following the rules above for "review_notes" and "suggestions".',
+    'Block numbers in "target", "sources" and "original" count the blocks below from 1.',
+    '',
+    '<page>',
+    JSON.stringify({ title: shown.title, description: shown.description, blocks: shown.blocks }),
+    '</page>'
+  ].join('\n');
+  var raw = await askForJson([{ type: 'text', text: buildInstructions(guidelines, styleGuide, team) + '\n\n' + task }], 'default');
+  var result = cleanResult({ blocks: [], review_notes: raw && raw.review_notes, suggestions: raw && raw.suggestions });
+  return { review_notes: result.review_notes, suggestions: result.suggestions };
+}
+
 export async function importDocument(buffer, filename) {
   var guidelines = await readImportGuidelines();
   var styleGuide = await readStyleGuide();

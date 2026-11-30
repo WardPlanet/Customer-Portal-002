@@ -1618,8 +1618,8 @@
           deleteCell.appendChild(locked);
         } else if (p.importPending && p.workingVersion) {
           // A batch-uploaded draft nobody has opened yet: Review opens it with the import notes, and only then can it be submitted or published
-          var reviewImportButton = button('Review/Edit import', 'row-btn row-btn-main', function () { location.hash = '#/edit/' + p.id + '/' + p.workingVersion.n; });
-          reviewImportButton.setAttribute('aria-label', 'Review the import of ' + p.title + ' before submitting it');
+          var reviewImportButton = button('Review Imported Document', 'row-btn row-btn-main', function () { location.hash = '#/edit/' + p.id + '/' + p.workingVersion.n; });
+          reviewImportButton.setAttribute('aria-label', 'Review the imported document ' + p.title + ' before submitting it');
           reviewImportButton.title = 'Opens the editor to review and edit the imported draft before submitting it.';
           deleteCell.appendChild(reviewImportButton);
         } else {

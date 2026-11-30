@@ -5404,6 +5404,42 @@
       setStatus('Draft not saved yet', false);
     }
 
+    /* ----- Used by batch import (batch.js): suggestions for a page that was built without the AI's help ----- */
+    // The same suggestions (and flagged points) a single-document import gives, for a page already laid out: title and description to add,
+    // copy to fix, leftovers to remove, sections to combine. The page itself is never changed. Resolves to { suggestions, review_notes }, or
+    // { suggestions: [], review_notes: [] } when the AI cannot be reached (the batch still creates the draft).
+    async function suggestForResult(result) {
+      var empty = { suggestions: [], review_notes: [] };
+      try {
+        var page = { title: result.title || '', description: result.description || '', blocks: result.blocks || [] };
+        var reply;
+        if (aiMode === 'server') {
+          var response = await fetch('/api/import/suggestions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page: page }) });
+          if (!response.ok) { return empty; }
+          reply = (await response.json()).result;
+        } else {
+          var sample = await getSample();
+          if (!sample || !window.IMPORT_INSTRUCTIONS) { return empty; }
+          var prompt = window.IMPORT_INSTRUCTIONS + NL + NL +
+            'The page below has ALREADY been built from the document. Do not rebuild it and do not change it. Reply with ONLY a JSON object: { "review_notes": [...], "suggestions": [...] }, following the rules above for "review_notes" and "suggestions". Block numbers in "target", "sources" and "original" count the blocks below from 1.' +
+            NL + NL + '<page>' + NL + JSON.stringify(page) + NL + '</page>';
+          reply = await sample.json(prompt, { modelTier: 'default', skipStyleGuide: true });
+        }
+        var cleaned = {
+          suggestions: (Array.isArray(reply && reply.suggestions) ? reply.suggestions : []).filter(function (item) { return item && typeof item === 'object'; }).slice(0, 12),
+          review_notes: (Array.isArray(reply && reply.review_notes) ? reply.review_notes : []).map(function (note) { return String(note || '').trim(); }).filter(Boolean)
+        };
+        // As in a single import: a missing title or description is always suggested
+        var sample2 = await getSample();
+        if (sample2) {
+          var forOpeners = { title: page.title, description: page.description, blocks: page.blocks, suggestions: cleaned.suggestions };
+          await addMissingOpeners(forOpeners, sample2);
+          cleaned.suggestions = forOpeners.suggestions;
+        }
+        return cleaned;
+      } catch (error) { return empty; }
+    }
+
     /* ----- Used by batch import (batch.js): converting without touching the editor screen ----- */
     async function convertFile(file) {
       var sample = await getSample();
@@ -5478,6 +5514,7 @@
       getImportRecord: function () { return importRecord ? JSON.parse(JSON.stringify(importRecord)) : null; },
       // A batch-uploaded draft opened for the first time: the same bars as straight after an individual upload (the AI's suggestions to accept
       // or dismiss, and the points to check). The record the library already holds is continued, so the choices are saved with it.
+      suggestForResult: suggestForResult,
       showImportNotes: function (record) {
         if (!record) { return; }
         importRecord = { source: record.source || '', importedAt: record.importedAt || '', points: (record.points || []).map(function (p) { return { text: p.text }; }), suggestions: [] };

@@ -12,7 +12,7 @@ import path from 'node:path';
 import express from 'express';
 import { here } from './config.js';
 import { AiError, askForJson, hasApiKey } from './ai.js';
-import { importDocument } from './importer.js';
+import { importDocument, suggestForPage } from './importer.js';
 import { readStyleGuide, stylePreamble, readClientReplyGuidelines } from './guidelines.js';
 import { readTeam } from './teams.js';
 import { migrateFlatDrafts, registerLibraryRoutes, purgeTrash, queueExpiryEmails, queueTrashWarnings } from './library.js';
@@ -190,6 +190,17 @@ app.post('/api/import', express.raw({ type: () => true, limit: '25mb' }), async 
   }
   try {
     res.json({ result: await importDocument(req.body, filename) });
+  } catch (error) {
+    sendAiError(res, error);
+  }
+});
+
+// Suggestions for a page that was built without the AI's help (batch uploads): the same suggestions a single-document import gives
+app.post('/api/import/suggestions', async function (req, res) {
+  try {
+    var page = req.body && req.body.page;
+    if (!page || typeof page !== 'object') { return sendError(res, 400, 'bad_request', 'Send { page: { title, description, blocks } }.'); }
+    res.json({ result: await suggestForPage(page) });
   } catch (error) {
     sendAiError(res, error);
   }
