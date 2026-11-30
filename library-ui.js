@@ -4845,7 +4845,6 @@
     main.appendChild(backRow);
     var bar = el('div', 'preview-bar');
     var publicMode = !!(window.Store.isPublicMode && window.Store.isPublicMode());
-    if (!detail.page.liveVersion) { bar.appendChild(el('span', 'pill pill-internal', 'Not live yet')); }
     // Staff see the visibility and when the page was last updated in the side column, above Contacts. A signed-out visitor
     // (the Public view) has only "Updated ..." here. When it was updated is always in days: today, yesterday, 2 days ago.
     // A signed-out visitor (the Public view) sees no update date.
@@ -4895,6 +4894,8 @@
               eyebrowUpdated.appendChild(el('strong', '', pageExpiry.text));
             }
           }
+          // A page that is not live yet says what it is (Draft, In review, Sent back) just to the left of Internal / Public
+          if (!detail.page.liveVersion && STATE_LABELS[detail.page.state]) { eyebrowDetails.appendChild(badge(STATE_LABELS[detail.page.state])); }
           eyebrowDetails.appendChild(visibilityPill(detail.page.visibility));   // "Updated ..." first, then Public / Internal at the far right
           eyebrowRow.appendChild(eyebrowDetails);
         }
