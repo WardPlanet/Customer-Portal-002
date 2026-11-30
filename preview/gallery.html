@@ -1,0 +1,262 @@
+<div class="pv-top">
+  <div class="pv-top-inner pv-wrap">
+    <h1>Wiki Style Preview</h1>
+    <div class="pv-status" id="pv-status" role="status">Loading</div>
+    <div class="pv-seg" role="group" aria-label="Theme">
+      <button type="button" data-theme-choice="device" aria-pressed="true">Device</button>
+      <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+    </div>
+    <button type="button" class="pv-btn" id="pv-reset-all">Reset all</button>
+    <button type="button" class="pv-btn is-main" id="pv-export-open">Export changes</button>
+  </div>
+</div>
+
+<div class="pv-layout pv-wrap">
+  <aside class="pv-controls" id="pv-controls" aria-label="Design controls"></aside>
+
+  <main class="pv-gallery">
+
+    <section class="pv-section" id="intro">
+      <h2>How to use this</h2>
+      <p class="pv-sub">Every element below is drawn with the wiki's real style sheet, so what you see is what the wiki looks like. Use the controls on the left to change colours, type, corners and spacing; the page updates as you go, and a dot marks anything you have changed. Switch between Light and Dark at the top. Add a note under any section for things a slider cannot say. Your changes save by themselves, and Export changes gives a list to send back.</p>
+    </section>
+
+    <section class="pv-section" id="colours">
+      <h2>Colours</h2>
+      <p class="pv-sub">Each swatch is a colour setting. Change them in the left panel under Colours; the whole gallery follows. Borders and some tints are worked out from these, so they move too.</p>
+      <div class="pv-stage"><div class="pv-swatches" id="pv-swatches"></div></div>
+      <label class="pv-note"><span>Notes on colour</span><textarea data-note="colours" placeholder="For example: the blue feels too bright next to the navy."></textarea></label>
+    </section>
+
+    <section class="pv-section" id="type">
+      <h2>Type</h2>
+      <p class="pv-sub">Two typefaces: a sans for the interface and a serif for page titles and first-level headings on a live page. Sizes and line heights are named steps, so changing one changes every place that uses it.</p>
+      <div class="pv-stage">
+        <div>
+          <div class="pv-type-row"><div><code>--fs-4xl</code><br><small data-px="--fs-4xl"></small></div><div class="preview-title" style="font-size: var(--fs-4xl);">Page titles use the serif</div></div>
+          <div class="pv-type-row"><div><code>--fs-3xl</code><br><small data-px="--fs-3xl"></small></div><div style="font-size: var(--fs-3xl); font-weight: 700; color: var(--navy); line-height: var(--lh-tight);">Section headings in the sans</div></div>
+          <div class="pv-type-row"><div><code>--fs-2xl</code><br><small data-px="--fs-2xl"></small></div><div style="font-size: var(--fs-2xl); font-weight: 700; color: var(--text); line-height: var(--lh-tight);">Card headings and step titles</div></div>
+          <div class="pv-type-row"><div><code>--fs-xl</code><br><small data-px="--fs-xl"></small></div><div style="font-size: var(--fs-xl); color: var(--text); line-height: var(--lh-relaxed);">Larger body text and suggestions in the search box.</div></div>
+          <div class="pv-type-row"><div><code>--fs-lg</code><br><small data-px="--fs-lg"></small></div><div style="font-size: var(--fs-lg); color: var(--text); line-height: var(--lh-relaxed);">Names in the byline under a page title.</div></div>
+          <div class="pv-type-row"><div><code>--fs-md</code><br><small data-px="--fs-md"></small></div><div style="font-size: var(--fs-md); color: var(--text); line-height: var(--lh-relaxed);">Body text, buttons, inputs, list text, links. Most of the interface is set at this size, in regular, semibold and bold.</div></div>
+          <div class="pv-type-row"><div><code>--fs-xs</code><br><small data-px="--fs-xs"></small></div><div style="font-size: var(--fs-xs); color: var(--text-muted); line-height: var(--lh-normal);">Captions, hints, dates and counts, badges and pills, small buttons.</div></div>
+          <div class="pv-type-row"><div><code>Label</code><br><small>uppercase, xs</small></div><div class="field-label">Owner &nbsp; Visibility &nbsp; Linked member</div></div>
+        </div>
+        <div>
+          <p class="pv-cap">Line heights: tight (headings), normal (interface), relaxed (reading)</p>
+          <div class="pv-grid">
+            <p style="margin:0; font-size: var(--fs-2xl); font-weight: 700; line-height: var(--lh-tight); color: var(--text);">Tight. A heading that runs onto a second line so you can see the spacing between lines.</p>
+            <p style="margin:0; font-size: var(--fs-md); line-height: var(--lh-normal); color: var(--text);">Normal. Interface text that wraps onto a second line, such as a hint under a field or the description on a card, to show how tight the lines sit.</p>
+            <p style="margin:0; font-size: var(--fs-md); line-height: var(--lh-relaxed); color: var(--text);">Relaxed. Reading text on a live page, where a little more air between the lines helps. This sample is long enough to wrap onto a few lines.</p>
+          </div>
+        </div>
+      </div>
+      <label class="pv-note"><span>Notes on type</span><textarea data-note="type" placeholder="Typefaces, sizes, weights, anything that feels off."></textarea></label>
+    </section>
+
+    <section class="pv-section" id="buttons">
+      <h2>Buttons</h2>
+      <p class="pv-sub">Main actions are filled; secondary actions are outlined; row buttons are the small ones inside the library list. The greyed versions show how every unavailable button looks.</p>
+      <div class="pv-stage">
+        <div><p class="pv-cap">Main and secondary</p>
+          <div class="pv-row">
+            <button class="submit-btn" type="button">Publish</button>
+            <button class="submit-btn" type="button">Submit for approval</button>
+            <button class="secondary-btn" type="button">Save draft</button>
+            <button class="secondary-btn danger-btn" type="button">Delete draft</button>
+            <button class="primary-btn" type="button">Copy link</button>
+            <button class="secondary-link" type="button">Import document(s)</button>
+          </div>
+        </div>
+        <div><p class="pv-cap">Row buttons (in the library)</p>
+          <div class="pv-row">
+            <button class="row-btn row-btn-main" type="button">Review</button>
+            <button class="row-btn row-btn-main" type="button">Review Imported Document</button>
+            <button class="row-btn row-btn-go" type="button">Approve</button>
+            <button class="row-btn" type="button">Edit</button>
+            <button class="row-btn" type="button">Send back</button>
+            <button class="row-btn row-btn-danger" type="button">Delete</button>
+            <button class="row-btn" type="button">⋯</button>
+          </div>
+        </div>
+        <div><p class="pv-cap">Editor toolbar</p>
+          <div class="pv-row">
+            <button class="block-chip" type="button">Heading</button>
+            <button class="block-chip" type="button">Text</button>
+            <button class="block-chip" type="button">Step</button>
+            <button class="block-chip" type="button">Table</button>
+            <button class="block-chip ai-chip" type="button">AI assist</button>
+            <button class="link-btn" type="button">Remove link</button>
+          </div>
+        </div>
+        <div><p class="pv-cap">Greyed out (not available yet)</p>
+          <div class="pv-row">
+            <button class="submit-btn" type="button" aria-disabled="true">Publish</button>
+            <button class="secondary-btn" type="button" aria-disabled="true">Save draft</button>
+            <button class="secondary-btn danger-btn" type="button" aria-disabled="true">Delete draft</button>
+            <button class="block-chip ai-chip" type="button" aria-disabled="true">AI assist</button>
+            <span class="row-locked"><span class="row-locked-icon"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>In Review</span>
+          </div>
+        </div>
+      </div>
+      <label class="pv-note"><span>Notes on buttons</span><textarea data-note="buttons" placeholder="Sizes, fill, which should be loudest."></textarea></label>
+    </section>
+
+    <section class="pv-section" id="status">
+      <h2>Status, visibility and labels</h2>
+      <p class="pv-sub">Status badges say where a page is in its life. The Public and Internal pills sit beside "Updated" on a page and in the library. Red and yellow also mark expired and expiring pages.</p>
+      <div class="pv-stage">
+        <div><p class="pv-cap">Status</p>
+          <div class="pv-row">
+            <span class="badge badge-live">Live</span>
+            <span class="badge badge-draft">Draft</span>
+            <span class="badge badge-review">In review</span>
+            <span class="badge badge-sent-back">Sent back</span>
+            <span class="badge badge-unpublished">Unpublished</span>
+          </div>
+        </div>
+        <div><p class="pv-cap">Visibility</p>
+          <div class="pv-row">
+            <span class="pill pill-nowrap pill-internal"><span class="pill-icon"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Internal</span>
+            <span class="pill pill-nowrap pill-public"><span class="pill-icon"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>Public</span>
+          </div>
+        </div>
+        <div><p class="pv-cap">Expiry</p>
+          <div class="pv-row">
+            <span class="expiry-line"><span class="caution-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>Expires in 3 days</span>
+            <span class="expiry-line is-expired"><span class="caution-icon is-expired"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>Expired 45 days ago</span>
+          </div>
+        </div>
+        <div><p class="pv-cap">Avatars</p>
+          <div class="pv-row"><span class="avatar avatar-blue">SA</span><span class="avatar avatar-grey">MR</span></div>
+        </div>
+      </div>
+      <label class="pv-note"><span>Notes on status and labels</span><textarea data-note="status" placeholder="Colours, icons, wording."></textarea></label>
+    </section>
+
+    <section class="pv-section" id="fields">
+      <h2>Fields and controls</h2>
+      <p class="pv-sub">Page setup fields, search, toggles and chips. Greyed fields (Team, Reviewer, a locked Owner) share one look. A red field is a required choice that has not been made.</p>
+      <div class="pv-stage">
+        <div class="pv-grid">
+          <div class="prop"><span class="field-label">Owner</span><select class="select-field"><option>Scott Archer — Website Editor</option></select></div>
+          <div class="prop"><span class="field-label">Team (greyed out)</span><select class="select-field" disabled><option>Legwork Web Team</option></select></div>
+          <div class="prop"><span class="field-label">Visibility (required)</span><select class="select-field is-unassigned" id="visibility"><option>Choose visibility</option></select></div>
+          <div class="prop"><span class="field-label">Search</span><input class="lib-search" type="search" placeholder="Search published pages"></div>
+        </div>
+        <div class="pv-row">
+          <label class="toggle-check"><input type="checkbox" checked><span class="toggle-track" aria-hidden="true"></span><span class="toggle-text">Allow</span></label>
+          <label class="toggle-check"><input type="checkbox"><span class="toggle-track" aria-hidden="true"></span><span class="toggle-text">Requires review</span></label>
+          <button class="chip" type="button" aria-pressed="true">Selected chip</button>
+          <button class="chip" type="button" aria-pressed="false">Chip</button>
+        </div>
+      </div>
+      <label class="pv-note"><span>Notes on fields</span><textarea data-note="fields" placeholder="Height, borders, focus, the red required state."></textarea></label>
+    </section>
+
+    <section class="pv-section" id="bars">
+      <h2>Notice bars</h2>
+      <p class="pv-sub">The coloured bars at the top of the library and the import review. Red is expired, yellow is expiring soon, green is waiting for the lead, blue is information, orange is changes requested, and the dark red one is a deletion request. Each opens to a list.</p>
+      <div class="pv-stage">
+        <div class="lib-bar is-yellow"><button class="lib-bar-head" type="button"><span class="lib-bar-text">1 page expiring soon</span><span class="lib-bar-chevron">▾</span></button></div>
+        <div class="lib-bar is-red"><button class="lib-bar-head" type="button"><span class="lib-bar-text">2 pages expired</span><span class="lib-bar-chevron">▾</span></button></div>
+        <div class="lib-bar is-green"><button class="lib-bar-head" type="button"><span class="lib-bar-text">3 pages waiting for your review</span><span class="lib-bar-chevron">▾</span></button></div>
+        <div class="lib-bar is-orange"><button class="lib-bar-head" type="button"><span class="lib-bar-text">1 page sent back with changes requested</span><span class="lib-bar-chevron">▾</span></button></div>
+        <div class="lib-bar is-delete"><button class="lib-bar-head" type="button"><span class="lib-bar-text">1 page with a deletion request</span><span class="lib-bar-chevron">▾</span></button></div>
+        <div class="lib-bar is-blue"><button class="lib-bar-head" type="button" aria-expanded="true"><span class="lib-bar-chevron">▴</span><span class="lib-bar-text">AI suggestions · 1 to review · 2 style fixes applied automatically</span></button>
+          <div class="import-bar-body"><p class="import-suggestions-hint">The page keeps the document’s own wording. These are the AI’s ideas.</p>
+            <ul class="import-suggestions-list">
+              <li class="import-suggestion"><div class="import-suggestion-body"><div class="import-suggestion-head"><strong>Text</strong><span class="import-suggestion-reason">An out-of-date remnant</span></div>
+                <div class="import-suggestion-line"><span class="import-suggestion-label">Now</span><span class="import-suggestion-text">Last updated 2019</span></div>
+                <div class="import-suggestion-line"><span class="import-suggestion-label">Suggested</span><span class="import-suggestion-text">Remove this from the page</span></div></div>
+                <span class="import-suggestion-choices"><button class="row-btn is-remove" type="button">Remove</button><button class="import-suggestion-remove" type="button" aria-label="Dismiss">×</button></span></li>
+              <li class="import-suggestion"><div class="import-suggestion-body"><div class="import-suggestion-head"><strong>Text</strong><span class="import-suggestion-reason">Spelling</span></div>
+                <div class="import-suggestion-line"><span class="import-suggestion-label">Now</span><span class="import-suggestion-text">Send an e-mail to the manager</span></div>
+                <div class="import-suggestion-line"><span class="import-suggestion-label">Suggested</span><span class="import-suggestion-text">Send an email to the manager.</span></div></div>
+                <span class="import-suggestion-choices"><button class="row-btn is-replace" type="button">Replace</button><button class="import-suggestion-remove" type="button" aria-label="Dismiss">×</button></span></li>
+            </ul></div></div>
+      </div>
+      <label class="pv-note"><span>Notes on notice bars</span><textarea data-note="bars" placeholder="Colours, how loud each should be, the suggestion cards."></textarea></label>
+    </section>
+
+    <section class="pv-section" id="library">
+      <h2>Library list</h2>
+      <p class="pv-sub">The team's pages. The bar down the left edge shows status: green live, grey draft, blue in review, dark red deletion request. Expiring rows are tinted yellow and expired rows red.</p>
+      <div class="pv-stage"><div class="pv-scroll">
+        <table class="lib-table">
+          <thead><tr><th>Page</th><th>Status</th><th>Owner</th><th>Visibility</th><th>Updated</th><th></th></tr></thead>
+          <tbody>
+            <tr class="lib-row is-live"><td><a class="lib-page-link" href="#library">Refund policy</a><div class="lib-row-sub">Websites</div></td><td><span class="badge badge-live">Live</span></td><td><div class="owner-name">Scott Archer</div><div class="owner-role">Website Editor</div></td><td><span class="pill pill-nowrap pill-internal">Internal</span></td><td class="lib-date">60 days ago</td><td class="lib-row-actions"><button class="row-btn" type="button">Edit</button><button class="row-btn" type="button">⋯</button></td></tr>
+            <tr class="lib-row is-live is-expiring"><td><a class="lib-page-link" href="#library">Escalation guide</a><div class="lib-row-sub">Websites</div></td><td><span class="badge badge-live">Live</span></td><td><div class="owner-name">Mataya</div><div class="owner-role">Copywriter</div></td><td><span class="pill pill-nowrap pill-public">Public</span></td><td class="lib-date">175 days ago</td><td class="lib-row-actions"><button class="row-btn row-btn-main" type="button">Review</button><button class="row-btn" type="button">⋯</button></td></tr>
+            <tr class="lib-row is-live is-expired"><td><a class="lib-page-link" href="#library">Password reset</a><div class="lib-row-sub">Websites</div></td><td><span class="badge badge-live">Live</span></td><td><div class="owner-name">Scott Archer</div><div class="owner-role">Website Editor</div></td><td><span class="pill pill-nowrap pill-internal">Internal</span></td><td class="lib-date">225 days ago</td><td class="lib-row-actions"><button class="row-btn row-btn-main" type="button">Review</button><button class="row-btn" type="button">⋯</button></td></tr>
+            <tr class="lib-row is-draft"><td><a class="lib-page-link" href="#library">Chargebacks</a><div class="lib-row-sub">Websites</div></td><td><span class="badge badge-draft">Draft</span></td><td><div class="owner-name">Micah</div><div class="owner-role">Web Team Manager</div></td><td><span class="pill pill-nowrap pill-internal">Internal</span></td><td class="lib-date">today</td><td class="lib-row-actions"><button class="row-btn row-btn-publish" type="button">Submit for approval</button><button class="row-btn" type="button">Edit</button><button class="row-btn" type="button">⋯</button></td></tr>
+            <tr class="lib-row is-locked"><td><a class="lib-page-link" href="#library">Onboarding checklist</a><div class="lib-row-sub">Websites</div></td><td><span class="badge badge-review">In review</span></td><td><div class="owner-name">Molly</div><div class="owner-role">Web Designer</div></td><td><span class="pill pill-nowrap pill-internal">Internal</span></td><td class="lib-date">2 days ago</td><td class="lib-row-actions"><span class="row-locked">In Review</span><button class="row-btn" type="button">⋯</button></td></tr>
+            <tr class="lib-row is-live is-delete-requested"><td><a class="lib-page-link" href="#library">Old pricing</a><div class="lib-row-sub">Websites</div></td><td><span class="badge badge-live">Live</span> <span class="badge badge-delete">Deletion requested</span></td><td><div class="owner-name">Stephanie</div><div class="owner-role">SEM Manager</div></td><td><span class="pill pill-nowrap pill-internal">Internal</span></td><td class="lib-date">90 days ago</td><td class="lib-row-actions"><button class="row-btn" type="button">⋯</button></td></tr>
+          </tbody>
+        </table>
+      </div></div>
+      <label class="pv-note"><span>Notes on the library list</span><textarea data-note="library" placeholder="Row height, the left bars, tints, column weight."></textarea></label>
+    </section>
+
+    <section class="pv-section" id="cards">
+      <h2>Cards and panels</h2>
+      <p class="pv-sub">Search results, the landing page tiles, the Ask card on a live page, and a setup panel.</p>
+      <div class="pv-stage">
+        <div class="pv-grid">
+          <div class="public-card"><div class="public-card-body"><div class="public-card-title"><strong>Refund policy</strong> <span class="pill pill-nowrap pill-internal">Internal</span></div><p class="public-card-desc">How refunds work for clients, and who can approve one.</p><p class="search-owner">Owner: Scott Archer — Website Editor · Updated 2 months ago</p></div></div>
+          <a class="landing-tile" href="#cards"><span class="landing-tile-title">Escalation guide</span><span class="landing-tile-text">When and how to hand a client to a manager.</span><span class="landing-tile-more">View page →</span></a>
+        </div>
+        <section class="ask-card"><div class="ask-head"><h2 class="ask-title">Ask a question about this page</h2></div><div class="ask-form"><input class="ask-input" type="text" placeholder="Type your question"><button class="primary-btn ask-go" type="button">Ask</button></div><p class="ask-note">Answers come from this page only and can be wrong. Check the page before you rely on one.</p></section>
+        <section class="setup" style="max-width: 560px;"><div class="setup-head"><span class="section-label">Page setup</span></div>
+          <div class="prop"><span class="field-label">Owner</span><select class="select-field"><option>Scott Archer — Website Editor</option></select></div>
+          <div class="prop"><span class="field-label">Reviewer</span><select class="select-field" disabled><option>Micah — Web Team Manager</option></select></div></section>
+      </div>
+      <label class="pv-note"><span>Notes on cards and panels</span><textarea data-note="cards" placeholder="Padding, borders, shadows, the blue Ask card."></textarea></label>
+    </section>
+
+    <section class="pv-section" id="page">
+      <h2>A live page</h2>
+      <p class="pv-sub">How a published page reads: the department and status row, the title in the serif, the byline, a description, headings, steps, notes, a table and code.</p>
+      <div class="pv-stage" style="max-width: 860px;">
+        <div class="preview-eyebrow-row"><span class="preview-eyebrow">Legwork Web Team</span><span class="eyebrow-details"><span class="preview-updated">Updated 60 days ago</span><span class="badge badge-draft">Draft</span><span class="pill pill-nowrap pill-public"><span class="pill-icon"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>Public</span></span></div>
+        <h1 class="preview-title">Refund policy</h1>
+        <div class="contact-byline"><span class="byline-person"><span class="byline-name">Scott Archer</span><span class="byline-role">Website Editor</span></span><span class="byline-person"><span class="byline-name">Micah</span><span class="byline-role">Web Team Manager</span></span></div>
+        <p class="preview-description">How refunds work for clients, who can approve one, and how long it takes.</p>
+        <h2 class="preview-h">Overview</h2>
+        <p class="preview-p">Refunds are issued within ten working days of the request, once the form has been checked by the support team and approved by a manager.</p>
+        <div class="preview-step"><span class="preview-step-number">1</span><div class="preview-step-body"><h3 class="preview-step-title">Check the account</h3><p class="preview-p">Open the client's account and confirm the charge.</p></div></div>
+        <div class="preview-callout preview-note"><span class="preview-callout-text">Note: refunds over the limit need a manager.</span></div>
+        <div class="preview-callout preview-warning"><span class="preview-callout-text">Warning: never refund to a different card.</span></div>
+        <div class="preview-table-wrap"><table class="preview-table"><thead><tr><th>Amount</th><th>Approver</th></tr></thead><tbody><tr><td>Up to $100</td><td>Support agent</td></tr><tr><td>Over $100</td><td>Manager</td></tr></tbody></table></div>
+        <pre class="preview-code">refund --account 1234 --amount 50.00</pre>
+      </div>
+      <label class="pv-note"><span>Notes on the live page</span><textarea data-note="page" placeholder="Title, headings, spacing, tables, callouts."></textarea></label>
+    </section>
+
+    <section class="pv-section" id="overlays">
+      <h2>Notifications, dialogs and messages</h2>
+      <p class="pv-sub">The bell's list (expired items red, expiring soon yellow), a confirmation dialog, and the message that appears at the bottom of the screen.</p>
+      <div class="pv-stage"><div class="pv-grid">
+        <div class="notify-pop pv-popfix"><h2 class="notify-title">Expiring or expired</h2>
+          <a class="notify-item is-expired" href="#overlays"><strong><span class="caution-icon is-expired"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>Password reset</strong><span class="notify-sub is-expired">Expired 45 days ago · last updated 225 days ago</span></a>
+          <a class="notify-item is-expiring" href="#overlays"><strong><span class="caution-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>Escalation guide</strong><span class="notify-sub">Expires in 3 days · last updated 177 days ago</span></a>
+          <h2 class="notify-title">Waiting for your approval</h2>
+          <a class="notify-item" href="#overlays"><strong>Onboarding checklist</strong><span class="notify-sub">Molly submitted it · Nov 20, 2026</span></a></div>
+        <div class="draft-dialog pv-static" style="border: 1px solid var(--border); box-shadow: var(--shadow-popover);"><h2 class="dialog-title">Cancel review?</h2><p class="dialog-hint">The page goes back to a draft that you can edit. You can submit it for approval again when it is ready.</p><div class="dialog-actions"><button class="secondary-btn" type="button">Keep in review</button><button class="submit-btn" type="button">Cancel review</button></div></div>
+        <div class="admin-toast pv-static">Review cancelled. “Refund policy” is a draft again.</div>
+      </div></div>
+      <label class="pv-note"><span>Notes on notifications and dialogs</span><textarea data-note="overlays" placeholder="Shadow, spacing, button order."></textarea></label>
+    </section>
+
+    <section class="pv-section" id="export">
+      <h2>Your changes</h2>
+      <p class="pv-sub">This is what you have changed so far, as a list and as code the developer can apply. Copy it and send it back.</p>
+      <div class="pv-export">
+        <textarea id="pv-export-text" readonly aria-label="Your changes"></textarea>
+        <div class="pv-row" style="margin-top: 12px;"><button type="button" class="pv-btn is-main" id="pv-copy" style="padding: 8px 18px;">Copy to clipboard</button><span class="pv-help" id="pv-copy-status" style="margin: 0;"></span></div>
+      </div>
+    </section>
+
+  </main>
+</div>
