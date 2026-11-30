@@ -3355,3 +3355,38 @@ td > .lib-row-sub:has(> .badge) { margin-top: var(--space-2); }
 .row-locked-icon svg { width: 12px; height: 12px; }
 .row-locked { padding-top: 5px; padding-bottom: 3px; }   /* the capitals sit high in a 12px line: 1px more above than below centres the text in the pill */
 .row-locked-icon { line-height: 0; transform: translateY(-1.5px); }   /* the lock's weight sits low in its box: lifted so it centres on the capitals */
+
+/* ---------- Greyed out: one look everywhere ----------
+   The same pale grey as the Team field (fill, text and border each the normal colour faded 30% into the surface), with no opacity trick, so a
+   greyed select, a locked reviewer, a disabled button, the In Review lock and the greyed toggle all match. */
+:root {
+  --disabled-bg: color-mix(in srgb, var(--surface-muted) 70%, var(--surface));
+  --disabled-ink: color-mix(in srgb, var(--text-faint) 70%, var(--surface));
+  --disabled-border: color-mix(in srgb, var(--border) 70%, var(--surface));
+}
+/* Fields: a greyed select or input, the locked Team, the locked Reviewer */
+select:disabled, .select-field:disabled, textarea:disabled,
+input:disabled:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.prop-team.is-na .select-field, .prop-reviewer .setup-reviewer.is-na {
+  background: var(--disabled-bg); color: var(--disabled-ink); border-color: var(--disabled-border); opacity: 1; cursor: not-allowed;
+}
+.prop-reviewer .setup-reviewer.is-na strong { color: var(--disabled-ink); opacity: 1; }
+.prop-team.is-na .field-label, .prop-reviewer .field-label, .prop-ownerpub.is-na .field-label { color: var(--text-faint); }
+body.is-readonly .prop-strip .prop, body.is-readonly .prop-strip #members-field { opacity: 1; }   /* the fields carry the grey themselves */
+/* Buttons that cannot be used yet (Save draft before a change, Submit before it is ready, Delete draft, AI assist, a dialog's OK) */
+.secondary-btn[aria-disabled="true"], .submit-btn[aria-disabled="true"], .primary-btn[aria-disabled="true"], .primary-btn:disabled,
+.row-btn[aria-disabled="true"], .block-chip[aria-disabled="true"], .ai-chip[aria-disabled="true"], #confirm-dialog-ok:disabled,
+.text-block .section-ai[aria-disabled="true"], .step-block .section-ai[aria-disabled="true"] {
+  background: var(--disabled-bg); color: var(--disabled-ink); border-color: var(--disabled-border); opacity: 1; cursor: not-allowed; filter: none;
+}
+.secondary-btn[aria-disabled="true"]:hover, .submit-btn[aria-disabled="true"]:hover, .ai-chip[aria-disabled="true"]:hover, .section-ai[aria-disabled="true"]:hover { background: var(--disabled-bg); filter: none; }
+/* Bare icon buttons and menu rows: the same grey text, no fade */
+.toolbar .icon-btn[aria-disabled="true"], .inline-format .icon-btn[aria-disabled="true"], .block-menu button[aria-disabled="true"] { color: var(--disabled-ink); opacity: 1; cursor: not-allowed; }
+/* The In Review lock in a library row, and the greyed owner-republish toggle */
+.row-locked { color: var(--disabled-ink); background: var(--disabled-bg); border-color: var(--disabled-border); }
+.prop-ownerpub.is-na .toggle-check, .toggle-check.is-disabled { opacity: 1; color: var(--disabled-ink); }
+.prop-ownerpub.is-na .toggle-track, .prop-ownerpub.is-na .toggle-check input:checked + .toggle-track { background: var(--disabled-bg); box-shadow: inset 0 0 0 1px var(--disabled-border); }
+/* "Related pages" heading matches "On this page" (sentence case, 13px) */
+.side-accordion-summary .side-title { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); }
+/* The read-only view of a page: its setup fields grey out the same way */
+body.is-readonly .prop-strip .select-field, body.is-readonly .prop-strip .owner-add { background: var(--disabled-bg); color: var(--disabled-ink); border-color: var(--disabled-border); cursor: not-allowed; }
