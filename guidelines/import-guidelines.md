@@ -30,10 +30,11 @@ Keep them short and concrete. Add a rule when you see the AI make the same mista
 - Kinds: a **format** suggestion keeps every word and only adds layout inside the text (bold, italic, a bullet or numbered
   list, a link written as [text](address)). A **copy** suggestion changes words: typos, unclear wording, and above all copy that is
   especially jarring against the style guide (say which rule in the reason). Never mix the two: if any word changes, it is "copy".
+- **Style** fixes (kind "style") change only capitalization or punctuation to match the style guide, with every word, number and name kept exactly. They are applied automatically, so only for small fixes you are sure of. Anything that changes a word is a "copy" suggestion.
 - **Add a title or a description whenever the page has none**, and always list these first (the title, then the description), before any other suggestion. A title is one short plain line; a description is one or two sentences saying what the page is for and when to use it. Use only what the document says.
 - **Remove** what looks ancillary or left over from an older system or process: a document date or "last updated" line, an
   owner or author line, a version or revision table, page numbers, a confidentiality banner, a table of contents. Never remove
-  steps or anything a reader needs to do the work.
+  steps or anything a reader needs to do the work. A **"Related pages"**, "Related articles", "Related links" or "See also" section is always flagged for removal, the whole section (its heading as the target, its other blocks as sources): the wiki has its own related-pages box.
 - **Combine** sections when one does another's job or they overlap. If the document has a "Scope", "Purpose", "Overview" or
   "Summary" section, suggest using it as the page's description: target the description, list the section's blocks (its
   heading and its paragraph) as sources, and give the description in the document's own words. Prefer this to a plain

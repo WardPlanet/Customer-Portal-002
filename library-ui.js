@@ -1795,7 +1795,7 @@
     wrap.appendChild(el('h3', 'import-record-heading', head));
     if (record.points.length) {
       var yellow = el('div', 'lib-bar is-yellow');
-      yellow.appendChild(el('p', 'import-note-title', record.points.length + (record.points.length === 1 ? ' point' : ' points') + ' flagged by the AI'));
+      yellow.appendChild(el('p', 'import-note-title', record.points.length + (record.points.length === 1 ? ' point' : ' points') + ' to check'));
       var pointList = el('ul', 'import-points-list');
       record.points.forEach(function (point) { pointList.appendChild(el('li', '', point.text)); });
       var yellowBody = el('div', 'import-bar-body');

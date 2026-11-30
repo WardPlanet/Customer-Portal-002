@@ -3949,7 +3949,7 @@
         list.appendChild(item);
       });
       byId('import-points-title').textContent = notes && notes.length
-        ? notes.length + (notes.length === 1 ? ' point' : ' points') + ' to check, flagged by the AI'
+        ? 'Import Notes \u00B7 ' + notes.length + (notes.length === 1 ? ' point' : ' points') + ' to check'
         : '';
       bar.hidden = !(notes && notes.length);
       setBarOpen('import-points', false);   // both bars start closed
@@ -3985,6 +3985,17 @@
     // (applies it) and Deny (leaves the text alone). A "format" suggestion keeps every word; if the words differ it is shown as "copy".
 
     // The words of a text with the formatting marks removed, to tell a layout-only change from a wording change
+    // Same words, in the same order, ignoring capitalization and punctuation at the edges of each word. A "style" suggestion that passes this is
+    // applied automatically; a word that changes (a number, a hyphenated or joined word, spelling) does not pass.
+    function sameWordsIgnoringStyle(a, b) {
+      function tokens(text) {
+        return String(text || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_\\]/g, '').split(/\s+/).map(function (token) {
+          return token.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+        }).filter(Boolean);
+      }
+      var x = tokens(a), y = tokens(b);
+      return x.length === y.length && x.every(function (token, i) { return token === y[i]; });
+    }
     function wordsOf(text) {
       return String(text || '')
         .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
@@ -4099,7 +4110,26 @@
         var now = hostTexts(host).join(NL);
         var proposed = [suggestion.title, suggestion.text].filter(Boolean).join(NL);
         var layoutOnly = raw.kind === 'format' && wordsOf(now) === wordsOf(proposed);
-        rows.push({ action: 'replace', suggestion: suggestion, host: host, now: now, proposed: proposed, kind: layoutOnly ? 'Format' : 'Copy', decision: '' });
+        var isStyle = raw.kind === 'style';
+        var automatic = isStyle && sameWordsIgnoringStyle(now, proposed);   // only capitalization or punctuation changed: no need to ask
+        rows.push({ action: 'replace', suggestion: suggestion, host: host, now: now, proposed: proposed, kind: automatic ? 'Style' : layoutOnly ? 'Format' : 'Copy', decision: '', auto: automatic });
+      });
+
+      // A "Related pages" (or "See also") section is always flagged for removal, the heading and everything under it up to the next heading of the
+      // same or a higher level: the wiki has its own related-pages box. Added here if the AI did not already suggest removing that heading.
+      var RELATED = /^(related\s+(pages?|articles?|links?|documents?|topics?|resources?|information)|see\s+also)\s*:?$/i;
+      blocks.forEach(function (block, index) {
+        if (!block.classList.contains('header-block') || !RELATED.test(blockPlainFor(block).replace(/^H\d\s*/, '').trim())) { return; }
+        if (rows.some(function (row) { return row.action === 'remove' && row.host === block; })) { return; }
+        var level = Number(block.getAttribute('data-level')) || 2;
+        var under = [];
+        for (var k = index + 1; k < blocks.length; k += 1) {
+          if (blocks[k].classList.contains('header-block') && (Number(blocks[k].getAttribute('data-level')) || 2) <= level) { break; }
+          under.push(blocks[k]);
+        }
+        // Blocks the AI already proposed to remove on their own are not removed twice
+        rows = rows.filter(function (row) { return !(row.action === 'remove' && under.indexOf(row.host) >= 0); });
+        rows.push({ action: 'remove', suggestion: { target: 'block', title: '', text: '', reason: 'Related pages: this wiki lists related pages itself' }, host: block, removes: under, now: blockPlainFor(block).replace(/^H\d\s*/, '').trim() + (under.length ? ' and the ' + under.length + (under.length === 1 ? ' block' : ' blocks') + ' under it' : ''), proposed: 'Remove this section from the page', kind: 'Remove', decision: '' });
       });
 
       // A missing title, then a missing description, always come first
@@ -4133,9 +4163,11 @@
       var title = byId('import-suggestions-title');
       function updateTitle() {
         var open = rows.filter(function (row) { return !row.decision; }).length;
-        title.textContent = open
+        var automatic = rows.filter(function (row) { return row.auto && row.decision === 'approved'; }).length;
+        var autoNote = automatic ? ' \u00B7 ' + automatic + (automatic === 1 ? ' style fix' : ' style fixes') + ' applied automatically' : '';
+        title.textContent = (open
           ? 'AI suggestions \u00B7 ' + open + ' to review'
-          : 'AI suggestions \u00B7 all ' + rows.length + ' reviewed';
+          : 'AI suggestions \u00B7 all ' + rows.length + ' reviewed') + autoNote;
       }
 
       rows.forEach(function (row) {
@@ -4185,6 +4217,7 @@
           return b;
         }
         function changed() { syncPending(); updateTitle(); }
+        row.decide = function (value) { decide(value); };   // used to apply the automatic style fixes below
         function showChoices() {
           choices.textContent = '';
           item.classList.toggle('is-approved', row.decision === 'approved');
@@ -4217,7 +4250,7 @@
           if (value === 'approved') {
             if (!document.body.contains(row.host)) { row.decision = 'denied'; row.entry.outcome = 'dismissed'; showChoices(); changed(); return; }
             // Keep every node of the editor as it was, so Undo can put removed blocks back where they were
-            var toRemove = row.action === 'remove' ? [row.host] : (row.removes || []);
+            var toRemove = row.action === 'remove' ? [row.host].concat(row.removes || []) : (row.removes || []);
             if (toRemove.length) { row.snapshot = Array.prototype.slice.call(contentEl.children); }
             if (row.action !== 'remove') {
               // What the section said before, so Undo can put it back
@@ -4269,6 +4302,8 @@
         list.appendChild(item);
       });
 
+      // Small capitalization and punctuation fixes (no word changed) are applied now; each stays listed, with Undo
+      rows.forEach(function (row) { if (row.auto && row.decide) { row.decide('approved'); } });
       updateTitle();
       box.hidden = false;
       setBarOpen('import-suggestions', false);
@@ -4333,7 +4368,7 @@
         description: asText(raw && (raw.description || raw.summary)),
         blocks: blocks,
         review_notes: (Array.isArray(raw && raw.review_notes) ? raw.review_notes : []).map(asText).filter(Boolean),
-        suggestions: (Array.isArray(raw && raw.suggestions) ? raw.suggestions : []).filter(function (item) { return item && typeof item === 'object'; }).slice(0, 12),
+        suggestions: (Array.isArray(raw && raw.suggestions) ? raw.suggestions : []).filter(function (item) { return item && typeof item === 'object'; }).slice(0, 32),
         source: source
       };
     }
@@ -5426,7 +5461,7 @@
           reply = await sample.json(prompt, { modelTier: 'default', skipStyleGuide: true });
         }
         var cleaned = {
-          suggestions: (Array.isArray(reply && reply.suggestions) ? reply.suggestions : []).filter(function (item) { return item && typeof item === 'object'; }).slice(0, 12),
+          suggestions: (Array.isArray(reply && reply.suggestions) ? reply.suggestions : []).filter(function (item) { return item && typeof item === 'object'; }).slice(0, 32),
           review_notes: (Array.isArray(reply && reply.review_notes) ? reply.review_notes : []).map(function (note) { return String(note || '').trim(); }).filter(Boolean)
         };
         // As in a single import: a missing title or description is always suggested
@@ -5538,9 +5573,9 @@
         importRecord = { source: record.source || '', importedAt: record.importedAt || '', points: (record.points || []).map(function (p) { return { text: p.text }; }), suggestions: [] };
         showImportSuggestions({ suggestions: record.pending || [] });
         showImportPoints((record.points || []).map(function (p) { return p.text; }));
-        // This is the review, so both bars are open the first time (after an individual upload they start closed)
+        // This is the review, so the suggestions are open the first time (after an individual upload they start closed). The Import Notes stay
+        // closed until clicked.
         if (!byId('import-suggestions').hidden) { setBarOpen('import-suggestions', true); }
-        if (!byId('import-points').hidden) { setBarOpen('import-points', true); }
       },
       refresh: function () { renderOwner(); updateSaveState(); },   // after "Acting as" changes: who may choose the owner, and whether Publish shows
       isDirty: function () { return byId('save-status').classList.contains('is-unsaved') && pageHasContent(); },
