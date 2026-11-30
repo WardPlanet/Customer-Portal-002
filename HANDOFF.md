@@ -276,3 +276,6 @@ Unpublishing still pulls a live page down at once (history keeps 'Unpublished by
 ## Merged colours
 --text-faint folded into --text-muted (#52525b / #b4b4bd) and --border-strong into --border (#d4d4d8 / #3d4048). One secondary text colour and one line colour everywhere.
 
+
+## Deletion bar = expired red
+--delete-ink/--delete-bg now point at --danger/--danger-soft, so the deletion bar and badge use the same red as expired (two fewer swatches).
