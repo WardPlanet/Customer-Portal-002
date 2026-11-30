@@ -4115,21 +4115,43 @@
         rows.push({ action: 'replace', suggestion: suggestion, host: host, now: now, proposed: proposed, kind: automatic ? 'Style' : layoutOnly ? 'Format' : 'Copy', decision: '', auto: automatic });
       });
 
-      // A "Related pages" (or "See also") section is always flagged for removal, the heading and everything under it up to the next heading of the
-      // same or a higher level: the wiki has its own related-pages box. Added here if the AI did not already suggest removing that heading.
-      var RELATED = /^(related\s+(pages?|articles?|links?|documents?|topics?|resources?|information)|see\s+also)\s*:?$/i;
+      // Sections the wiki already keeps for itself are always flagged for removal, even if the AI missed them: "Related pages" / "See also" (the
+      // wiki has a related-pages box) and the owner, approval, review-date and revision-history parts of a document (the wiki tracks the owner,
+      // the review date and every version). A heading takes everything under it up to the next heading of the same or a higher level; a table that
+      // looks like one of these is flagged on its own. Nothing changes until the person clicks Remove.
+      var ANCILLARY_HEADINGS = [
+        { re: /^(related\s+(pages?|articles?|links?|documents?|topics?|resources?|information)|see\s+also)\s*:?$/i, reason: 'Related pages: this wiki lists related pages itself' },
+        { re: /^(owner\s+and\s+review(\s+dates?)?|ownership\s+and\s+review|document\s+(control|history|information|details|approval)|revision\s+history|version\s+history|change\s+(log|history)|review\s+history|approval\s+history)\s*:?$/i, reason: 'Owner, review date and versions: this wiki tracks these itself', tablesOnly: true }
+      ];
+      function headingText(block) { return blockPlainFor(block).replace(/^H\d\s*/, '').trim(); }
+      var coveredByHeading = [];
       blocks.forEach(function (block, index) {
-        if (!block.classList.contains('header-block') || !RELATED.test(blockPlainFor(block).replace(/^H\d\s*/, '').trim())) { return; }
+        if (!block.classList.contains('header-block')) { return; }
+        var matched = ANCILLARY_HEADINGS.filter(function (entry) { return entry.re.test(headingText(block)); })[0];
+        if (!matched) { return; }
         if (rows.some(function (row) { return row.action === 'remove' && row.host === block; })) { return; }
         var level = Number(block.getAttribute('data-level')) || 2;
         var under = [];
         for (var k = index + 1; k < blocks.length; k += 1) {
           if (blocks[k].classList.contains('header-block') && (Number(blocks[k].getAttribute('data-level')) || 2) <= level) { break; }
+          // For the owner and review section only the tables under the heading go: whatever follows them is the document's own content
+          if (matched.tablesOnly && !blocks[k].classList.contains('table-block')) { break; }
           under.push(blocks[k]);
         }
+        coveredByHeading = coveredByHeading.concat([block], under);
         // Blocks the AI already proposed to remove on their own are not removed twice
         rows = rows.filter(function (row) { return !(row.action === 'remove' && under.indexOf(row.host) >= 0); });
-        rows.push({ action: 'remove', suggestion: { target: 'block', title: '', text: '', reason: 'Related pages: this wiki lists related pages itself' }, host: block, removes: under, now: blockPlainFor(block).replace(/^H\d\s*/, '').trim() + (under.length ? ' and the ' + under.length + (under.length === 1 ? ' block' : ' blocks') + ' under it' : ''), proposed: 'Remove this section from the page', kind: 'Remove', decision: '' });
+        rows.push({ action: 'remove', suggestion: { target: 'block', title: '', text: '', reason: matched.reason }, host: block, removes: under, now: headingText(block) + (under.length ? ' and the ' + under.length + (under.length === 1 ? ' block' : ' blocks') + ' under it' : ''), proposed: 'Remove this section from the page', kind: 'Remove', decision: '' });
+      });
+      // A table that is a revision history (version, date, author, summary) or a block of owner, approver and date details, with no heading of its own
+      blocks.forEach(function (block) {
+        if (!block.classList.contains('table-block') || coveredByHeading.indexOf(block) >= 0) { return; }
+        if (rows.some(function (row) { return row.action === 'remove' && (row.host === block || (row.removes || []).indexOf(block) >= 0); })) { return; }
+        var text = blockPlainFor(block);
+        var revision = /\bversion\b/i.test(text) && /\bdate\b/i.test(text) && /\b(author|summary|changes?|description)\b/i.test(text);
+        var labels = ['policy owner', 'document owner', 'owner', 'approved by', 'approver', 'effective date', 'next review date', 'review date', 'last reviewed', 'approval date'].filter(function (label) { return new RegExp('(^|\\s)' + label + '(\\s|$)', 'i').test(text); });
+        if (!revision && labels.length < 2) { return; }
+        rows.push({ action: 'remove', suggestion: { target: 'block', title: '', text: '', reason: revision ? 'Version history: this wiki keeps every version itself' : 'Owner, approval and review dates: this wiki tracks these itself' }, host: block, removes: [], now: text.length > 200 ? text.slice(0, 200) + '\u2026' : text, proposed: 'Remove this table from the page', kind: 'Remove', decision: '' });
       });
 
       // A missing title, then a missing description, always come first
