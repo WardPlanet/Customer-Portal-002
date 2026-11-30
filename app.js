@@ -5520,6 +5520,9 @@
         importRecord = { source: record.source || '', importedAt: record.importedAt || '', points: (record.points || []).map(function (p) { return { text: p.text }; }), suggestions: [] };
         showImportSuggestions({ suggestions: record.pending || [] });
         showImportPoints((record.points || []).map(function (p) { return p.text; }));
+        // This is the review, so both bars are open the first time (after an individual upload they start closed)
+        if (!byId('import-suggestions').hidden) { setBarOpen('import-suggestions', true); }
+        if (!byId('import-points').hidden) { setBarOpen('import-points', true); }
       },
       refresh: function () { renderOwner(); updateSaveState(); },   // after "Acting as" changes: who may choose the owner, and whether Publish shows
       isDirty: function () { return byId('save-status').classList.contains('is-unsaved') && pageHasContent(); },
