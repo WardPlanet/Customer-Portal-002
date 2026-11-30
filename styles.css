@@ -44,7 +44,7 @@
   --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-lg: 15px; --fs-xl: 16px; --fs-2xl: 18px; --fs-3xl: 22px; --fs-4xl: 26px; --fs-5xl: 40px; --fs-6xl: 56px;   /* the type scale */
   /* Spacing scale (4px steps) and the two common paddings: compact (inputs, chips, menu rows) and card (cards, bars, banners) */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
-  --pad-compact: var(--space-2) var(--space-3); --pad-card: var(--space-3) var(--space-4);
+  --pad-compact: var(--space-2) var(--space-3); --pad-card: var(--space-3) var(--space-4); --pad-panel: var(--space-5);   /* panel: the big content cards (Page setup, Ask, batch, landing tiles) */
   /* Stacking layers (1 to 5 are local to a component). From bottom to top. */
   --z-header: 20; --z-bar: 30; --z-dropdown: 40; --z-overlay: 50; --z-menu: 60; --z-popover: 70; --z-toast: 80;
   --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;   /* page titles and first-level headings in an article */
@@ -373,7 +373,7 @@
    background: var(--surface);
    border: 1px solid var(--border);
    border-radius: var(--radius-card);
-   padding: var(--space-5);
+   padding: var(--pad-panel);
    display: flex;
    flex-direction: column;
    gap: var(--space-5);
@@ -1528,7 +1528,7 @@
   .lib-backup-warn { padding: var(--pad-compact); background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; color: var(--text); }
 
   /* ---------- Batch import ---------- */
-  .batch-card { margin-bottom: var(--space-4); padding: var(--space-4) var(--space-5); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .batch-card { margin-bottom: var(--space-4); padding: var(--pad-panel); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
   .batch-card .lib-h2 { margin-top: 0; }
   .batch-paste { min-height: 140px; margin: var(--space-2) 0 var(--space-3); font-family: inherit; font-size: var(--fs-md); }
   .batch-settings { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
@@ -1966,7 +1966,7 @@ mark.search-hit { background: var(--mark-bg); color: inherit; border-radius: 4px
    ends with an ellipsis; the tile grows to fit, with a "View page" line at the bottom. */
 .landing-tile {
   --tile-bg: var(--surface); --tile-hover: var(--surface-muted); --tile-border: var(--border); --tile-title: var(--navy); --tile-text: var(--navy); --tile-link: var(--accent-text); --tile-icon: var(--icon-blue);
-  display: flex; flex-direction: column; justify-content: flex-start; gap: var(--space-2); min-height: 200px; padding: var(--space-5) var(--space-5); box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: var(--space-2); min-height: 200px; padding: var(--pad-panel); box-sizing: border-box;
   background: var(--tile-bg); border: 1px solid var(--tile-border); border-radius: 12px; color: var(--tile-title); text-decoration: none;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .landing-tile { --tile-bg: var(--surface); --tile-hover: var(--surface-muted); --tile-border: var(--border); --tile-title: var(--text); --tile-text: var(--text-muted); --tile-link: var(--icon-blue); --tile-icon: var(--icon-blue); } }
@@ -2861,7 +2861,7 @@ body.is-public .prop-bar { display: none; }
 .prop-members .role-list { margin: 0 0 6px; }
 
 /* Ask a question about this page: a card just under the description */
-.ask-card { margin: 20px 0 var(--space-2); padding: 20px var(--space-5); background: var(--brand-tint); border: 1px solid var(--accent-border, var(--border)); border-radius: var(--radius-card); }
+.ask-card { margin: 20px 0 var(--space-2); padding: var(--pad-panel); background: var(--brand-tint); border: 1px solid var(--accent-border, var(--border)); border-radius: var(--radius-card); }
 .ask-head { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-3); }
 .ask-spark { display: inline-grid; color: var(--icon-blue); }
 .ask-card .ask-title { margin: 0; font-family: inherit; font-size: var(--fs-2xl); font-weight: 700; color: var(--navy); border: 0; padding: 0; }
@@ -3343,11 +3343,8 @@ td > .lib-row-sub:has(> .badge) { margin-top: var(--space-2); }
 .suggest-list { --text: #18181b; --text-faint: #6b6b75; --border: #e4e4e7; --surface-muted: #f2f2f2; }
 .landing-hero.is-results .suggest-list, .landing-bar .suggest-list, .side-head .suggest-list { background: var(--surface); --text: unset; --text-faint: unset; --border: unset; --surface-muted: unset; }
 
-/* The banner at the top of a public page, for staff */
-.public-banner { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-4); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 8px; color: var(--accent-strong); font-size: var(--fs-sm); font-weight: 600; }
 
 /* Public: the same colours as Internal only (dark text, white fill, dark outline). Colour never separates the two; the globe, the lock and the words do.
    Blue looked like a button and green looked like the Live status, so neither is used. */
 :root { --public-bg: var(--surface); --public-ink: var(--text); --public-border: color-mix(in srgb, var(--text) 45%, var(--surface)); }
 .pill-public { background: var(--public-bg); color: var(--public-ink); border-color: var(--public-border); }
-.public-banner { background: var(--public-bg); color: var(--public-ink); border-color: var(--public-border); }
