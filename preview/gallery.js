@@ -216,8 +216,9 @@
     barY: ['Yellow bar', 'Expiring soon.', [C('--warn-bg', 'Fill'), C('--warn-ink', 'Text'), N('--radius-card', 'Corners', '', 0, 28)]],
     barR: ['Red bar', 'Expired.', [C('--danger-soft', 'Fill'), C('--danger', 'Text and edge'), N('--radius-card', 'Corners', '', 0, 28)]],
     barG: ['Green bar', 'Waiting for the lead.', [C('--live-bg', 'Fill'), C('--live-ink', 'Text'), C('--success', 'Edge'), N('--radius-card', 'Corners', '', 0, 28)]],
-    ai: ['AI features', 'Everything the AI does is purple: Ask a question, AI suggestions and the AI assist button.', [C('--ai', 'AI purple', 'Text, edges and the Ask button'), C('--ai-soft', 'AI fill', 'Behind AI features')]],
-    barB: ['AI bar', 'AI suggestions after an import.', [C('--ai-soft', 'Fill'), C('--ai', 'Text and edge'), N('--radius-card', 'Corners', '', 0, 28)]],
+    ai: ['AI assist button', 'The purple AI assist button in the editor.', [C('--ai', 'AI purple', 'Text and edge'), C('--ai-soft', 'AI fill')]],
+    askCard: ['Ask card', 'The Ask a question card on a live page.', [C('--accent-soft', 'Fill'), C('--accent', 'Button blue'), C('--navy', 'Title'), N('--radius-card', 'Corners', '', 0, 28)]],
+    barB: ['Blue bar', 'Waiting for review and AI suggestions.', [C('--accent-soft', 'Fill'), C('--navy', 'Text'), C('--accent', 'Edge'), N('--radius-card', 'Corners', '', 0, 28)]],
     barO: ['Orange bar', 'Changes requested.', [C('--warn-bg', 'Fill'), C('--warn-icon', 'Edge'), N('--radius-card', 'Corners', '', 0, 28)]],
     barD: ['Deletion bar', 'A deletion request.', [C('--delete-bg', 'Fill'), C('--delete-ink', 'Text and edge'), N('--radius-card', 'Corners', '', 0, 28)]],
     suggestion: ['Suggestion cards', 'The AI suggestions inside the purple bar.', [C('--surface', 'Fill'), C('--border', 'Border'), C('--ai', 'AI purple'), N('--radius-md', 'Corners', '', 0, 20)]],
@@ -229,7 +230,7 @@
     overlay: ['Dialogs, popovers and messages', 'Notifications, confirmation dialogs and the toast.', [C('--surface', 'Fill'), C('--border', 'Border'), N('--radius-dialog', 'Dialog corners', '', 0, 32), N('--radius-card', 'Popover corners', '', 0, 28)]]
   };
   var MAP = [
-    ['.pv-gallery .ask-card, .pv-gallery .ai-chip, .pv-gallery .lib-bar.is-ai > .lib-bar-head', 'ai'],
+    ['.pv-gallery .ai-chip', 'ai'], ['.pv-gallery .ask-card', 'askCard'],
     ['.pv-gallery .preview-title', 'title'], ['.pv-type-row .field-label', 'label'], ['.pv-gallery .field-label', 'label'],
     ['.pv-gallery .submit-btn:not([aria-disabled])', 'main'], ['.pv-gallery .primary-btn', 'main'],
     ['.pv-gallery .secondary-btn:not([aria-disabled]), .pv-gallery .secondary-link', 'second'],
@@ -238,7 +239,7 @@
     ['.pv-gallery [aria-disabled="true"], .pv-gallery .row-locked, .pv-gallery select:disabled', 'disabled'],
     ['.pv-gallery .select-field:not(:disabled), .pv-gallery .lib-search', 'field'], ['.pv-gallery .toggle-check', 'toggle'],
     ['.pv-gallery .lib-bar.is-yellow', 'barY'], ['.pv-gallery .lib-bar.is-red', 'barR'], ['.pv-gallery .lib-bar.is-green', 'barG'],
-    ['.pv-gallery .lib-bar.is-ai > .lib-bar-head', 'barB'], ['.pv-gallery .lib-bar.is-orange', 'barO'], ['.pv-gallery .lib-bar.is-delete', 'barD'],
+    ['.pv-gallery .lib-bar.is-blue', 'barB'], ['.pv-gallery .lib-bar.is-orange', 'barO'], ['.pv-gallery .lib-bar.is-delete', 'barD'],
     ['.pv-gallery .import-suggestion', 'suggestion'], ['.pv-gallery .lib-table', 'table'],
     ['.pv-gallery .public-card, .pv-gallery .landing-tile, .pv-gallery .ask-card, .pv-gallery .setup', 'card'],
     ['.pv-gallery .preview-callout', 'callout'], ['.pv-gallery .preview-table-wrap', 'pageTable'], ['.pv-gallery .preview-code', 'code'],
@@ -391,8 +392,8 @@
     '--danger': 'Expired, Delete, errors, required fields',
     '--danger-soft': 'Pale red fill behind expired and errors',
     '--mark-bg': 'Highlight on a search match',
-    '--ai': 'AI assist button, Ask a question, AI suggestions bar and approvals',
-    '--ai-soft': 'Fill behind the AI assist button, Ask card and AI suggestions bar'
+    '--ai': 'The AI assist button in the editor',
+    '--ai-soft': 'Fill behind the AI assist button'
   };
   // The palette: one swatch per distinct colour. Settings that start out the same colour share a swatch.
   function allColors() {
