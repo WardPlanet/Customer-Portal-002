@@ -3352,3 +3352,4 @@ td > .lib-row-sub:has(> .badge) { margin-top: var(--space-2); }
 /* The "In Review" lock in a library row is the size of the buttons beside it (Submit for approval, Edit): 28px, 12px type */
 .row-locked { padding: var(--space-1) var(--space-3); min-height: 28px; box-sizing: border-box; font-size: var(--fs-xs); font-weight: 500; line-height: 1.4; gap: var(--space-1); }
 .row-locked-icon svg { width: 12px; height: 12px; }
+.row-locked-icon { line-height: 0; transform: translateY(-1px); }   /* the lock's weight sits low in its box: lifted so it centres on the capitals */
