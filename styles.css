@@ -1465,7 +1465,7 @@
   .badge-live { background: var(--live-bg); color: var(--live-ink); border-color: var(--live-border); }
   .badge-draft { background: var(--surface-muted); color: var(--text-muted); border-color: var(--border); }
   .badge-review { background: var(--accent-soft); border-color: var(--accent-border); }
-  .badge-sent-back { background: var(--warn-bg); color: var(--warn-icon); border-color: var(--warn-border); }
+  .badge-sent-back { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
   .badge-unpublished { background: var(--surface-muted); color: var(--text-muted); border-color: var(--border); }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .badge-live { background: var(--live-bg); color: var(--live-ink); border-color: var(--live-border); }
@@ -1530,7 +1530,7 @@
   .batch-doc-body { flex: 1; min-width: 0; }
   .batch-title { width: 100%; max-width: 460px; padding: var(--pad-compact); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; }
   .batch-preview { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: var(--fs-xs); }
-  .batch-dupe { color: var(--warn-icon); font-weight: 600; }
+  .batch-dupe { color: var(--warn-ink); font-weight: 600; }
   .batch-skipped { display: flex; align-items: center; gap: var(--space-3); padding: var(--pad-compact); margin-bottom: var(--space-2); border: 1px dashed var(--border); border-radius: var(--radius-card); color: var(--text-muted); font-size: var(--fs-xs); }
   .batch-skipped-text { flex: 1; min-width: 0; }
   .batch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
@@ -2840,7 +2840,7 @@ body.is-readonly .outline-related .related-add { cursor: not-allowed; border-col
 .prop-team { width: 180px; }
 
 .lib-row.is-draft { --row-bar: var(--border); }   /* a draft: neutral grey, not live yet */
-.lib-row.is-sent-back { --row-bar: var(--warn-icon); }
+.lib-row.is-sent-back { --row-bar: var(--warn-ink); }
 .lib-row.is-locked { --row-bar: var(--icon-blue); }   /* in review: blue, in progress, waiting for the lead */
 
 /* Status tabs under the search */

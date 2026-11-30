@@ -388,7 +388,7 @@
     '--success': 'Approve buttons, the green bar edge',
     '--warn-bg': 'Yellow notes, expiring bar and rows, sent back',
     '--warn-ink': 'Text on yellow',
-    '--warn-icon': 'Warning triangle and the orange bar edge',
+    '--warn-icon': 'Icon and outline on notes (editor, steps, live pages)',
     '--danger': 'Expired, Delete, errors, required fields',
     '--danger-soft': 'Pale red fill behind expired and errors',
     '--mark-bg': 'Highlight on a search match',

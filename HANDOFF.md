@@ -282,3 +282,6 @@ Unpublishing still pulls a live page down at once (history keeps 'Unpublished by
 
 ## Sent back bar = expiring yellow
 .lib-bar.is-orange now has the same edge as .is-yellow (--warn-border). The row's left bar for sent-back pages is still the orange --warn-icon.
+
+## Orange only for notes
+--warn-icon (orange) is now only the note icon/outline colour. The Sent back badge text, the sent-back row bar and the batch duplicate text use --warn-ink (gold).
