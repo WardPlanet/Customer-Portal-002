@@ -279,3 +279,6 @@ Unpublishing still pulls a live page down at once (history keeps 'Unpublished by
 
 ## Deletion bar = expired red
 --delete-ink/--delete-bg now point at --danger/--danger-soft, so the deletion bar and badge use the same red as expired (two fewer swatches).
+
+## Sent back bar = expiring yellow
+.lib-bar.is-orange now has the same edge as .is-yellow (--warn-border). The row's left bar for sent-back pages is still the orange --warn-icon.

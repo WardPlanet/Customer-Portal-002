@@ -219,7 +219,7 @@
     ai: ['AI assist button', 'The purple AI assist button in the editor.', [C('--ai', 'AI purple', 'Text and edge'), C('--ai-soft', 'AI fill')]],
     askCard: ['Ask card', 'The Ask a question card on a live page.', [C('--accent-soft', 'Fill'), C('--accent', 'Button blue'), C('--navy', 'Title'), N('--radius-card', 'Corners', '', 0, 28)]],
     barB: ['Blue bar', 'Waiting for review and AI suggestions.', [C('--accent-soft', 'Fill'), C('--navy', 'Text'), C('--accent', 'Edge'), N('--radius-card', 'Corners', '', 0, 28)]],
-    barO: ['Orange bar', 'Changes requested.', [C('--warn-bg', 'Fill'), C('--warn-icon', 'Edge'), N('--radius-card', 'Corners', '', 0, 28)]],
+    barO: ['Sent back bar', 'Changes requested. Same yellow as the expiring bar.', [C('--warn-bg', 'Fill'), C('--warn-ink', 'Text and edge'), N('--radius-card', 'Corners', '', 0, 28)]],
     barD: ['Deletion bar', 'A deletion request. Uses the same red as the expired bar.', [C('--danger-soft', 'Fill'), C('--danger', 'Text and edge'), N('--radius-card', 'Corners', '', 0, 28)]],
     suggestion: ['Suggestion cards', 'The AI suggestions inside the purple bar.', [C('--surface', 'Fill'), C('--border', 'Border'), C('--ai', 'AI purple'), N('--radius-md', 'Corners', '', 0, 20)]],
     table: ['Library list', 'The table of pages and its rows.', [C('--surface-muted', 'Header fill'), C('--border', 'Row lines'), C('--accent-text', 'Page links'), C('--text-muted', 'Secondary text'), N('--radius-card', 'Corners', '', 0, 28)]],
