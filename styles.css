@@ -1,6 +1,5 @@
 /* FONTS-START: the two typefaces, served from the fonts folder (no request to Google). The single-file artifact build drops this block and links Google Fonts instead. */
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/inter-latin-400.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/inter-latin-500.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/inter-latin-600.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/inter-latin-700.woff2") format("woff2"); }
 @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/source-serif-4-latin-500.woff2") format("woff2"); }
@@ -110,7 +109,7 @@
     background: none;
     border: 0;
     color: var(--text-muted);
-    font-weight: 500;
+    font-weight: 400;
     font-size: var(--fs-md);
     white-space: nowrap;
   }
@@ -211,7 +210,7 @@
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-pill);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
     color: var(--text);
     line-height: var(--lh-normal);
   }
@@ -243,7 +242,7 @@
     padding: 0 var(--space-2);
     background: var(--surface);
     font-size: var(--fs-xs);
-    font-weight: 500;
+    font-weight: 400;
     color: var(--text-faint);
     opacity: 0;
     pointer-events: none;
@@ -327,7 +326,7 @@
     border-radius: 8px;
     color: var(--accent-text);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
     line-height: var(--lh-normal);
   }
   .add-block:hover { background: var(--accent-soft); }
@@ -384,7 +383,7 @@
     display: block;
     margin: 0 0 var(--space-2);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
   }
   .field-label .optional { font-weight: 400; color: var(--text-muted); }
   .field-hint {
@@ -425,7 +424,7 @@
     background: var(--accent-soft);
     border-color: var(--accent-border);
     color: var(--accent-text);
-    font-weight: 500;
+    font-weight: 400;
   }
 
 
@@ -554,7 +553,7 @@
     flex-direction: column;
     gap: var(--space-3);
   }
-  .outline-title.is-empty { color: var(--text-faint); font-weight: 500; }
+  .outline-title.is-empty { color: var(--text-faint); font-weight: 400; }
   .save-status.is-unsaved .save-dot { background: var(--text-faint); }
 
   .select-wrap { position: relative; }
@@ -611,7 +610,7 @@
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-pill);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
     line-height: var(--lh-normal);
   }
   .secondary-btn:hover { background: var(--surface-muted); }
@@ -621,7 +620,7 @@
     border: 0;
     color: var(--accent-text);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
   }
   .link-btn:hover { text-decoration: underline; }
 
@@ -712,7 +711,7 @@
   .field-error {
     margin: var(--space-2) 0 0;
     font-size: var(--fs-xs);
-    font-weight: 500;
+    font-weight: 400;
     color: var(--danger);
   }
 
@@ -1102,7 +1101,7 @@
     border: 1px solid;
     border-radius: var(--radius-pill);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
     line-height: var(--lh-normal);
   }
   .step-actions .step-add { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
@@ -1145,7 +1144,7 @@
     border: 1px solid var(--border-strong);
     border-radius: 8px;
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
   }
   .link-popover .link-apply { background: var(--accent); border-color: var(--accent); color: var(--white); }
 
@@ -1363,7 +1362,7 @@
   .lib-top-left { display: flex; align-items: center; gap: var(--space-6); }
   .lib-brand { font-weight: 700; font-size: var(--fs-xl); letter-spacing: -0.01em; }
   .lib-nav { display: flex; gap: var(--space-4); }
-  .lib-nav a { color: var(--text-muted); text-decoration: none; font-weight: 500; padding: var(--space-1) 0; border-bottom: 2px solid transparent; }
+  .lib-nav a { color: var(--text-muted); text-decoration: none; font-weight: 400; padding: var(--space-1) 0; border-bottom: 2px solid transparent; }
   .lib-nav a:hover { color: var(--text); }
   .lib-nav a.is-current { color: var(--text); border-bottom-color: var(--accent); }
   .lib-main { flex: 1; width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--space-6); box-sizing: border-box; }
@@ -1461,7 +1460,7 @@
     color: var(--text);
     font: inherit;
     font-size: var(--fs-xs);
-    font-weight: 500;
+    font-weight: 400;
     text-decoration: none;
     cursor: pointer;
   }
@@ -1484,7 +1483,7 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .badge-live { background: var(--live-bg); color: var(--live-ink); border-color: var(--live-border); }
   }
-  .pill { display: inline-block; padding: 2px var(--space-3); border-radius: var(--radius-pill); font-size: var(--fs-xs); font-weight: 500; border: 1px solid var(--border-strong); color: var(--text-muted); }
+  .pill { display: inline-block; padding: 2px var(--space-3); border-radius: var(--radius-pill); font-size: var(--fs-xs); font-weight: 400; border: 1px solid var(--border-strong); color: var(--text-muted); }
   .pill-public { border-color: var(--accent-border); color: var(--accent-text); }
 
   .public-card { padding: var(--space-4); margin-top: var(--space-3); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
@@ -1981,7 +1980,7 @@ mark.search-hit { background: var(--mark-bg); color: inherit; border-radius: 4px
 .landing-tile-text { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; font-size: var(--fs-md); line-height: var(--lh-normal); color: var(--tile-text); }
 .landing-tile-more { margin-top: auto; padding-top: var(--space-2); font-size: var(--fs-md); font-weight: 700; color: var(--tile-link); }
 .landing-help { margin: auto 0 0; padding: var(--space-6) var(--space-5) var(--space-6); text-align: center; font-size: var(--fs-md); color: var(--text-muted); }
-.landing-help a { color: var(--accent-text); font-weight: 500; text-underline-offset: 3px; }
+.landing-help a { color: var(--accent-text); font-weight: 400; text-underline-offset: 3px; }
 
 /* The slim bar that holds the logo and the search box once the band has scrolled out of sight. The anchor takes no space in the
    page. The bar sits over the last strip of the band (as tall as the bar) and, from the moment that strip is all that is left,
@@ -2544,8 +2543,8 @@ body.has-top-search .lib-top { position: sticky; top: 0; z-index: var(--z-bar); 
    as the icons beside the related pages (the light blue on hover). */
 .contact-byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-5); margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-sm); color: var(--text-muted); }
 .byline-person { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-2); }
-.byline-kicker { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-faint); }
-.byline-name { font-weight: 500; color: var(--text); }
+.byline-kicker { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); }
+.byline-name { font-weight: 400; color: var(--text); }
 .byline-role { color: var(--text-muted); }
 .byline-link { display: inline-flex; align-items: center; align-self: center; padding: 2px; border-radius: 4px; text-decoration: none; }
 .byline-link .contact-icon { color: var(--navy); }
@@ -2578,7 +2577,7 @@ a.preview-eyebrow:hover span:last-child { text-decoration: underline; }
 .landing-team-order { margin-left: auto; }
 
 /* The way back is a quiet text link, not a pill */
-.back-link { padding: 2px 0; color: var(--text-muted); background: none; border: 0; border-radius: 4px; font-weight: 500; }
+.back-link { padding: 2px 0; color: var(--text-muted); background: none; border: 0; border-radius: 4px; font-weight: 400; }
 .back-link:hover { color: var(--icon-blue); background: none; text-decoration: underline; }
 
 /* The heading link icon takes up no net width (22px wide, 8px gap, -30px offset), so the heading text lines up with the body text */
@@ -2748,7 +2747,7 @@ body.is-public .prop-bar { display: none; }
 .prop-owner { width: 250px; }
 .prop-visibility { width: 230px; }
 .prop-reviewer .setup-reviewer { margin: 0; padding: 0; border: 0; font-size: var(--fs-md); line-height: 38px; color: var(--text); }
-.prop-reviewer .setup-reviewer strong { font-weight: 500; }
+.prop-reviewer .setup-reviewer strong { font-weight: 400; }
 #team-field.prop { width: 220px; }
 .prop-strip .field-error { margin-top: 6px; font-size: var(--fs-xs); }
 .prop-strip .select-field { height: 38px; }
@@ -2771,7 +2770,7 @@ body.is-public .prop-bar { display: none; }
 
 #team-field.footer-prop { width: 180px; }
 .footer-reviewer .setup-reviewer { margin: 0; padding: 0; border: 0; font-size: var(--fs-md); line-height: 36px; color: var(--text); white-space: nowrap; }
-.footer-reviewer .setup-reviewer strong { font-weight: 500; }
+.footer-reviewer .setup-reviewer strong { font-weight: 400; }
 
 
 .footer-message { text-align: left; padding: 0 var(--space-2); }
@@ -2785,7 +2784,7 @@ body.is-public .prop-bar { display: none; }
 .outline-meta { margin: var(--space-3) var(--space-1) 0; line-height: var(--lh-relaxed); }
 .workspace { gap: var(--space-6); }
 .outline-related { margin: var(--space-6) var(--space-1) 0; }
-.outline-related .field-label { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 500; color: var(--text-faint); }
+.outline-related .field-label { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 400; color: var(--text-faint); }
 .outline-related .related-list { margin: 0 0 6px; }
 .outline-related .related-list li, .outline-related .related-list a { font-size: var(--fs-xs); color: var(--text-muted); }
 .outline-related .related-search { width: 100%; box-sizing: border-box; height: 30px; padding: 0 var(--space-3); font-size: var(--fs-xs); background: transparent; border-color: var(--border); }
@@ -2799,7 +2798,7 @@ body.is-public .prop-bar { display: none; }
 .prop-bar .hint-dot { margin-left: 6px; }
 /* Related pages: small and quiet; the + opens the search */
 .related-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
-.related-title { font-size: var(--fs-xs); font-weight: 500; color: var(--text-faint); }
+.related-title { font-size: var(--fs-xs); font-weight: 400; color: var(--text-faint); }
 .related-add { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; background: none; border: 1px solid var(--border); border-radius: 50%; color: var(--text-muted); font: inherit; font-size: var(--fs-lg); line-height: var(--lh-none); cursor: pointer; }
 .related-add:hover, .related-add:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
 .related-search[hidden] { display: none; }
@@ -2835,7 +2834,7 @@ body.is-public .prop-bar { display: none; }
 .secondary-label { display: block; margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
 .secondary-owner .role-list { margin: 0 0 6px; }
 .prop-reviewer .setup-reviewer.is-na { display: flex; align-items: center; width: 240px; height: 38px; margin: 0; padding: 0 var(--space-3); box-sizing: border-box; background: var(--surface-muted); border: 1px solid var(--border); border-radius: 8px; font-size: var(--fs-md); line-height: var(--lh-none); color: var(--text-faint); cursor: not-allowed; }
-.prop-reviewer .setup-reviewer.is-na strong { color: var(--text-faint); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prop-reviewer .setup-reviewer.is-na strong { color: var(--text-faint); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prop-reviewer .field-label { color: var(--text-faint); }
 
 /* Live page: visibility and last updated at the right of the department line; Export PDF and Copy link under Related pages */
@@ -2922,7 +2921,7 @@ body.is-readonly .outline-related .related-add { cursor: not-allowed; border-col
 .lib-tab-expired .lib-tab-count { color: var(--danger); background: var(--danger-soft); border-color: var(--danger-border); }
 
 /* The "In Review" label on a locked row is blue too */
-.row-locked { color: var(--navy); background: var(--brand-tint); border-color: var(--accent-border, var(--border)); }
+.row-locked { color: var(--text-muted); background: var(--surface-muted); border-color: var(--border-strong); }   /* greyed out: the owner cannot act on a page that is in review */
 
 
 /* Coloured bars for the important items (waiting, sent back, expiring, expired); each opens to its pages */
@@ -3057,7 +3056,7 @@ td > .lib-row-sub:has(> .badge) { margin-top: var(--space-2); }
 .setup-actions[hidden] { display: none; }
 
 /* The small note under a greyed-out Edit: who is editing the page right now */
-.row-lock-note { display: block; width: 100%; margin-top: 6px; font-size: var(--fs-xs); font-weight: 500; color: var(--text-muted); text-align: right; }
+.row-lock-note { display: block; width: 100%; margin-top: 6px; font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); text-align: right; }
 .lib-row-actions { flex-wrap: wrap; }
 
 /* Keep the footer buttons on one row */
@@ -3089,7 +3088,7 @@ td > .lib-row-sub:has(> .badge) { margin-top: var(--space-2); }
 .import-suggestion-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin-bottom: var(--space-1); font-size: var(--fs-sm); }
 .import-suggestion-reason { color: var(--text-muted); }
 .import-suggestion-line { display: flex; gap: var(--space-2); font-size: var(--fs-md); line-height: var(--lh-normal); }
-.import-suggestion-label { flex: none; width: 76px; color: var(--text-muted); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding-top: 2px; }
+.import-suggestion-label { flex: none; width: 76px; color: var(--text-muted); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding-top: 2px; }
 .import-suggestion-text { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .import-suggestion-choices { flex: none; display: inline-flex; gap: var(--space-2); font-size: var(--fs-sm); color: var(--text-muted); }
 .import-suggestion.is-approved { border-color: var(--icon-blue); }
@@ -3125,7 +3124,7 @@ td > .lib-row-sub:has(> .badge) { margin-top: var(--space-2); }
 /* Import record on the review view */
 .lib-bar.import-record { margin: 0 0 var(--space-4); background: var(--surface-muted); border-color: var(--border-strong, var(--border)); color: var(--text); }
 .lib-bar.import-record .lib-bar-head { justify-content: flex-start; gap: var(--space-3); }
-.import-record-heading { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.import-record-heading { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
 .import-record-text { margin-top: 2px; color: var(--text-muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 
 
@@ -3352,7 +3351,7 @@ td > .lib-row-sub:has(> .badge) { margin-top: var(--space-2); }
 .pill-public { background: var(--public-bg); color: var(--public-ink); border-color: var(--public-border); }
 
 /* The "In Review" lock in a library row is the size of the buttons beside it (Submit for approval, Edit): 28px, 12px type */
-.row-locked { padding: var(--space-1) var(--space-3); min-height: 28px; box-sizing: border-box; font-size: var(--fs-xs); font-weight: 500; line-height: var(--lh-normal); gap: var(--space-1); }
+.row-locked { padding: var(--space-1) var(--space-3); min-height: 28px; box-sizing: border-box; font-size: var(--fs-xs); font-weight: 400; line-height: var(--lh-normal); gap: var(--space-1); }
 .row-locked-icon svg { width: 12px; height: 12px; }
 .row-locked { padding-top: 5px; padding-bottom: 3px; }   /* the capitals sit high in a 12px line: 1px more above than below centres the text in the pill */
 .row-locked-icon { line-height: 0; transform: translateY(-1.5px); }   /* the lock's weight sits low in its box: lifted so it centres on the capitals */
