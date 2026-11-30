@@ -95,7 +95,7 @@
     };
   }
 
-  // What is still missing before a version can be submitted for review
+  // What is still missing before a version can be submitted for approval
   function missingForSubmit(text, team) {
     var f = fields(text);
     var missing = [];
@@ -698,7 +698,7 @@
     requireActor(actor);
     var version = versionOf(page, n);
     if (version.status !== STATUS.DRAFT && version.status !== STATUS.SENT_BACK) {
-      throw new WorkflowError('not_editable', 'Only a draft can be submitted for review.', 409);
+      throw new WorkflowError('not_editable', 'Only a draft can be submitted for approval.', 409);
     }
     var missing = missingForSubmit(version.text, team);
     if (missing.length) {
@@ -876,7 +876,7 @@
     requireActor(actor);
     liveFor(page);
     var v = startEdit(page, actor, now);
-    v.note = 'Sent for review as it is still correct';
+    v.note = 'Sent for approval as it is still correct';
     return submit(page, v.n, actor, team, now);
   }
   function requestChangesOnLive(page, comment, actor, team, now) {
@@ -933,7 +933,7 @@
     return !!working && (working.status === STATUS.DRAFT || working.status === STATUS.SENT_BACK);
   }
 
-  // The team lead (and Admin) see every page except other people's drafts that have not been submitted for review yet; everyone else sees
+  // The team lead (and Admin) see every page except other people's drafts that have not been submitted for approval yet; everyone else sees
   // their own, and may read any page that is live
   function canSeeInLibrary(page, actor, team) {
     if (isMine(page, actor)) { return true; }

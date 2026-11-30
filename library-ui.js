@@ -928,7 +928,7 @@
   async function confirmSubmit(title) {
     var lead = personFor(team.lead) || 'the team lead';
     return window.askConfirm('\u201c' + (title || 'This page') + '\u201d goes to ' + lead + ' (' + team.lead + ') to review. You cannot edit it until it is published or sent back.',
-      { title: 'Submit for review?', ok: 'Submit for review', checkbox: 'I have checked this page and it is ready for review.' });
+      { title: 'Submit for approval?', ok: 'Submit for approval', checkbox: 'I have checked this page and it is ready for approval.' });
   }
 
   /* ---------- Changes in this draft ----------
@@ -1598,10 +1598,10 @@
         // Someone who is not the team lead sends their own draft to the lead from here. Once sent, the page is locked and reads "In Review".
         // A live page's draft counts only once it has saved changes: opening Edit and leaving without saving leaves a copy of the live text, which is not worth sending
         if (!lead && !actingAsAdmin() && p.workingVersion && (p.workingVersion.status === 'draft' || p.workingVersion.status === 'sent_back') && (!p.liveVersion || p.workingVersion.changed)) {
-          var submitButton = button('Submit for review', 'row-btn row-btn-publish', async function () {
+          var submitButton = button('Submit for approval', 'row-btn row-btn-publish', async function () {
             if (!(await confirmSubmit(p.title))) { return; }
             if (await attempt(backend().act(p.id, p.workingVersion.n, 'submit'))) {
-              notice('Sent \u201c' + p.title + '\u201d to ' + (personFor(team.lead) || 'the team lead') + ' for review.');
+              notice('Sent \u201c' + p.title + '\u201d to ' + (personFor(team.lead) || 'the team lead') + ' for approval.');
               route();
             }
           });
@@ -1899,7 +1899,7 @@
     var can = function (action) { return v.actions.indexOf(action) >= 0; };
     nodes.push(link('View', '#/view/' + id + '/' + v.n, 'row-link'));
     if (can('edit')) { nodes.push(link('Edit', '#/edit/' + id + '/' + v.n, 'row-link')); }
-    if (can('submit')) { nodes.push(button('Submit for review', 'row-btn', async function () { if (!(await confirmSubmit())) { return; } runAction(id, v.n, 'submit', 'Submitted for approval. ' + personFor(team.lead) + ' has been notified.'); })); }
+    if (can('submit')) { nodes.push(button('Submit for approval', 'row-btn', async function () { if (!(await confirmSubmit())) { return; } runAction(id, v.n, 'submit', 'Submitted for approval. ' + personFor(team.lead) + ' has been notified.'); })); }
     if (can('publish')) { nodes.push(button('Publish', 'row-btn row-btn-go', function () { publishVersion(id, v.n); })); }
     if (can('withdraw')) { nodes.push(button('Withdraw', 'row-btn', function () { runAction(id, v.n, 'withdraw', 'Withdrawn. It is a draft again.'); })); }
     if (can('approve')) { nodes.push(button('Approve', 'row-btn row-btn-go', function () { runAction(id, v.n, 'approve', 'Approved. It is now live.'); })); }
@@ -2369,7 +2369,7 @@
     // Reading the live version of a page that nobody is working on (how a page that is expiring or expired is reviewed)
     // (an unchanged copy left by opening Edit and leaving does not count as work in progress)
     var liveReview = !!(detail && detail.page && detail.page.liveVersion === Number(n) && (!detail.page.workingVersion || detail.page.workingVersion.changed === false));
-    // Submit for review (owner) and Publish as it is (lead) are only for a live page that is expiring soon or has expired; a healthy live page can only be edited
+    // Submit for approval (owner) and Publish as it is (lead) are only for a live page that is expiring soon or has expired; a healthy live page can only be edited
     var liveExpiry = liveReview ? W.expiryStatus(detail.page.updatedAt) : null;
     var liveDue = !!(liveExpiry && liveExpiry.soon);
     var isOwner = !!(detail && detail.page && detail.page.owner && W.ownsKey(actor(), detail.page.owner)) || !!(detail && detail.page && detail.page.ownerDefault && actorIsLead());
@@ -2421,7 +2421,7 @@
     } else {
       // The owner: Submit (to the team lead) and Edit. Once it is sent, the page is locked and reads "In Review" until the lead publishes it or asks for changes.
       var untouchedCopy = !!(detail && detail.page && detail.page.liveVersion && detail.page.workingVersion && detail.page.workingVersion.changed === false);   // Edit was opened on a live page and nothing was saved
-      if (can('submit') && !untouchedCopy) { row.appendChild(button('Submit for review', 'row-btn row-btn-main', async function () { if (!(await confirmSubmit(data.version.title))) { return; } runAction(id, Number(n), 'submit', 'Sent for review. ' + personFor(team.lead) + ' has been notified.'); })); }
+      if (can('submit') && !untouchedCopy) { row.appendChild(button('Submit for approval', 'row-btn row-btn-main', async function () { if (!(await confirmSubmit(data.version.title))) { return; } runAction(id, Number(n), 'submit', 'Sent for approval. ' + personFor(team.lead) + ' has been notified.'); })); }
       if (can('edit')) { row.appendChild(button('Edit', 'row-btn', function () { location.hash = '#/edit/' + id + '/' + n; })); }
       if (waiting) {
         var inReview = el('span', 'row-locked');
@@ -4954,7 +4954,7 @@
     var who = actor();
     var ownDepartment = !detail.page.team || detail.page.team === team.slug || window.Store.getActor().toLowerCase() === 'admin';   // another department's page can only be read from here (Admin can open it: the editor then switches department)
     if (!(window.Store.isPublicMode && window.Store.isPublicMode()) && ownDepartment && (W.isLead(who, team) || who.roles.indexOf(detail.page.owner) >= 0)) {
-      // A draft can be sent for review (draft or sent-back pages) or published from here (only by someone allowed to publish directly).
+      // A draft can be sent for approval (draft or sent-back pages) or published from here (only by someone allowed to publish directly).
       // While either shows, Continue editing is secondary, so there is one main action.
       var versionActions = data.actions || [];
       var canSend = versionActions.indexOf('submit') >= 0;
@@ -4968,9 +4968,9 @@
       if (liveLockNote) { liveLockNote.className = 'footer-message'; footerActions.appendChild(liveLockNote); }
       footerActions.appendChild(liveEditButton);
       if (canSend) {
-        footerActions.appendChild(button('Submit for review', canPublishNow ? 'secondary-btn' : 'primary-btn', async function () {
+        footerActions.appendChild(button('Submit for approval', canPublishNow ? 'secondary-btn' : 'primary-btn', async function () {
           if (!(await confirmSubmit(detail.page.title))) { return; }
-          runAction(id, shownVersion, 'submit', 'Sent for review. ' + personFor(team.lead) + ' (' + team.lead + ') has been notified and can approve it or send it back.');
+          runAction(id, shownVersion, 'submit', 'Sent for approval. ' + personFor(team.lead) + ' (' + team.lead + ') has been notified and can approve it or send it back.');
         }));
       }
       if (canPublishNow) {
@@ -4978,7 +4978,7 @@
       }
     }
 
-    // The bottom bar is only drawn when there is something to put in it (Edit, Send for review, Publish)
+    // The bottom bar is only drawn when there is something to put in it (Edit, Send for approval, Publish)
     if (footerActions.children.length) {
       main.classList.add('has-preview-footer');
       main.appendChild(footer);
@@ -5010,9 +5010,9 @@
     await draw(asPublicNow);
   }
 
-  // The editor's main button: "Publish" for the team lead (and Admin), who need no review, "Submit for review" for everyone else
+  // The editor's main button: "Publish" for the team lead (and Admin), who need no review, "Submit for approval" for everyone else
   function setMainButtonLabel() {
-    if (window.PageEditor && window.PageEditor.setSubmitLabel) { window.PageEditor.setSubmitLabel(actorIsLead() || actingAsAdmin() || current.ownerPublishes ? 'Publish' : 'Submit for review'); }
+    if (window.PageEditor && window.PageEditor.setSubmitLabel) { window.PageEditor.setSubmitLabel(actorIsLead() || actingAsAdmin() || current.ownerPublishes ? 'Publish' : 'Submit for approval'); }
   }
 
   /* ---------- What app.js calls when someone saves, submits or leaves ---------- */

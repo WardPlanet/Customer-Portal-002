@@ -218,7 +218,7 @@
         save.setAttribute('aria-disabled', String(!fieldsOk));
         save.title = fieldsOk ? '' : 'Fill in the required fields (*) first';
       }
-      // Submit for review (or Publish) waits for a change too, but the draft does not have to be saved first: a change just made, or one saved earlier, counts
+      // Submit for approval (or Publish) waits for a change too, but the draft does not have to be saved first: a change just made, or one saved earlier, counts
       var savedDraft = !!(host.hasSavedDraftChanges && host.hasSavedDraftChanges());
       if (!changed && !savedDraft) {
         main.setAttribute('aria-disabled', 'true');
@@ -1903,7 +1903,7 @@
         missing.push({ label: 'owner', target: byId('owner') });
       }
       if (needVisibility && !state.visibility) {
-        flagBlock(byId('visibility-field'), 'Choose a visibility to send this for review or publish it.');
+        flagBlock(byId('visibility-field'), 'Choose a visibility to submit this for approval or publish it.');
         missing.push({ label: 'visibility', target: byId('visibility') });
       }
 
@@ -3850,7 +3850,7 @@
       missing[0].target.focus();
       return true;
     }
-    [['save-draft', 'save', 'save'], ['submit-draft', 'send for review', 'submit'], ['publish-draft', 'publish', 'publish']].forEach(function (item) {
+    [['save-draft', 'save', 'save'], ['submit-draft', 'send for approval', 'submit'], ['publish-draft', 'publish', 'publish']].forEach(function (item) {
       byId(item[0]).addEventListener('click', function () {
         if (byId(item[0]).getAttribute('data-nochange') === 'true') { return; }   // a live page's draft with nothing changed yet
         if (byId(item[0]).getAttribute('aria-disabled') === 'true' && explainMissing(item[1])) { return; }
