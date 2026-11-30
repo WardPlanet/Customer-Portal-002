@@ -3348,3 +3348,7 @@ td > .lib-row-sub:has(> .badge) { margin-top: var(--space-2); }
    Blue looked like a button and green looked like the Live status, so neither is used. */
 :root { --public-bg: var(--surface); --public-ink: var(--text); --public-border: color-mix(in srgb, var(--text) 45%, var(--surface)); }
 .pill-public { background: var(--public-bg); color: var(--public-ink); border-color: var(--public-border); }
+
+/* The "In Review" lock in a library row is the size of the buttons beside it (Submit for approval, Edit): 28px, 12px type */
+.row-locked { padding: var(--space-1) var(--space-3); min-height: 28px; box-sizing: border-box; font-size: var(--fs-xs); font-weight: 500; line-height: 1.4; gap: var(--space-1); }
+.row-locked-icon svg { width: 12px; height: 12px; }
