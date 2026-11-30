@@ -1449,6 +1449,7 @@
         nameCell.appendChild(snippet);
       }
       nameCell.appendChild(el('div', 'lib-row-sub', (p.location || '') + (p.releaseCount > 1 ? ' · ' + p.releaseCount + ' versions' : '') + (p.ownerPublishes ? ' · owner can republish' : '')));
+      if (p.importPending) { nameCell.appendChild(el('div', 'lib-row-sub', 'Not reviewed yet')); }   // why there is no Submit: a batch upload is checked first
       row.appendChild(nameCell);
       if (actingAsAdmin()) { row.appendChild(el('td', 'lib-dept', (teamFor(p.team) || team).name)); }
       var statusCell = el('td');
@@ -1618,8 +1619,9 @@
           deleteCell.appendChild(locked);
         } else if (p.importPending && p.workingVersion) {
           // A batch-uploaded draft nobody has opened yet: Review opens it with the import notes, and only then can it be submitted or published
-          var reviewImportButton = button('Review', 'row-btn row-btn-main', function () { location.hash = '#/edit/' + p.id + '/' + p.workingVersion.n; });
-          reviewImportButton.setAttribute('aria-label', 'Review ' + p.title + ' before submitting it');
+          var reviewImportButton = button('Review/Edit import', 'row-btn row-btn-main', function () { location.hash = '#/edit/' + p.id + '/' + p.workingVersion.n; });
+          reviewImportButton.setAttribute('aria-label', 'Review the import of ' + p.title + ' before submitting it');
+          reviewImportButton.title = 'Opens the editor to review and edit the imported draft before submitting it.';
           deleteCell.appendChild(reviewImportButton);
         } else {
           deleteCell.appendChild(editButton);
