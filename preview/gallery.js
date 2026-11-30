@@ -18,11 +18,9 @@
       ['--bg', 'Page background', ''],
       ['--surface', 'Cards and panels', ''],
       ['--surface-muted', 'Muted surface', 'Table headers, code, wells'],
-      ['--border', 'Light border', ''],
-      ['--border-strong', 'Strong border', 'Inputs and buttons'],
+      ['--border', 'Lines and outlines', ''],
       ['--text', 'Text', ''],
-      ['--text-muted', 'Muted text', ''],
-      ['--text-faint', 'Faint text', 'Hints and labels']
+      ['--text-muted', 'Muted text', '']
     ]],
     ['Status colours', [
       ['--live-bg', 'Live fill', ''],
@@ -194,21 +192,21 @@
   var F = function (key, l, h) { return { type: 'font', key: key, label: l, hint: h }; };
   var SP = { type: 'space' };
   var GROUPS = {
-    global: ['Page-wide settings', 'The page background, main text colours, the interface font and the spacing used everywhere.', [C('--bg', 'Page background'), C('--surface', 'Cards and panels'), C('--text', 'Text'), C('--text-muted', 'Muted text'), C('--text-faint', 'Faint text', 'Hints and labels'), C('--border', 'Light border'), F('sans', 'Interface font'), SP]],
+    global: ['Page-wide settings', 'The page background, main text colours, the interface font and the spacing used everywhere.', [C('--bg', 'Page background'), C('--surface', 'Cards and panels'), C('--text', 'Text'), C('--text-muted', 'Muted text', 'Secondary text, hints and labels'), C('--border', 'Lines and outlines'), F('sans', 'Interface font'), SP]],
     title: ['Page title', 'The big title at the top of a live page.', [F('serif', 'Title font'), N('--fs-4xl', 'Size', '', 18, 44), C('--navy', 'Colour', 'Also headings and table headers'), N('--lh-tight', 'Line height', '', 1, 1.8, 0.01, '')]],
     heading: ['Headings', 'Section headings on a page and in the interface.', [N('--fs-3xl', 'Section heading size', '', 16, 34), N('--fs-2xl', 'Card heading size', '', 14, 28), C('--navy', 'Heading colour'), N('--lh-tight', 'Line height', '', 1, 1.8, 0.01, '')]],
     body: ['Body text', 'Reading text and the text most of the interface is set in.', [N('--fs-md', 'Body size', '', 11, 20), N('--fs-lg', 'Large body size', '', 12, 22), N('--fs-xl', 'Larger body size', '', 13, 24), C('--text', 'Text colour'), N('--lh-normal', 'Interface line height', '', 1, 2, 0.01, ''), N('--lh-relaxed', 'Reading line height', '', 1, 2.2, 0.01, ''), F('sans', 'Interface font')]],
-    small: ['Small text', 'Captions, hints, dates, counts and small buttons.', [N('--fs-xs', 'Size', '', 9, 16), C('--text-muted', 'Muted text'), C('--text-faint', 'Faint text')]],
-    label: ['Field labels', 'The small uppercase labels above fields.', [N('--fs-xs', 'Size', '', 9, 16), C('--text-faint', 'Colour')]],
+    small: ['Small text', 'Captions, hints, dates, counts and small buttons.', [N('--fs-xs', 'Size', '', 9, 16), C('--text-muted', 'Muted text')]],
+    label: ['Field labels', 'The small uppercase labels above fields.', [N('--fs-xs', 'Size', '', 9, 16), C('--text-muted', 'Colour')]],
     main: ['Main buttons', 'Publish, Submit for approval, Ask. Blue is the main blue used across the wiki.', [C('--accent', 'Button blue', 'Also links, selected tabs, toggles'), N('--fs-md', 'Text size', '', 11, 20), F('sans', 'Font')]],
-    second: ['Secondary buttons', 'Outlined buttons and links.', [C('--border-strong', 'Outline', 'Also inputs'), C('--surface', 'Fill'), C('--text', 'Text'), C('--accent-text', 'Link blue'), N('--fs-md', 'Text size', '', 11, 20)]],
-    rowbtn: ['Row buttons', 'The small buttons inside the library list.', [C('--border-strong', 'Outline'), C('--accent', 'Main (blue)'), C('--success', 'Approve (green)'), C('--danger', 'Delete (red)'), N('--fs-xs', 'Text size', '', 9, 16)]],
-    chip: ['Chips and toolbar buttons', 'Editor toolbar, chips and small links.', [C('--accent-soft', 'Selected fill'), C('--accent-text', 'Selected text'), C('--border-strong', 'Outline'), N('--radius-sm', 'Corners', '', 0, 16)]],
+    second: ['Secondary buttons', 'Outlined buttons and links.', [C('--border', 'Outline', 'Also inputs'), C('--surface', 'Fill'), C('--text', 'Text'), C('--accent-text', 'Link blue'), N('--fs-md', 'Text size', '', 11, 20)]],
+    rowbtn: ['Row buttons', 'The small buttons inside the library list.', [C('--border', 'Outline'), C('--accent', 'Main (blue)'), C('--success', 'Approve (green)'), C('--danger', 'Delete (red)'), N('--fs-xs', 'Text size', '', 9, 16)]],
+    chip: ['Chips and toolbar buttons', 'Editor toolbar, chips and small links.', [C('--accent-soft', 'Selected fill'), C('--accent-text', 'Selected text'), C('--border', 'Outline'), N('--radius-sm', 'Corners', '', 0, 16)]],
     badge: ['Status badges', 'Live, Draft, In review, Sent back.', [C('--live-bg', 'Live fill'), C('--live-ink', 'Live text'), C('--warn-bg', 'Sent back fill'), C('--warn-ink', 'Sent back text'), C('--accent-soft', 'In review fill'), N('--fs-xs', 'Text size', '', 9, 16)]],
-    pill: ['Visibility pills', 'Public and Internal.', [C('--border-strong', 'Outline'), C('--text', 'Text'), N('--fs-xs', 'Text size', '', 9, 16)]],
+    pill: ['Visibility pills', 'Public and Internal.', [C('--border', 'Outline'), C('--text', 'Text'), N('--fs-xs', 'Text size', '', 9, 16)]],
     disabled: ['Greyed out', 'Every unavailable button, field and the In Review lock use these.', [C('--disabled-bg', 'Fill'), C('--disabled-ink', 'Text'), C('--disabled-border', 'Outline')]],
-    field: ['Fields', 'Dropdowns, search and text boxes.', [C('--border-strong', 'Border'), C('--surface', 'Fill'), C('--text', 'Text'), N('--radius-md', 'Corners', '', 0, 20), N('--fs-md', 'Text size', '', 11, 20)]],
-    toggle: ['Toggles', 'On/off switches.', [C('--accent', 'On colour'), C('--border-strong', 'Off outline')]],
+    field: ['Fields', 'Dropdowns, search and text boxes.', [C('--border', 'Border'), C('--surface', 'Fill'), C('--text', 'Text'), N('--radius-md', 'Corners', '', 0, 20), N('--fs-md', 'Text size', '', 11, 20)]],
+    toggle: ['Toggles', 'On/off switches.', [C('--accent', 'On colour'), C('--border', 'Off outline')]],
     barY: ['Yellow bar', 'Expiring soon.', [C('--warn-bg', 'Fill'), C('--warn-ink', 'Text'), N('--radius-card', 'Corners', '', 0, 28)]],
     barR: ['Red bar', 'Expired.', [C('--danger-soft', 'Fill'), C('--danger', 'Text and edge'), N('--radius-card', 'Corners', '', 0, 28)]],
     barG: ['Green bar', 'Waiting for the lead.', [C('--live-bg', 'Fill'), C('--live-ink', 'Text'), C('--success', 'Edge'), N('--radius-card', 'Corners', '', 0, 28)]],
@@ -221,7 +219,7 @@
     callout: ['Notes and warnings', 'Callouts on a page.', [C('--warn-bg', 'Note fill'), C('--warn-ink', 'Note text'), C('--danger-soft', 'Warning fill'), C('--danger', 'Warning text')]],
     pageTable: ['Tables on a page', 'Content tables.', [C('--navy', 'Header text'), C('--surface-muted', 'Header fill'), C('--border', 'Lines')]],
     code: ['Code blocks', '', [C('--code-bg', 'Fill'), C('--code-text', 'Text')]],
-    overlay: ['Dialogs, popovers and messages', 'Notifications, confirmation dialogs and the toast.', [C('--surface', 'Fill'), C('--border-strong', 'Border'), N('--radius-dialog', 'Dialog corners', '', 0, 32), N('--radius-card', 'Popover corners', '', 0, 28)]]
+    overlay: ['Dialogs, popovers and messages', 'Notifications, confirmation dialogs and the toast.', [C('--surface', 'Fill'), C('--border', 'Border'), N('--radius-dialog', 'Dialog corners', '', 0, 32), N('--radius-card', 'Popover corners', '', 0, 28)]]
   };
   var MAP = [
     ['.pv-gallery .preview-title', 'title'], ['.pv-type-row .field-label', 'label'], ['.pv-gallery .field-label', 'label'],
@@ -365,11 +363,9 @@
     '--bg': 'The page behind everything',
     '--surface': 'Cards, panels, inputs, dialogs, table rows',
     '--surface-muted': 'Table headers, code areas, quiet wells',
-    '--border': 'Light lines: card edges, row dividers',
-    '--border-strong': 'Input, button and chip outlines',
+    '--border': 'Card edges, row dividers, and input, button and chip outlines',
     '--text': 'All main text',
-    '--text-muted': 'Secondary text: hints, descriptions, owner role',
-    '--text-faint': 'Labels, dates, captions',
+    '--text-muted': 'Secondary text: hints, descriptions, owner role, labels, dates, captions',
     '--live-bg': 'Fill behind Live and the green waiting bar',
     '--live-ink': 'Text on Live and the green bar',
     '--success': 'Approve buttons, the green bar edge',

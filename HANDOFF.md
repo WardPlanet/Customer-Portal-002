@@ -272,3 +272,6 @@ Left as they are, on purpose: about 230 rules that share an identical body with 
 
 ## Unpublished folded into Draft
 Unpublishing still pulls a live page down at once (history keeps 'Unpublished by'), but the library now shows the page as Draft. No separate Unpublished badge.
+
+## Merged colours
+--text-faint folded into --text-muted (#52525b / #b4b4bd) and --border-strong into --border (#d4d4d8 / #3d4048). One secondary text colour and one line colour everywhere.
