@@ -5476,6 +5476,14 @@
       saveSetupNow: saveSetupChanges,
       // What the AI did at the import that started this editor session (null for any other page): the library keeps it with the page
       getImportRecord: function () { return importRecord ? JSON.parse(JSON.stringify(importRecord)) : null; },
+      // A batch-uploaded draft opened for the first time: the same bars as straight after an individual upload (the AI's suggestions to accept
+      // or dismiss, and the points to check). The record the library already holds is continued, so the choices are saved with it.
+      showImportNotes: function (record) {
+        if (!record) { return; }
+        importRecord = { source: record.source || '', importedAt: record.importedAt || '', points: (record.points || []).map(function (p) { return { text: p.text }; }), suggestions: [] };
+        showImportSuggestions({ suggestions: record.pending || [] });
+        showImportPoints((record.points || []).map(function (p) { return p.text; }));
+      },
       refresh: function () { renderOwner(); updateSaveState(); },   // after "Acting as" changes: who may choose the owner, and whether Publish shows
       isDirty: function () { return byId('save-status').classList.contains('is-unsaved') && pageHasContent(); },
       setStatus: setStatus,

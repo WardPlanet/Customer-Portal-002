@@ -1597,7 +1597,7 @@
         if (lockedInReview) { row.classList.add('is-locked'); }   // grey: it cannot be acted on until the lead decides
         // Someone who is not the team lead sends their own draft to the lead from here. Once sent, the page is locked and reads "In Review".
         // A live page's draft counts only once it has saved changes: opening Edit and leaving without saving leaves a copy of the live text, which is not worth sending
-        if (!lead && !actingAsAdmin() && p.workingVersion && (p.workingVersion.status === 'draft' || p.workingVersion.status === 'sent_back') && (!p.liveVersion || p.workingVersion.changed)) {
+        if (!lead && !actingAsAdmin() && p.workingVersion && (p.workingVersion.status === 'draft' || p.workingVersion.status === 'sent_back') && (!p.liveVersion || p.workingVersion.changed) && !p.importPending) {
           var submitButton = button('Submit for approval', 'row-btn row-btn-publish', async function () {
             if (!(await confirmSubmit(p.title))) { return; }
             if (await attempt(backend().act(p.id, p.workingVersion.n, 'submit'))) {
@@ -1616,6 +1616,11 @@
           locked.appendChild(lockIcon);
           locked.appendChild(document.createTextNode('In Review'));
           deleteCell.appendChild(locked);
+        } else if (p.importPending && p.workingVersion) {
+          // A batch-uploaded draft nobody has opened yet: Review opens it with the import notes, and only then can it be submitted or published
+          var reviewImportButton = button('Review', 'row-btn row-btn-main', function () { location.hash = '#/edit/' + p.id + '/' + p.workingVersion.n; });
+          reviewImportButton.setAttribute('aria-label', 'Review ' + p.title + ' before submitting it');
+          deleteCell.appendChild(reviewImportButton);
         } else {
           deleteCell.appendChild(editButton);
         }
@@ -1636,7 +1641,7 @@
         };
         // Unpublish and the delete actions sit one step away, in the "..." menu. Each still asks before it does anything.
         var moreItems = [];
-        if (lead && p.workingVersion) { moreItems.push({ label: 'Publish', onClick: publishFromRow }); }
+        if (lead && p.workingVersion && !p.importPending) { moreItems.push({ label: 'Publish', onClick: publishFromRow }); }
         if (lead && p.liveVersion) {
           moreItems.push({ label: 'Unpublish', onClick: async function () {
             if (!(await window.askConfirm('It will no longer be live or searchable until a version is approved again.', { title: 'Take this page down now?', ok: 'Unpublish' }))) { return; }
@@ -2089,6 +2094,12 @@
     current.ownerPublishes = !!(detail && detail.page && detail.page.ownerPublishes && !actorIsLead() && !actingAsAdmin());
     current.liveEdit = !!(detail && detail.page && detail.page.liveVersion);   // changes to a live page are saved only by hand
     current.draftChanged = !!(current.liveEdit && detail.page.workingVersion && detail.page.workingVersion.changed);
+    // A batch-uploaded draft opened for the first time: the import notes show at the top, as after an individual upload, and it now counts as reviewed
+    var batchRecord = detail && detail.page && detail.page.importRecord;
+    if (batchRecord && batchRecord.needsReview && !batchRecord.reviewedAt) {
+      if (window.PageEditor.showImportNotes) { window.PageEditor.showImportNotes(batchRecord); }
+      await attempt(backend().markImportReviewed(id));
+    }
     renderUnseen(data.unseen, id, Number(n), current.liveEdit);
     setMainButtonLabel();          // Publish, when this person may publish this page without review
     window.PageEditor.refresh();   // greys Save draft and Delete draft until there is something to save or delete

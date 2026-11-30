@@ -724,6 +724,13 @@ export function registerLibraryRoutes(app, draftsDir) {
     res.json(detail(page, ctx));
   }));
 
+  // A batch-uploaded draft was opened and checked (the editor says so when it opens it)
+  app.post('/api/library/pages/:id/import-reviewed', staff(async function (req, res, ctx) {
+    var page = await openMine(req, ctx);
+    if (Workflow.markImportReviewed(page, ctx.actor, ctx.team, ctx.now)) { await savePage(draftsDir, ctx.team, page); }
+    res.json(detail(page, ctx));
+  }));
+
   // Team lead only: lets the owner of one live, internal-only page publish edits without review (or requires review again)
   app.post('/api/library/pages/:id/owner-publishes', staff(async function (req, res, ctx) {
     var page = await open(req, ctx);

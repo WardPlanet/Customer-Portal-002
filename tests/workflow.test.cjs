@@ -750,3 +750,35 @@ test('the team lead reviews every page; only Admin can name another reviewer, wh
   const v = W.startEdit(page, owner, t(4));
   assert.throws(() => W.saveDraft(page, v.n, draftText('Refunds'), owner, t(5), t3), /Only Admin/);
 });
+
+test('a batch-uploaded draft must be opened and checked before it can be submitted or published', () => {
+  const lead = micah;
+  const page = W.createPage(team, draftText('Batch page'), scott, t(1));
+  // The batch asks for a review and keeps the AI's suggestions
+  const saved = W.setImportRecord(page, { source: 'a.docx', importedAt: t(1), needsReview: true, points: [{ text: 'Check the dates' }], suggestions: [], pending: [{ action: 'remove', target: 'block 2', original: 'Last updated 2019', reason: 'old' }] }, scott, team, t(1));
+  assert.equal(saved, true);
+  assert.equal(W.summary(page).importPending, true);
+  assert.equal(page.importRecord.pending.length, 1);
+  // No submit or publish yet, in the actions or in the rules
+  const actions = W.history(page, scott, team).find((h) => h.n === 1).actions;
+  assert.ok(actions.includes('edit') && !actions.includes('submit'));
+  assert.throws(() => W.submit(page, 1, scott, team, t(2)), (e) => e.code === 'review_needed');
+  assert.throws(() => W.publish(page, 1, lead, team, t(2)), (e) => e.code === 'review_needed');
+  // Someone else cannot mark it reviewed
+  assert.throws(() => W.markImportReviewed(page, W.actorFor('Molly', team), team, t(3)), (e) => e.code === 'not_yours');
+  // The browser cannot clear the flag by saving the record again
+  W.setImportRecord(page, { source: 'a.docx', importedAt: t(1), needsReview: false, reviewedAt: t(2), points: [{ text: 'Check the dates' }], suggestions: [] }, scott, team, t(2));
+  assert.equal(W.summary(page).importPending, true);
+  // Opening it counts as the review
+  assert.equal(W.markImportReviewed(page, scott, team, t(4)), true);
+  assert.equal(W.summary(page).importPending, false);
+  assert.equal(page.importRecord.reviewedBy, 'Scott Archer');
+  assert.ok(W.history(page, scott, team).find((h) => h.n === 1).actions.includes('submit'));
+  W.submit(page, 1, scott, team, t(5));
+  assert.equal(W.workingVersion(page).status, 'submitted');
+  // An individual upload (no needsReview) is never held back
+  const single = W.createPage(team, draftText('Single'), scott, t(1));
+  W.setImportRecord(single, { source: 'b.docx', importedAt: t(1), points: [{ text: 'x' }], suggestions: [] }, scott, team, t(1));
+  assert.equal(W.summary(single).importPending, false);
+  W.submit(single, 1, scott, team, t(2));
+});

@@ -696,6 +696,7 @@
 
   function submit(page, n, actor, team, now) {
     requireActor(actor);
+    requireImportReviewed(page);
     var version = versionOf(page, n);
     if (version.status !== STATUS.DRAFT && version.status !== STATUS.SENT_BACK) {
       throw new WorkflowError('not_editable', 'Only a draft can be submitted for approval.', 409);
@@ -741,6 +742,7 @@
 
   function publish(page, n, actor, team, now) {
     requireActor(actor);
+    requireImportReviewed(page);
     if (!canPublishDirectly(actor, team, page)) {
       throw new WorkflowError('not_lead', 'Only the team lead (' + (team && team.lead ? team.lead : 'no lead set') + ') can publish without review.', 403);
     }
@@ -1020,6 +1022,7 @@
       visibility: shown.visibility,
       owner: shown.owner,
       ownerDefault: fields(shown.text).ownerDefault,
+      importPending: importReviewPending(page),   // a batch-uploaded draft nobody has opened yet
       reviewer: fields(shown.text).reviewer || '',
       linkedRoles: fields(shown.text).linkedRoles,
       state: state,
@@ -1048,8 +1051,9 @@
     var actions = ['view'];
     if (!actor || !actor.name) { return actions; }
     var lead = isLead(actor, team);
-    if (v.status === STATUS.DRAFT || v.status === STATUS.SENT_BACK) { actions.push('edit', 'submit'); if (page.liveVersion && (lead || isMine(page, actor) || v.author === actor.name)) { actions.push('discard'); } }
-    if ((v.status === STATUS.DRAFT || v.status === STATUS.SENT_BACK || v.status === STATUS.SUBMITTED) && canPublishDirectly(actor, team, page)) { actions.push('publish'); }
+    var pendingImport = importReviewPending(page);   // it has to be opened and checked first
+    if (v.status === STATUS.DRAFT || v.status === STATUS.SENT_BACK) { actions.push('edit'); if (!pendingImport) { actions.push('submit'); } if (page.liveVersion && (lead || isMine(page, actor) || v.author === actor.name)) { actions.push('discard'); } }
+    if ((v.status === STATUS.DRAFT || v.status === STATUS.SENT_BACK || v.status === STATUS.SUBMITTED) && canPublishDirectly(actor, team, page) && !pendingImport) { actions.push('publish'); }
     if (v.status === STATUS.SUBMITTED) {
       // Locked for its owner until the team lead decides: no edit, no withdraw. The lead can still edit it, take it back, publish it or send it back.
       if (lead) { actions.push('edit', 'withdraw', 'approve', 'send_back'); }
@@ -1312,6 +1316,18 @@
       source: text(raw.source, 300),
       importedAt: text(raw.importedAt, 40),
       importedBy: text(raw.importedBy, 200),
+      // A document from a batch upload must be opened and checked before it can be submitted or published. The server keeps these fields.
+      needsReview: raw.needsReview === true,
+      reviewedAt: text(raw.reviewedAt, 40),
+      reviewedBy: text(raw.reviewedBy, 200),
+      // The AI's suggestions as it gave them, to be shown when the draft is first opened (batch only; the browser cannot change them later)
+      pending: (Array.isArray(raw.pending) ? raw.pending : []).slice(0, 30).map(function (item) {
+        item = item && typeof item === 'object' ? item : {};
+        var clean = {};
+        ['action', 'target', 'original', 'text', 'reason', 'title', 'kind'].forEach(function (key) { if (typeof item[key] === 'string') { clean[key] = item[key].slice(0, 2000); } });
+        if (Array.isArray(item.sources)) { clean.sources = item.sources.slice(0, 20).map(function (s) { return String(s).slice(0, 40); }); }
+        return clean;
+      }).filter(function (item) { return item.action || item.text || item.original; }),
       points: (Array.isArray(raw.points) ? raw.points : []).slice(0, 50).map(function (point) {
         return { text: text(point && typeof point === 'object' ? point.text : point, 1000) };
       }).filter(function (point) { return point.text; }),
@@ -1340,9 +1356,13 @@
     requireActor(actor);
     if (!isLead(actor, team) && !isMine(page, actor)) { throw new WorkflowError('not_yours', 'Only the owner or the team lead can keep the import record.', 403); }
     var record = cleanImportRecord(raw);
-    if (!record.points.length && !record.suggestions.length) { return false; }
+    if (!record.points.length && !record.suggestions.length && !record.needsReview) { return false; }
     var existing = page.importRecord;
     if (existing && existing.importedAt !== record.importedAt) { return false; }   // an earlier import's record stays as it was
+    // Whether a review is needed, and whether it has happened, are not the browser's to change after the first save
+    if (existing) {
+      record.needsReview = existing.needsReview; record.reviewedAt = existing.reviewedAt; record.reviewedBy = existing.reviewedBy; record.pending = existing.pending || [];
+    } else { record.reviewedAt = ''; record.reviewedBy = ''; }
     // Who decided and when is set here, not taken from the browser
     record.suggestions.forEach(function (item, i) {
       var before = existing && existing.suggestions[i];
@@ -1355,6 +1375,23 @@
     record.importedAt = record.importedAt || now;
     page.importRecord = record;
     return true;
+  }
+
+  // A document from a batch upload is "unviewed" until its owner (or the lead) has opened it to check it
+  function importReviewPending(page) {
+    var r = page && page.importRecord;
+    return !!(r && r.needsReview && !r.reviewedAt);
+  }
+  function markImportReviewed(page, actor, team, now) {
+    requireActor(actor);
+    if (!isLead(actor, team) && !isMine(page, actor)) { throw new WorkflowError('not_yours', 'Only the owner or the team lead can review an imported draft.', 403); }
+    if (!importReviewPending(page)) { return false; }
+    page.importRecord.reviewedAt = now;
+    page.importRecord.reviewedBy = actor.name;
+    return true;
+  }
+  function requireImportReviewed(page) {
+    if (importReviewPending(page)) { throw new WorkflowError('review_needed', 'This draft came from a batch upload. Open it and check it first (Review).', 409); }
   }
 
   function setLinked(page, keys, actor, team, now) {
@@ -1610,6 +1647,8 @@
     setOwnerPublishes: setOwnerPublishes,
     setLinked: setLinked,
     cleanImportRecord: cleanImportRecord,
+    importReviewPending: importReviewPending,
+    markImportReviewed: markImportReviewed,
     setImportRecord: setImportRecord,
     diffContent: diffContent,
     unseenSave: unseenSave,

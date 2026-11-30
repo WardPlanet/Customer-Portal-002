@@ -232,6 +232,7 @@
     claimEdit: function (id, session, takeOver) { return this.call('POST', '/api/library/pages/' + id + '/editing', { session: session, takeOver: !!takeOver }); },
     releaseEdit: function (id, session) { return this.call('POST', '/api/library/pages/' + id + '/editing/release', { session: session }); },
     saveImportRecord: function (id, record) { return this.call('POST', '/api/library/pages/' + id + '/import-record', { record: record }); },
+    markImportReviewed: function (id) { return this.call('POST', '/api/library/pages/' + id + '/import-reviewed'); },
     saveSetup: function (id, changes) { return this.call('POST', '/api/library/pages/' + id + '/setup', changes); },
     setOwnerPublishes: function (id, on) { return this.call('POST', '/api/library/pages/' + id + '/owner-publishes', { on: !!on }); },
     setVisibility: function (id, visibility) { return this.call('POST', '/api/library/pages/' + id + '/visibility', { visibility: visibility }); },
@@ -651,6 +652,14 @@
         var page = find(data, id);
         var t = teamOf(page);
         if (guard(function () { return W.setImportRecord(page, record, actorIn(t), t, now()); })) { writeAll(data); }
+        return detail(page);
+      },
+      // A batch-uploaded draft has been opened and checked, so it can now be submitted or published
+      markImportReviewed: async function (id) {
+        var data = readAll();
+        var page = find(data, id);
+        var t = teamOf(page);
+        if (guard(function () { return W.markImportReviewed(page, actorIn(t), t, now()); })) { writeAll(data); }
         return detail(page);
       },
       // Demo pages for trying expiry (the testing bar's "Add demo pages"): live pages whose last update was long enough ago to be expiring soon or
