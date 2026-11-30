@@ -4061,7 +4061,12 @@
           }
           if (!target) { return; }
           var shown = blockWords(target);
-          rows.push({ action: 'remove', suggestion: { target: 'block', title: '', text: '', reason: reason }, host: target, now: shown.length > 300 ? shown.slice(0, 300) + '\u2026' : shown, proposed: 'Remove this from the page', kind: 'Remove', decision: '' });
+          // Blocks the AI lists in "sources" go with it (a whole section: its heading as the target, the rest as sources)
+          var alsoRemove = (Array.isArray(raw.sources) ? raw.sources : [raw.sources]).map(function (value) {
+            var match = /([0-9]+)/.exec(String(value || ''));
+            return match ? blocks[Number(match[1]) - 1] : null;
+          }).filter(function (block, index, all) { return block && block !== target && all.indexOf(block) === index; });
+          rows.push({ action: 'remove', suggestion: { target: 'block', title: '', text: '', reason: reason }, host: target, removes: alsoRemove, now: shown.length > 300 ? shown.slice(0, 300) + '\u2026' : shown + (alsoRemove.length ? ' and ' + alsoRemove.length + (alsoRemove.length === 1 ? ' more block' : ' more blocks') : ''), proposed: 'Remove this from the page', kind: 'Remove', decision: '' });
           return;
         }
 
@@ -4123,24 +4128,38 @@
         { re: /^(related\s+(pages?|articles?|links?|documents?|topics?|resources?|information)|see\s+also)\s*:?$/i, reason: 'Related pages: this wiki lists related pages itself' },
         { re: /^(owner\s+and\s+review(\s+dates?)?|ownership\s+and\s+review|document\s+(control|history|information|details|approval)|revision\s+history|version\s+history|change\s+(log|history)|review\s+history|approval\s+history)\s*:?$/i, reason: 'Owner, review date and versions: this wiki tracks these itself', tablesOnly: true }
       ];
+      // Under an owner and review heading: a table, or a short line about the owner, approval, dates or versions. Anything else is the document's own content.
+      function qualifiesAsDetails(block) {
+        if (block.classList.contains('table-block')) { return true; }
+        var text = blockPlainFor(block);
+        return text.length <= 160 && /\b(owner|approved|approver|approval|effective|review(ed)?|version|author|date|department|revision)\b/i.test(text);
+      }
       function headingText(block) { return blockPlainFor(block).replace(/^H\d\s*/, '').trim(); }
       var coveredByHeading = [];
       blocks.forEach(function (block, index) {
         if (!block.classList.contains('header-block')) { return; }
         var matched = ANCILLARY_HEADINGS.filter(function (entry) { return entry.re.test(headingText(block)); })[0];
         if (!matched) { return; }
-        if (rows.some(function (row) { return row.action === 'remove' && row.host === block; })) { return; }
         var level = Number(block.getAttribute('data-level')) || 2;
         var under = [];
         for (var k = index + 1; k < blocks.length; k += 1) {
           if (blocks[k].classList.contains('header-block') && (Number(blocks[k].getAttribute('data-level')) || 2) <= level) { break; }
           // For the owner and review section only the tables under the heading go: whatever follows them is the document's own content
-          if (matched.tablesOnly && !blocks[k].classList.contains('table-block')) { break; }
+          if (matched.tablesOnly && !qualifiesAsDetails(blocks[k])) { break; }
           under.push(blocks[k]);
         }
         coveredByHeading = coveredByHeading.concat([block], under);
         // Blocks the AI already proposed to remove on their own are not removed twice
         rows = rows.filter(function (row) { return !(row.action === 'remove' && under.indexOf(row.host) >= 0); });
+        // The AI flagged only the heading (or part of the section): the whole section goes, so the content under it is added to its card
+        var existing = rows.filter(function (row) { return row.action === 'remove' && row.host === block; })[0];
+        if (existing) {
+          var known = existing.removes || [];
+          existing.removes = known.concat(under.filter(function (b) { return known.indexOf(b) < 0; }));
+          existing.now = headingText(block) + (existing.removes.length ? ' and the ' + existing.removes.length + (existing.removes.length === 1 ? ' block' : ' blocks') + ' under it' : '');
+          existing.proposed = 'Remove this section from the page';
+          return;
+        }
         rows.push({ action: 'remove', suggestion: { target: 'block', title: '', text: '', reason: matched.reason }, host: block, removes: under, now: headingText(block) + (under.length ? ' and the ' + under.length + (under.length === 1 ? ' block' : ' blocks') + ' under it' : ''), proposed: 'Remove this section from the page', kind: 'Remove', decision: '' });
       });
       // A table that is a revision history (version, date, author, summary) or a block of owner, approver and date details, with no heading of its own
