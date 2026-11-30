@@ -231,11 +231,6 @@
     unpublished: ['Unpublished', 'unpublished']
   };
 
-  // What the person looking is expected to do with it: a page waiting for approval reads "Ready for review" to its reviewer (the team lead, Admin or the
-  // reviewer Admin chose) and "In review" to everyone else (its owner is waiting)
-  function isReviewerView(p) { return actorIsLead() || actingAsAdmin() || !!(p && p.reviewer && W.ownsKey(actor(), p.reviewer)); }
-  function stateLabel(p) { return p.state === 'in_review' && isReviewerView(p) ? ['Ready for review', 'review'] : STATE_LABELS[p.state]; }
-
   var VERSION_LABELS = {
     draft: ['Draft', 'draft'],
     submitted: ['In review', 'review'],
@@ -1459,12 +1454,12 @@
       var statusCell = el('td');
       if (p.state === 'live_edit_in_review') {
         // A live page with an edit waiting for review: "In review" first, with "Live" beneath it (the live version is still up)
-        statusCell.appendChild(badge(isReviewerView(p) ? ['Ready for review', 'review'] : ['In review', 'review']));
+        statusCell.appendChild(badge(['In review', 'review']));
         var stillLive = el('div', 'lib-row-sub', '');
         stillLive.appendChild(badge(['Live', 'live']));
         statusCell.appendChild(stillLive);
       } else {
-        statusCell.appendChild(badge(stateLabel(p)));
+        statusCell.appendChild(badge(STATE_LABELS[p.state]));
         // A live page that also has changes being drafted (not submitted): a Draft pill under Live, shown only to the people who can see that draft
         // (the owner), not to a team lead who is not the owner. If the lead sent those changes back it says so instead.
         if (hasOwnEditInProgress(p)) {
@@ -1668,7 +1663,7 @@
         }
         if (!lead && !actingAsAdmin() && isWaitingForReview(p) && p.workingVersion && p.workingVersion.submittedBy === actor().name) {
           // Waiting for approval: the owner can take it back instead of asking for deletion; it becomes a draft again
-          moreItems.push({ label: 'Cancel review', onClick: async function () {
+          moreItems.push({ label: 'Cancel review', danger: true, onClick: async function () {
             if (!(await window.askConfirm('The page goes back to a draft that you can edit. You can submit it for approval again when it is ready.', { title: 'Cancel review?', ok: 'Cancel review', cancel: 'Keep in review' }))) { return; }
             if (await attempt(backend().act(p.id, p.workingVersion.n, 'withdraw'))) { notice('Review cancelled. \u201c' + p.title + '\u201d is a draft again.'); route(); }
           } });
@@ -2367,7 +2362,7 @@
     document.getElementById('delete-draft').hidden = true;
     setTeamPicker(false);
     window.PageEditor.load(data.text, true);
-    window.PageEditor.setStatus(data.version.status === 'submitted' && isReviewerView(null) ? 'Ready for review' : VERSION_LABELS[data.version.status][0], true);
+    window.PageEditor.setStatus(VERSION_LABELS[data.version.status][0], true);
     current = { id: id, n: Number(n), backTo: '#/' };
 
     var detail = await attempt(backend().get(id));
@@ -4906,7 +4901,7 @@
             }
           }
           // A page that is not live yet says what it is (Draft, In review, Sent back) just to the left of Internal / Public
-          if (!detail.page.liveVersion && STATE_LABELS[detail.page.state]) { eyebrowDetails.appendChild(badge(stateLabel(detail.page))); }
+          if (!detail.page.liveVersion && STATE_LABELS[detail.page.state]) { eyebrowDetails.appendChild(badge(STATE_LABELS[detail.page.state])); }
           eyebrowDetails.appendChild(visibilityPill(detail.page.visibility));   // "Updated ..." first, then Public / Internal at the far right
           eyebrowRow.appendChild(eyebrowDetails);
         }
