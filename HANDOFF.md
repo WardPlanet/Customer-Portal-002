@@ -275,3 +275,6 @@ Unpublishing still pulls a live page down at once (history keeps 'Unpublished by
 
 ## Merged colours
 --text-faint folded into --text-muted (#52525b / #b4b4bd) and --border-strong into --border (#d4d4d8 / #3d4048). One secondary text colour and one line colour everywhere.
+
+## AI is purple
+The Ask card, the AI suggestions bar (import and library note) and approved suggestion cards now use the AI purple (--ai / --ai-soft), like the AI assist button. New .lib-bar.is-ai.

@@ -1810,7 +1810,7 @@
     }
     if (record.suggestions.length) {
       function count(outcome) { return record.suggestions.filter(function (x) { return x.outcome === outcome; }).length; }
-      var blue = el('div', 'lib-bar is-blue');
+      var blue = el('div', 'lib-bar is-ai');
       blue.appendChild(el('p', 'import-note-title', record.suggestions.length + (record.suggestions.length === 1 ? ' suggestion' : ' suggestions') + ' \u00B7 ' + count('applied') + ' applied, ' + count('dismissed') + ' dismissed, ' + count('open') + ' not decided'));
       var blueBody = el('div', 'import-bar-body');
       var suggestionList = el('ul', 'import-points-list import-suggestion-notes');
