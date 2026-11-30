@@ -210,7 +210,7 @@
     chip: ['Chips and toolbar buttons', 'Editor toolbar, chips and small links.', [C('--accent-soft', 'Selected fill'), C('--accent-text', 'Selected text'), C('--border', 'Outline'), N('--radius-sm', 'Corners', '', 0, 16)]],
     badge: ['Status badges', 'Live, Draft, In review, Sent back.', [C('--live-bg', 'Live fill'), C('--live-ink', 'Live text'), C('--warn-bg', 'Sent back fill'), C('--warn-ink', 'Sent back text'), C('--accent-soft', 'In review fill'), N('--fs-xs', 'Text size', '', 9, 16)]],
     pill: ['Visibility pills', 'Public and Internal.', [C('--border', 'Outline'), C('--text', 'Text'), N('--fs-xs', 'Text size', '', 9, 16)]],
-    disabled: ['Greyed out', 'Every unavailable button, field and the In Review lock use these.', [C('--disabled-bg', 'Fill'), C('--disabled-ink', 'Text'), C('--disabled-border', 'Outline')]],
+    disabled: ['Greyed out', 'Every unavailable button, field and the In Review lock. These are worked out from the muted surface, muted text and line colours, so change those in the palette.', [C('--surface-muted', 'Fill'), C('--text-muted', 'Text'), C('--border', 'Outline')]],
     field: ['Fields', 'Dropdowns, search and text boxes.', [C('--border', 'Border'), C('--surface', 'Fill'), C('--text', 'Text'), N('--radius-md', 'Corners', '', 0, 20), N('--fs-md', 'Text size', '', 11, 20)]],
     toggle: ['Toggles', 'On/off switches.', [C('--accent', 'On colour'), C('--border', 'Off outline')]],
     barY: ['Yellow bar', 'Expiring soon.', [C('--warn-bg', 'Fill'), C('--warn-ink', 'Text'), N('--radius-card', 'Corners', '', 0, 28)]],
@@ -278,7 +278,10 @@
     if (!defaults.colors[token]) return;
     var r = ctlRow(c.label, c.hint || 'Pick one of the colours from the panel');
     var box = document.createElement('div'); box.className = 'pv-picks';
+    var lastFam = '';
     colourGroups().forEach(function (g) {
+      if (lastFam && g.family !== lastFam) { var sp = document.createElement('span'); sp.className = 'pv-pick-gap'; box.appendChild(sp); }
+      lastFam = g.family;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-pick';
       b.style.background = paletteHex(g.key); b.title = g.tokens[0][1] + ' ' + paletteHex(g.key);
       b.setAttribute('aria-label', g.tokens[0][1]);
@@ -392,9 +395,20 @@
     var seen = {}, out = [];
     COLOR_TOKENS.forEach(function (grp) { grp[1].forEach(function (x) { seen[x[0]] = 1; out.push(x); }); });
     Object.keys(GROUPS).forEach(function (k) {
-      GROUPS[k][2].forEach(function (c) { if (c.type === 'color' && !seen[c.token]) { seen[c.token] = 1; out.push([c.token, c.label, 'In ' + GROUPS[k][0].toLowerCase()]); } });
+      GROUPS[k][2].forEach(function (c) { if (c.type === 'color' && !seen[c.token]) { seen[c.token] = 1; out.push([c.token, GROUPS[k][0] + ': ' + c.label.toLowerCase(), 'In ' + GROUPS[k][0].toLowerCase()]); } });
     });
     return out;
+  }
+  var FAMILIES = ['Blue', 'Grey', 'Green', 'Yellow and orange', 'Red', 'Purple'];
+  function familyOf(hex) {
+    var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    var sat = d / (1 - Math.abs(2 * l - 1) || 1);
+    if (d < 0.03 || sat < 0.2) return { f: 'Grey', l: l };
+    var h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+    var f = (h < 20 || h >= 340) ? 'Red' : h < 70 ? 'Yellow and orange' : h < 170 ? 'Green' : h < 250 ? 'Blue' : 'Purple';
+    return { f: f, l: l };
   }
   function colourGroups() {
     var order = [], by = {};
@@ -409,6 +423,8 @@
       var k = state.assign[x[0]] || ownKey(x[0]);
       if (by[k]) by[k].users.push(x);
     });
+    order.forEach(function (g) { var f = familyOf(g.key); g.family = f.f; g.light = f.l; });
+    order.sort(function (a, b) { return FAMILIES.indexOf(a.family) - FAMILIES.indexOf(b.family) || b.light - a.light; });
     return order;
   }
   function addMerged(g) {
@@ -431,7 +447,9 @@
     aside.textContent = '';
     var h = document.createElement('h2'); h.textContent = 'Colours'; aside.appendChild(h);
     var p = document.createElement('p'); p.className = 'pv-help'; p.textContent = 'The palette. Click a swatch to change that colour everywhere it is used. To give one element a different colour, click the element and pick another swatch.'; aside.appendChild(p);
+    var lastFamily = '';
     colourGroups().forEach(function (g) {
+      if (g.family !== lastFamily) { lastFamily = g.family; var t = document.createElement('div'); t.className = 'pv-cap'; t.textContent = g.family; aside.appendChild(t); }
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-chip' + (openGroup === 'cg:' + g.key ? ' is-open' : '');
       b.addEventListener('click', function () { openEditor('cg:' + g.key, null); });
       var i = document.createElement('i'); i.style.background = paletteHex(g.key);
@@ -598,7 +616,7 @@
   });
 
   state.theme = 'light';
-  allColors().forEach(function (x) { var d = readColor(x[0]); if (d) defaults.colors[x[0]] = d; });
+  allColors().forEach(function (x) { if (/color-mix|var\(/.test(rawToken(x[0]))) return; var d = readColor(x[0]); if (d) defaults.colors[x[0]] = d; });
   tagElements(); applyTheme();
   refreshSwatches(); refreshPxLabels(); refreshExport();
   loadSaved();
