@@ -228,7 +228,6 @@
     draft: ['Draft', 'draft'],
     in_review: ['In review', 'review'],
     sent_back: ['Sent back', 'sent-back'],
-    unpublished: ['Unpublished', 'unpublished']
   };
 
   var VERSION_LABELS = {

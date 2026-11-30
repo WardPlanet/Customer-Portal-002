@@ -138,7 +138,7 @@ test('unpublishing takes the page down at once', () => {
   assert.equal(page.liveVersion, null);
   assert.equal(W.searchEntry(page, 'public'), null);
   assert.equal(W.searchEntry(page, 'staff'), null);
-  assert.equal(W.summary(page).state, 'unpublished');
+  assert.equal(W.summary(page).state, 'draft');
 });
 
 test('search sees only the live version: old versions, drafts and submitted edits are never found', () => {

@@ -1013,7 +1013,7 @@
     if (live && working) { state = working.status === STATUS.SUBMITTED ? 'live_edit_in_review' : 'live_edit_in_progress'; }
     else if (live) { state = 'live'; }
     else if (working) { state = working.status === STATUS.SUBMITTED ? 'in_review' : (working.status === STATUS.SENT_BACK ? 'sent_back' : 'draft'); }
-    else { state = 'unpublished'; }
+    else { state = 'draft'; }
     return {
       id: page.id,
       team: page.team,

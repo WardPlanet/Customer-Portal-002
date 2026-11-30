@@ -269,3 +269,6 @@ Left as they are, on purpose: about 230 rules that share an identical body with 
 
 ## Designer style preview
 `npm run build:preview` builds `dist/wiki-style-preview.html` from `styles.css` + `preview/gallery.{css,html,js}`: every UI element with live controls (colours, type, corners, spacing, fonts), notes per section, saved to the artifact db doc `design/current`, plus an Export (change list + `:root` CSS override block). Published as a separate Claude artifact.
+
+## Unpublished folded into Draft
+Unpublishing still pulls a live page down at once (history keeps 'Unpublished by'), but the library now shows the page as Draft. No separate Unpublished badge.
