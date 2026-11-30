@@ -188,151 +188,167 @@
     refreshControls(); refreshSwatches(); refreshPxLabels(); refreshExport();
   }
 
-  // ---- Building the controls ----
-  var controls = document.getElementById('pv-controls');
+  // ---- Elements you can click, and the settings each one owns ----
+  var C = function (t, l, h) { return { type: 'color', token: t, label: l, hint: h }; };
+  var N = function (t, l, h, min, max, step, unit) { return { type: 'num', token: t, label: l, hint: h, min: min, max: max, step: step || 1, unit: unit === undefined ? 'px' : unit }; };
+  var F = function (key, l, h) { return { type: 'font', key: key, label: l, hint: h }; };
+  var SP = { type: 'space' };
+  var GROUPS = {
+    global: ['Page-wide settings', 'The page background, main text colours, the interface font and the spacing used everywhere.', [C('--bg', 'Page background'), C('--surface', 'Cards and panels'), C('--text', 'Text'), C('--text-muted', 'Muted text'), C('--text-faint', 'Faint text', 'Hints and labels'), C('--border', 'Light border'), F('sans', 'Interface font'), SP]],
+    title: ['Page title', 'The big title at the top of a live page.', [F('serif', 'Title font'), N('--fs-4xl', 'Size', '', 18, 44), C('--navy', 'Colour', 'Also headings and table headers'), N('--lh-tight', 'Line height', '', 1, 1.8, 0.01, '')]],
+    heading: ['Headings', 'Section headings on a page and in the interface.', [N('--fs-3xl', 'Section heading size', '', 16, 34), N('--fs-2xl', 'Card heading size', '', 14, 28), C('--navy', 'Heading colour'), N('--lh-tight', 'Line height', '', 1, 1.8, 0.01, '')]],
+    body: ['Body text', 'Reading text and the text most of the interface is set in.', [N('--fs-md', 'Body size', '', 11, 20), N('--fs-lg', 'Large body size', '', 12, 22), N('--fs-xl', 'Larger body size', '', 13, 24), C('--text', 'Text colour'), N('--lh-normal', 'Interface line height', '', 1, 2, 0.01, ''), N('--lh-relaxed', 'Reading line height', '', 1, 2.2, 0.01, ''), F('sans', 'Interface font')]],
+    small: ['Small text', 'Captions, hints, dates, counts and small buttons.', [N('--fs-xs', 'Size', '', 9, 16), C('--text-muted', 'Muted text'), C('--text-faint', 'Faint text')]],
+    label: ['Field labels', 'The small uppercase labels above fields.', [N('--fs-xs', 'Size', '', 9, 16), C('--text-faint', 'Colour')]],
+    main: ['Main buttons', 'Publish, Submit for approval, Ask. Blue is the main blue used across the wiki.', [C('--accent', 'Button blue', 'Also links, selected tabs, toggles'), N('--fs-md', 'Text size', '', 11, 20), F('sans', 'Font')]],
+    second: ['Secondary buttons', 'Outlined buttons and links.', [C('--border-strong', 'Outline', 'Also inputs'), C('--surface', 'Fill'), C('--text', 'Text'), C('--accent-text', 'Link blue'), N('--fs-md', 'Text size', '', 11, 20)]],
+    rowbtn: ['Row buttons', 'The small buttons inside the library list.', [C('--border-strong', 'Outline'), C('--accent', 'Main (blue)'), C('--success', 'Approve (green)'), C('--danger', 'Delete (red)'), N('--fs-xs', 'Text size', '', 9, 16)]],
+    chip: ['Chips and toolbar buttons', 'Editor toolbar, chips and small links.', [C('--accent-soft', 'Selected fill'), C('--accent-text', 'Selected text'), C('--border-strong', 'Outline'), N('--radius-sm', 'Corners', '', 0, 16)]],
+    badge: ['Status badges', 'Live, Draft, In review, Sent back.', [C('--live-bg', 'Live fill'), C('--live-ink', 'Live text'), C('--warn-bg', 'Sent back fill'), C('--warn-ink', 'Sent back text'), C('--accent-soft', 'In review fill'), N('--fs-xs', 'Text size', '', 9, 16)]],
+    pill: ['Visibility pills', 'Public and Internal.', [C('--border-strong', 'Outline'), C('--text', 'Text'), N('--fs-xs', 'Text size', '', 9, 16)]],
+    disabled: ['Greyed out', 'Every unavailable button, field and the In Review lock use these.', [C('--disabled-bg', 'Fill'), C('--disabled-ink', 'Text'), C('--disabled-border', 'Outline')]],
+    field: ['Fields', 'Dropdowns, search and text boxes.', [C('--border-strong', 'Border'), C('--surface', 'Fill'), C('--text', 'Text'), N('--radius-md', 'Corners', '', 0, 20), N('--fs-md', 'Text size', '', 11, 20)]],
+    toggle: ['Toggles', 'On/off switches.', [C('--accent', 'On colour'), C('--border-strong', 'Off outline')]],
+    barY: ['Yellow bar', 'Expiring soon.', [C('--warn-bg', 'Fill'), C('--warn-ink', 'Text'), N('--radius-card', 'Corners', '', 0, 28)]],
+    barR: ['Red bar', 'Expired.', [C('--danger-soft', 'Fill'), C('--danger', 'Text and edge'), N('--radius-card', 'Corners', '', 0, 28)]],
+    barG: ['Green bar', 'Waiting for the lead.', [C('--live-bg', 'Fill'), C('--live-ink', 'Text'), C('--success', 'Edge'), N('--radius-card', 'Corners', '', 0, 28)]],
+    barB: ['Blue bar', 'Information and AI suggestions.', [C('--accent-soft', 'Fill'), C('--navy', 'Text'), C('--accent', 'Edge'), N('--radius-card', 'Corners', '', 0, 28)]],
+    barO: ['Orange bar', 'Changes requested.', [C('--warn-bg', 'Fill'), C('--warn-icon', 'Edge'), N('--radius-card', 'Corners', '', 0, 28)]],
+    barD: ['Deletion bar', 'A deletion request.', [C('--delete-bg', 'Fill'), C('--delete-ink', 'Text and edge'), N('--radius-card', 'Corners', '', 0, 28)]],
+    suggestion: ['Suggestion cards', 'The AI suggestions inside the blue bar.', [C('--surface', 'Fill'), C('--border', 'Border'), C('--ai', 'AI purple'), N('--radius-md', 'Corners', '', 0, 20)]],
+    table: ['Library list', 'The table of pages and its rows.', [C('--surface-muted', 'Header fill'), C('--border', 'Row lines'), C('--accent-text', 'Page links'), C('--text-muted', 'Secondary text'), N('--radius-card', 'Corners', '', 0, 28)]],
+    card: ['Cards and panels', 'Search results, tiles, the Ask card and Page setup.', [C('--surface', 'Fill'), C('--border', 'Border'), C('--accent', 'Ask card blue'), N('--radius-card', 'Corners', '', 0, 28)]],
+    callout: ['Notes and warnings', 'Callouts on a page.', [C('--warn-bg', 'Note fill'), C('--warn-ink', 'Note text'), C('--danger-soft', 'Warning fill'), C('--danger', 'Warning text')]],
+    pageTable: ['Tables on a page', 'Content tables.', [C('--navy', 'Header text'), C('--surface-muted', 'Header fill'), C('--border', 'Lines')]],
+    code: ['Code blocks', '', [C('--code-bg', 'Fill'), C('--code-text', 'Text')]],
+    overlay: ['Dialogs, popovers and messages', 'Notifications, confirmation dialogs and the toast.', [C('--surface', 'Fill'), C('--border-strong', 'Border'), N('--radius-dialog', 'Dialog corners', '', 0, 32), N('--radius-card', 'Popover corners', '', 0, 28)]]
+  };
+  var MAP = [
+    ['.pv-gallery .preview-title', 'title'], ['.pv-type-row .field-label', 'label'], ['.pv-gallery .field-label', 'label'],
+    ['.pv-gallery .submit-btn:not([aria-disabled])', 'main'], ['.pv-gallery .primary-btn', 'main'],
+    ['.pv-gallery .secondary-btn:not([aria-disabled]), .pv-gallery .secondary-link', 'second'],
+    ['.pv-gallery .row-btn', 'rowbtn'], ['.pv-gallery .block-chip:not([aria-disabled]), .pv-gallery .chip, .pv-gallery .link-btn', 'chip'],
+    ['.pv-gallery .badge', 'badge'], ['.pv-gallery .pill', 'pill'],
+    ['.pv-gallery [aria-disabled="true"], .pv-gallery .row-locked, .pv-gallery select:disabled', 'disabled'],
+    ['.pv-gallery .select-field:not(:disabled), .pv-gallery .lib-search', 'field'], ['.pv-gallery .toggle-check', 'toggle'],
+    ['.pv-gallery .lib-bar.is-yellow', 'barY'], ['.pv-gallery .lib-bar.is-red', 'barR'], ['.pv-gallery .lib-bar.is-green', 'barG'],
+    ['.pv-gallery .lib-bar.is-blue > .lib-bar-head', 'barB'], ['.pv-gallery .lib-bar.is-orange', 'barO'], ['.pv-gallery .lib-bar.is-delete', 'barD'],
+    ['.pv-gallery .import-suggestion', 'suggestion'], ['.pv-gallery .lib-table', 'table'],
+    ['.pv-gallery .public-card, .pv-gallery .landing-tile, .pv-gallery .ask-card, .pv-gallery .setup', 'card'],
+    ['.pv-gallery .preview-callout', 'callout'], ['.pv-gallery .preview-table-wrap', 'pageTable'], ['.pv-gallery .preview-code', 'code'],
+    ['.pv-gallery .preview-h, .pv-gallery .preview-p, .pv-gallery .preview-description', 'body'],
+    ['.pv-gallery .notify-pop, .pv-gallery .draft-dialog, .pv-gallery .admin-toast', 'overlay']
+  ];
+  function tagElements() {
+    MAP.forEach(function (m) {
+      Array.prototype.forEach.call(document.querySelectorAll(m[0]), function (el) { if (!el.dataset.edit) el.dataset.edit = m[1]; });
+    });
+    // type scale rows: heading rows and size rows
+    var rowMap = { '--fs-3xl': 'heading', '--fs-2xl': 'heading', '--fs-xl': 'body', '--fs-lg': 'body', '--fs-md': 'body', '--fs-xs': 'small' };
+    Array.prototype.forEach.call(document.querySelectorAll('.pv-type-row'), function (row) {
+      var d = row.querySelector('[data-px]'); if (!d) return;
+      var g = rowMap[d.getAttribute('data-px')];
+      if (g) Array.prototype.forEach.call(row.children, function (k, i) { if (i === 1 && !k.dataset.edit) k.dataset.edit = g; });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.pv-gallery p[style*="--lh-"]'), function (p) { p.dataset.edit = 'body'; });
+  }
 
-  function ctlRow(token, label, hint) {
-    var row = document.createElement('div');
-    row.className = 'pv-ctl';
-    var lab = document.createElement('div');
-    lab.className = 'pv-ctl-label';
-    lab.textContent = label;
+  // ---- The editor ----
+  var insp = document.getElementById('pv-insp'), inspBody = document.getElementById('pv-insp-body');
+  var openGroup = null, selectedEl = null, controlRows = {};
+
+  function ctlRow(label, hint) {
+    var row = document.createElement('div'); row.className = 'pv-ctl';
+    var lab = document.createElement('div'); lab.className = 'pv-ctl-label'; lab.textContent = label;
     if (hint) { var s = document.createElement('small'); s.textContent = hint; lab.appendChild(s); }
-    var inputs = document.createElement('div');
-    inputs.className = 'pv-ctl-inputs';
+    var inputs = document.createElement('div'); inputs.className = 'pv-ctl-inputs';
     row.appendChild(lab); row.appendChild(inputs);
-    controlRows[token] = row;
     return { row: row, inputs: inputs };
   }
   function resetButton(onClick) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'pv-reset-one'; b.textContent = 'Reset';
-    b.addEventListener('click', onClick);
-    return b;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-reset-one'; b.textContent = 'Reset';
+    b.addEventListener('click', onClick); return b;
   }
-  function group(title, open) {
-    var d = document.createElement('details');
-    if (open) d.open = true;
-    var s = document.createElement('summary'); s.textContent = title;
-    d.appendChild(s);
-    controls.appendChild(d);
-    return d;
-  }
-
-  function buildColor(parent, token, label, hint) {
-    var def = readColor(token);
+  function addColor(c) {
+    var token = c.token, def = readColor(token);
     if (!def) return;
     defaults.colors[token] = def;
-    var c = ctlRow(token, label, hint);
-    var mk = function (scheme) {
-      var tag = document.createElement('span'); tag.className = 'pv-ctl-tag'; tag.textContent = scheme === 'light' ? 'Light' : 'Dark';
-      var inp = document.createElement('input'); inp.type = 'color'; inp.value = def[scheme];
-      inp.setAttribute('aria-label', label + ', ' + scheme);
-      inp.dataset.scheme = scheme;
-      inp.addEventListener('input', function () {
-        var cur = state.colors[token] || { light: def.light, dark: def.dark };
-        cur[scheme] = inp.value;
-        state.colors[token] = cur;
-        applyColor(token); afterChange();
-      });
-      c.inputs.appendChild(tag); c.inputs.appendChild(inp);
-    };
-    mk('light'); mk('dark');
-    c.inputs.appendChild(resetButton(function () { delete state.colors[token]; applyColor(token); refreshControls(); afterChange(); }));
-    parent.appendChild(c.row);
+    var r = ctlRow(c.label, c.hint), inp = document.createElement('input');
+    inp.type = 'color'; inp.value = (state.colors[token] || def).light; inp.setAttribute('aria-label', c.label);
+    var code = document.createElement('output'); code.textContent = inp.value;
+    inp.addEventListener('input', function () {
+      var cur = state.colors[token] || { light: def.light, dark: def.dark };
+      cur.light = inp.value; state.colors[token] = cur; code.textContent = inp.value;
+      r.row.classList.add('is-changed'); applyColor(token); afterChange();
+    });
+    r.inputs.appendChild(inp); r.inputs.appendChild(code);
+    r.inputs.appendChild(resetButton(function () { delete state.colors[token]; applyColor(token); inp.value = def.light; code.textContent = def.light; r.row.classList.remove('is-changed'); afterChange(); }));
+    r.row.classList.toggle('is-changed', !!state.colors[token]);
+    inspBody.appendChild(r.row);
   }
-
-  function buildRange(parent, token, label, hint, min, max, step, unit, store) {
-    var def = readNumber(token);
+  function addNum(c) {
+    var token = c.token, def = defaults.nums[token] ? defaults.nums[token].value : readNumber(token);
     if (isNaN(def)) return;
-    defaults.nums[token] = { value: def, unit: unit };
-    var c = ctlRow(token, label, hint);
-    var inp = document.createElement('input');
-    inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = def;
-    inp.setAttribute('aria-label', label);
-    var out = document.createElement('output'); out.textContent = def + (unit || '');
+    defaults.nums[token] = { value: def, unit: c.unit };
+    var cur = state.nums[token] !== undefined ? state.nums[token] : def;
+    var r = ctlRow(c.label, c.hint), inp = document.createElement('input');
+    inp.type = 'range'; inp.min = c.min; inp.max = c.max; inp.step = c.step; inp.value = cur; inp.setAttribute('aria-label', c.label);
+    var out = document.createElement('output'); out.textContent = cur + c.unit;
     inp.addEventListener('input', function () {
       var v = parseFloat(inp.value);
       if (v === def) delete state.nums[token]; else state.nums[token] = v;
-      out.textContent = v + (unit || '');
-      applyNum(token, unit); afterChange();
+      out.textContent = v + c.unit; r.row.classList.toggle('is-changed', v !== def);
+      applyNum(token, c.unit); afterChange();
     });
-    c.inputs.appendChild(inp); c.inputs.appendChild(out);
-    c.inputs.appendChild(resetButton(function () { delete state.nums[token]; applyNum(token, unit); refreshControls(); afterChange(); }));
-    c.row._input = inp; c.row._out = out; c.row._def = def; c.row._unit = unit;
-    parent.appendChild(c.row);
+    r.inputs.appendChild(inp); r.inputs.appendChild(out);
+    r.inputs.appendChild(resetButton(function () { delete state.nums[token]; applyNum(token, c.unit); inp.value = def; out.textContent = def + c.unit; r.row.classList.remove('is-changed'); afterChange(); }));
+    r.row.classList.toggle('is-changed', cur !== def);
+    inspBody.appendChild(r.row);
   }
-
-  function buildSelect(parent, label, hint, list, key) {
-    var c = ctlRow('font-' + key, label, hint);
-    var sel = document.createElement('select');
-    sel.setAttribute('aria-label', label);
+  function addFont(c) {
+    var list = c.key === 'sans' ? SANS : SERIF, base = c.key === 'sans' ? 'Inter' : 'Source Serif 4';
+    var r = ctlRow(c.label, c.hint), sel = document.createElement('select');
+    sel.setAttribute('aria-label', c.label);
     list.forEach(function (f) { var o = document.createElement('option'); o.value = f[0]; o.textContent = f[0]; sel.appendChild(o); });
-    sel.addEventListener('change', function () { state[key] = sel.value; applyFonts(); afterChange(); });
-    c.row._select = sel; c.row._key = key;
-    c.inputs.appendChild(sel);
-    parent.appendChild(c.row);
+    sel.value = state[c.key];
+    sel.addEventListener('change', function () { state[c.key] = sel.value; r.row.classList.toggle('is-changed', sel.value !== base); applyFonts(); afterChange(); });
+    r.inputs.appendChild(sel);
+    r.row.classList.toggle('is-changed', state[c.key] !== base);
+    inspBody.appendChild(r.row);
   }
-
-  function buildSpace(parent) {
-    SPACE_TOKENS.forEach(function (n) { defaults.space[n] = readNumber(n); });
-    var c = ctlRow('space', 'Spacing', 'Gaps and padding everywhere, 1 is as designed');
-    var inp = document.createElement('input');
-    inp.type = 'range'; inp.min = 0.6; inp.max = 1.6; inp.step = 0.05; inp.value = 1;
-    inp.setAttribute('aria-label', 'Spacing scale');
-    var out = document.createElement('output'); out.textContent = '1×';
-    inp.addEventListener('input', function () { state.space = parseFloat(inp.value); out.textContent = state.space + '×'; applySpace(); afterChange(); });
-    c.inputs.appendChild(inp); c.inputs.appendChild(out);
-    c.inputs.appendChild(resetButton(function () { state.space = 1; applySpace(); refreshControls(); afterChange(); }));
-    c.row._input = inp; c.row._out = out; c.row._space = true;
-    parent.appendChild(c.row);
+  function addSpace() {
+    SPACE_TOKENS.forEach(function (n) { if (!defaults.space[n]) defaults.space[n] = readNumber(n); });
+    var r = ctlRow('Spacing', 'Gaps and padding everywhere. 1 is as designed'), inp = document.createElement('input');
+    inp.type = 'range'; inp.min = 0.6; inp.max = 1.6; inp.step = 0.05; inp.value = state.space; inp.setAttribute('aria-label', 'Spacing');
+    var out = document.createElement('output'); out.textContent = state.space + '×';
+    inp.addEventListener('input', function () { state.space = parseFloat(inp.value); out.textContent = state.space + '×'; r.row.classList.toggle('is-changed', state.space !== 1); applySpace(); afterChange(); });
+    r.inputs.appendChild(inp); r.inputs.appendChild(out);
+    r.inputs.appendChild(resetButton(function () { state.space = 1; inp.value = 1; out.textContent = '1×'; r.row.classList.remove('is-changed'); applySpace(); afterChange(); }));
+    r.row.classList.toggle('is-changed', state.space !== 1);
+    inspBody.appendChild(r.row);
   }
-
-  function build() {
-    var g = group('Fonts', true);
-    buildSelect(g, 'Interface font', 'Buttons, body text, labels', SANS, 'sans');
-    buildSelect(g, 'Page title font', 'Titles on a live page', SERIF, 'serif');
-    COLOR_TOKENS.forEach(function (grp, i) {
-      var d = group('Colours: ' + grp[0], i === 0);
-      grp[1].forEach(function (t) { buildColor(d, t[0], t[1], t[2]); });
-    });
-    PX_TOKENS.forEach(function (grp) {
-      var d = group(grp[0], grp[0] === 'Corners');
-      grp[1].forEach(function (t) { buildRange(d, t[0], t[1], t[2], t[3], t[4], 1, 'px'); });
-    });
-    NUM_TOKENS.forEach(function (grp) {
-      var d = group(grp[0], false);
-      grp[1].forEach(function (t) { buildRange(d, t[0], t[1], t[2], t[3], t[4], t[5], ''); });
-    });
-    var sp = group('Spacing', false);
-    buildSpace(sp);
+  function openEditor(id, el) {
+    var g;
+    if (id.indexOf('color:') === 0) {
+      var t = id.slice(6), lab = id;
+      COLOR_TOKENS.forEach(function (grp) { grp[1].forEach(function (x) { if (x[0] === t) lab = x[1]; }); });
+      g = [lab, 'This colour is used wherever the wiki uses ' + t.replace('--', '') + '.', [C(t, lab)]];
+    } else g = GROUPS[id];
+    if (!g) return;
+    openGroup = id;
+    if (selectedEl) selectedEl.classList.remove('pv-selected');
+    selectedEl = el || null; if (selectedEl) selectedEl.classList.add('pv-selected');
+    document.getElementById('pv-insp-title').textContent = g[0];
+    document.getElementById('pv-insp-desc').textContent = g[1];
+    inspBody.textContent = '';
+    g[2].forEach(function (c) { if (c.type === 'color') addColor(c); else if (c.type === 'num') addNum(c); else if (c.type === 'font') addFont(c); else addSpace(); });
+    insp.hidden = false;
   }
-
-  function refreshControls() {
-    Object.keys(controlRows).forEach(function (token) {
-      var row = controlRows[token], changed = false;
-      if (state.colors[token]) {
-        changed = true;
-        Array.prototype.forEach.call(row.querySelectorAll('input[type=color]'), function (i) { i.value = state.colors[token][i.dataset.scheme]; });
-      } else if (defaults.colors[token]) {
-        Array.prototype.forEach.call(row.querySelectorAll('input[type=color]'), function (i) { i.value = defaults.colors[token][i.dataset.scheme]; });
-      }
-      if (row._input && !row._space) {
-        var v = state.nums[token] !== undefined ? state.nums[token] : row._def;
-        row._input.value = v; row._out.textContent = v + (row._unit || '');
-        changed = state.nums[token] !== undefined;
-      }
-      if (row._space) {
-        row._input.value = state.space; row._out.textContent = state.space + '×';
-        changed = state.space !== 1;
-      }
-      if (row._select) {
-        row._select.value = state[row._key];
-        changed = state[row._key] !== (row._key === 'sans' ? 'Inter' : 'Source Serif 4');
-      }
-      row.classList.toggle('is-changed', changed);
-    });
+  function closeEditor() {
+    insp.hidden = true; openGroup = null;
+    if (selectedEl) selectedEl.classList.remove('pv-selected'); selectedEl = null;
   }
+  function refreshControls() { if (openGroup) openEditor(openGroup, selectedEl); }
 
   // ---- Swatches and type labels ----
   function refreshSwatches() {
@@ -341,7 +357,7 @@
     COLOR_TOKENS.forEach(function (grp) {
       grp[1].forEach(function (t) {
         if (!defaults.colors[t[0]]) return;
-        var d = document.createElement('div'); d.className = 'pv-swatch';
+        var d = document.createElement('div'); d.className = 'pv-swatch'; d.dataset.edit = 'color:' + t[0];
         var i = document.createElement('i'); i.style.background = 'var(' + t[0] + ')';
         var s = document.createElement('span'); s.textContent = t[1];
         d.appendChild(i); d.appendChild(s); box.appendChild(d);
@@ -414,7 +430,7 @@
     if (typeof saved.space === 'number') state.space = saved.space;
     if (saved.sans) state.sans = saved.sans;
     if (saved.serif) state.serif = saved.serif;
-    if (saved.theme) state.theme = saved.theme;
+    state.theme = 'light';
     Array.prototype.forEach.call(document.querySelectorAll('[data-note]'), function (t) { t.value = state.notes[t.getAttribute('data-note')] || ''; });
     applyAll();
   }
@@ -461,6 +477,16 @@
       navigator.clipboard.writeText(ta.value).then(function () { st.textContent = 'Copied.'; }, fallback);
     } else fallback();
   });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#pv-insp, .pv-top, .pv-note, .pv-export')) return;
+    var el = e.target.closest('[data-edit]');
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    openEditor(el.dataset.edit, el);
+  }, true);
+  document.getElementById('pv-insp-close').addEventListener('click', closeEditor);
+  document.getElementById('pv-global').addEventListener('click', function () { openEditor('global', null); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeEditor(); });
   // Keep the page's own links and forms from doing anything.
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('.pv-gallery a'); if (a) e.preventDefault();
@@ -469,7 +495,8 @@
     b.addEventListener('click', function () { b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') === 'true' ? 'false' : 'true'); });
   });
 
-  build();
+  state.theme = 'light';
+  tagElements(); applyTheme();
   refreshSwatches(); refreshPxLabels(); refreshExport();
   loadSaved();
 })();

@@ -54,3 +54,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .pv-static { position: static !important; display: block !important; width: auto !important; max-width: 420px; margin: 0 !important; transform: none !important; inset: auto !important; }
 .pv-popfix { position: static !important; display: block !important; max-width: 360px; }
 .pv-help { font-size: 12px; color: var(--text-muted); margin: 0 0 8px; line-height: 1.5; }
+
+.pv-layout { grid-template-columns: minmax(0, 1fr) !important; max-width: 1000px !important; }
+[data-edit] { cursor: pointer; }
+[data-edit]:hover { outline: 2px dashed var(--accent); outline-offset: 3px; }
+.pv-selected, .pv-selected:hover { outline: 2px solid #e8590c !important; outline-offset: 3px; }
+.pv-insp { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: 16px; width: 340px; max-height: 62vh; overflow-y: auto; z-index: 90; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); padding: 14px 16px 8px; }
+.pv-insp[hidden] { display: none; }
+.pv-insp-head { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+.pv-insp-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.pv-insp-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
+.pv-insp .pv-btn { padding: 5px 12px; font-size: 12px; flex: none; }
+@media (max-width: 700px) { .pv-insp { left: max(16px, env(safe-area-inset-left, 0px)); width: auto; max-height: 50vh; } }
