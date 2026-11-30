@@ -328,8 +328,12 @@
     inspBody.appendChild(r.row);
   }
   function openEditor(id, el) {
-    var g;
-    if (id.indexOf('color:') === 0) {
+    var g, merged = null;
+    if (id.indexOf('cg:') === 0) {
+      merged = colourGroups().filter(function (x) { return 'cg:' + x.hex === id; })[0];
+      if (!merged) return;
+      g = [merged.tokens[0][1], 'Used for ' + merged.tokens.length + (merged.tokens.length === 1 ? ' thing' : ' things') + ' (listed in the panel).', []];
+    } else if (id.indexOf('color:') === 0) {
       var t = id.slice(6), lab = id;
       COLOR_TOKENS.forEach(function (grp) { grp[1].forEach(function (x) { if (x[0] === t) lab = x[1]; }); });
       g = [lab, 'This colour is used wherever the wiki uses ' + t.replace('--', '') + '.', [C(t, lab)]];
@@ -341,6 +345,7 @@
     document.getElementById('pv-insp-title').textContent = g[0];
     document.getElementById('pv-insp-desc').textContent = g[1];
     inspBody.textContent = '';
+    if (merged) addMerged(merged);
     g[2].forEach(function (c) { if (c.type === 'color') addColor(c); else if (c.type === 'num') addNum(c); else if (c.type === 'font') addFont(c); else addSpace(); });
     insp.hidden = false; buildPanel();
   }
@@ -375,26 +380,57 @@
     '--danger-soft': 'Pale red fill behind expired and errors',
     '--mark-bg': 'Highlight on a search match'
   };
+  // One swatch per distinct colour: tokens that start out the same colour are grouped, and editing the swatch changes them all together.
+  function colourGroups() {
+    var order = [], by = {};
+    COLOR_TOKENS.forEach(function (grp) {
+      grp[1].forEach(function (x) {
+        var d = defaults.colors[x[0]]; if (!d) return;
+        var key = d.light;
+        if (!by[key]) { by[key] = { hex: key, tokens: [] }; order.push(by[key]); }
+        by[key].tokens.push(x);
+      });
+    });
+    return order;
+  }
+  function groupCurrent(g) { var t = g.tokens[0][0]; return (state.colors[t] || defaults.colors[t]).light; }
+  function addMerged(g) {
+    var r = ctlRow('Colour', 'Changes all ' + g.tokens.length + ' uses listed in the panel'), inp = document.createElement('input');
+    inp.type = 'color'; inp.value = groupCurrent(g);
+    var code = document.createElement('output'); code.textContent = inp.value;
+    function changed() { return g.tokens.some(function (x) { return state.colors[x[0]]; }); }
+    inp.addEventListener('input', function () {
+      g.tokens.forEach(function (x) {
+        var d = defaults.colors[x[0]], cur = state.colors[x[0]] || { light: d.light, dark: d.dark };
+        cur.light = inp.value; state.colors[x[0]] = cur; applyColor(x[0]);
+      });
+      code.textContent = inp.value; r.row.classList.add('is-changed'); afterChange();
+    });
+    r.inputs.appendChild(inp); r.inputs.appendChild(code);
+    r.inputs.appendChild(resetButton(function () {
+      g.tokens.forEach(function (x) { delete state.colors[x[0]]; applyColor(x[0]); });
+      inp.value = g.hex; code.textContent = g.hex; r.row.classList.remove('is-changed'); afterChange();
+    }));
+    r.row.classList.toggle('is-changed', changed());
+    inspBody.appendChild(r.row);
+  }
   function buildPanel() {
     var aside = document.getElementById('pv-colours');
     if (!aside) return;
     aside.textContent = '';
-    var h = document.createElement('h2'); h.textContent = 'Colour swatches'; aside.appendChild(h);
-    var p = document.createElement('p'); p.className = 'pv-help'; p.textContent = 'Click a swatch to change it. It changes everywhere it is used.'; aside.appendChild(p);
-    COLOR_TOKENS.forEach(function (grp) {
-      var t = document.createElement('div'); t.className = 'pv-cap'; t.textContent = grp[0]; aside.appendChild(t);
-      grp[1].forEach(function (x) {
-        if (!defaults.colors[x[0]] && !readColor(x[0])) return;
-        var cur = (state.colors[x[0]] || defaults.colors[x[0]] || readColor(x[0])).light;
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-chip' + (openGroup === 'color:' + x[0] ? ' is-open' : '');
-        b.addEventListener('click', function () { openEditor('color:' + x[0], null); });
-        var i = document.createElement('i'); i.style.background = 'var(' + x[0] + ')';
-        var d = document.createElement('span');
-        var n = document.createElement('strong'); n.textContent = x[1] + (state.colors[x[0]] ? ' ●' : '');
-        var c = document.createElement('code'); c.textContent = cur;
-        var u = document.createElement('small'); u.textContent = USAGE[x[0]] || x[2] || '';
-        d.appendChild(n); d.appendChild(c); d.appendChild(u); b.appendChild(i); b.appendChild(d); aside.appendChild(b);
-      });
+    var h = document.createElement('h2'); h.textContent = 'Colours'; aside.appendChild(h);
+    var p = document.createElement('p'); p.className = 'pv-help'; p.textContent = 'One swatch per colour, with everything that uses it. Click a swatch to change it everywhere at once.'; aside.appendChild(p);
+    colourGroups().forEach(function (g) {
+      var changed = g.tokens.some(function (x) { return state.colors[x[0]]; });
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-chip' + (openGroup === 'cg:' + g.hex ? ' is-open' : '');
+      b.addEventListener('click', function () { openEditor('cg:' + g.hex, null); });
+      var i = document.createElement('i'); i.style.background = groupCurrent(g);
+      var d = document.createElement('span');
+      var n = document.createElement('strong'); n.textContent = g.tokens.map(function (x) { return x[1]; }).slice(0, 1)[0] + (changed ? ' ●' : '');
+      var c = document.createElement('code'); c.textContent = groupCurrent(g);
+      var ul = document.createElement('ul');
+      g.tokens.forEach(function (x) { var li = document.createElement('li'); li.textContent = USAGE[x[0]] || x[2] || x[1]; ul.appendChild(li); });
+      d.appendChild(n); d.appendChild(c); d.appendChild(ul); b.appendChild(i); b.appendChild(d); aside.appendChild(b);
     });
   }
 

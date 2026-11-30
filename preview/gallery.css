@@ -81,3 +81,5 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .pv-layout { grid-template-columns: 290px minmax(0, 1fr); align-items: start; }
   .pv-colours { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; }
 }
+.pv-chip ul { margin: 4px 0 0; padding-left: 14px; font-size: 11px; line-height: 1.4; color: var(--text-muted); }
+.pv-chip li { margin: 1px 0; }
