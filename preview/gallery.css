@@ -83,3 +83,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 }
 .pv-chip ul { margin: 4px 0 0; padding-left: 14px; font-size: 11px; line-height: 1.4; color: var(--text-muted); }
 .pv-chip li { margin: 1px 0; }
+.pv-picks { display: flex; flex-wrap: wrap; gap: 5px; }
+.pv-pick { width: 24px; height: 24px; padding: 0; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; }
+.pv-pick[aria-pressed="true"] { outline: 2px solid #e8590c; outline-offset: 1px; }

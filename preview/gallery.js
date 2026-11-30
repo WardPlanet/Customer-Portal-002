@@ -89,7 +89,7 @@
   // ---- State ----
   var state = freshState();
   function freshState() {
-    return { colors: {}, nums: {}, space: 1, sans: 'Inter', serif: 'Source Serif 4', theme: 'device', notes: {} };
+    return { palette: {}, assign: {}, nums: {}, space: 1, sans: 'Inter', serif: 'Source Serif 4', theme: 'device', notes: {} };
   }
   var defaults = { colors: {}, nums: {}, space: {} };
   var statusEl = document.getElementById('pv-status');
@@ -142,11 +142,17 @@
   function readNumber(name) { return parseFloat(rawToken(name)); }
 
   // ---- Applying ----
+  // A colour setting takes the colour of one palette swatch (its own, unless the designer picked another). The palette swatch itself can be recoloured.
+  function ownKey(token) { return defaults.colors[token].light; }
+  function paletteHex(key) { return state.palette[key] || key; }
+  function effective(token) { return paletteHex(state.assign[token] || ownKey(token)); }
   function applyColor(name) {
-    var v = state.colors[name];
-    if (v) root.style.setProperty(name, 'light-dark(' + v.light + ', ' + v.dark + ')');
-    else root.style.removeProperty(name);
+    var d = defaults.colors[name]; if (!d) return;
+    var e = effective(name);
+    if (e === d.light) root.style.removeProperty(name);
+    else root.style.setProperty(name, 'light-dark(' + e + ', ' + d.dark + ')');
   }
+  function applyAllColors() { Object.keys(defaults.colors).forEach(applyColor); }
   function applyNum(name, unit) {
     if (state.nums[name] === undefined) root.style.removeProperty(name);
     else root.style.setProperty(name, state.nums[name] + (unit || ''));
@@ -180,7 +186,7 @@
     });
   }
   function applyAll() {
-    Object.keys(state.colors).forEach(applyColor);
+    applyAllColors();
     Object.keys(state.nums).forEach(function (n) { applyNum(n, unitFor(n)); });
     applySpace(); applyFonts(); applyTheme();
     refreshControls(); refreshSwatches(); refreshPxLabels(); refreshExport();
@@ -268,20 +274,25 @@
     b.addEventListener('click', onClick); return b;
   }
   function addColor(c) {
-    var token = c.token, def = readColor(token);
-    if (!def) return;
-    defaults.colors[token] = def;
-    var r = ctlRow(c.label, c.hint), inp = document.createElement('input');
-    inp.type = 'color'; inp.value = (state.colors[token] || def).light; inp.setAttribute('aria-label', c.label);
-    var code = document.createElement('output'); code.textContent = inp.value;
-    inp.addEventListener('input', function () {
-      var cur = state.colors[token] || { light: def.light, dark: def.dark };
-      cur.light = inp.value; state.colors[token] = cur; code.textContent = inp.value;
-      r.row.classList.add('is-changed'); applyColor(token); afterChange();
+    var token = c.token;
+    if (!defaults.colors[token]) return;
+    var r = ctlRow(c.label, c.hint || 'Pick one of the colours from the panel');
+    var box = document.createElement('div'); box.className = 'pv-picks';
+    colourGroups().forEach(function (g) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-pick';
+      b.style.background = paletteHex(g.key); b.title = g.tokens[0][1] + ' ' + paletteHex(g.key);
+      b.setAttribute('aria-label', g.tokens[0][1]);
+      b.setAttribute('aria-pressed', String((state.assign[token] || ownKey(token)) === g.key));
+      b.addEventListener('click', function () {
+        if (g.key === ownKey(token)) delete state.assign[token]; else state.assign[token] = g.key;
+        applyColor(token); r.row.classList.toggle('is-changed', !!state.assign[token]);
+        Array.prototype.forEach.call(box.children, function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true'); afterChange();
+      });
+      box.appendChild(b);
     });
-    r.inputs.appendChild(inp); r.inputs.appendChild(code);
-    r.inputs.appendChild(resetButton(function () { delete state.colors[token]; applyColor(token); inp.value = def.light; code.textContent = def.light; r.row.classList.remove('is-changed'); afterChange(); }));
-    r.row.classList.toggle('is-changed', !!state.colors[token]);
+    r.inputs.appendChild(box);
+    r.row.classList.toggle('is-changed', !!state.assign[token]);
     inspBody.appendChild(r.row);
   }
   function addNum(c) {
@@ -328,9 +339,9 @@
   function openEditor(id, el) {
     var g, merged = null;
     if (id.indexOf('cg:') === 0) {
-      merged = colourGroups().filter(function (x) { return 'cg:' + x.hex === id; })[0];
+      merged = colourGroups().filter(function (x) { return 'cg:' + x.key === id; })[0];
       if (!merged) return;
-      g = [merged.tokens[0][1], 'Used for ' + merged.tokens.length + (merged.tokens.length === 1 ? ' thing' : ' things') + ' (listed in the panel).', []];
+      g = [merged.tokens[0][1], 'Changing this colour changes every use listed under it in the panel.', []];
     } else if (id.indexOf('color:') === 0) {
       var t = id.slice(6), lab = id;
       COLOR_TOKENS.forEach(function (grp) { grp[1].forEach(function (x) { if (x[0] === t) lab = x[1]; }); });
@@ -376,38 +387,42 @@
     '--danger-soft': 'Pale red fill behind expired and errors',
     '--mark-bg': 'Highlight on a search match'
   };
-  // One swatch per distinct colour: tokens that start out the same colour are grouped, and editing the swatch changes them all together.
+  // The palette: one swatch per distinct colour. Settings that start out the same colour share a swatch.
+  function allColors() {
+    var seen = {}, out = [];
+    COLOR_TOKENS.forEach(function (grp) { grp[1].forEach(function (x) { seen[x[0]] = 1; out.push(x); }); });
+    Object.keys(GROUPS).forEach(function (k) {
+      GROUPS[k][2].forEach(function (c) { if (c.type === 'color' && !seen[c.token]) { seen[c.token] = 1; out.push([c.token, c.label, 'In ' + GROUPS[k][0].toLowerCase()]); } });
+    });
+    return out;
+  }
   function colourGroups() {
     var order = [], by = {};
-    COLOR_TOKENS.forEach(function (grp) {
-      grp[1].forEach(function (x) {
-        var d = defaults.colors[x[0]]; if (!d) return;
-        var key = d.light;
-        if (!by[key]) { by[key] = { hex: key, tokens: [] }; order.push(by[key]); }
-        by[key].tokens.push(x);
-      });
+    allColors().forEach(function (x) {
+      var d = defaults.colors[x[0]]; if (!d) return;
+      if (!by[d.light]) { by[d.light] = { key: d.light, tokens: [], users: [] }; order.push(by[d.light]); }
+      by[d.light].tokens.push(x);
+    });
+    // who currently uses each swatch (a setting can be pointed at another swatch)
+    allColors().forEach(function (x) {
+      if (!defaults.colors[x[0]]) return;
+      var k = state.assign[x[0]] || ownKey(x[0]);
+      if (by[k]) by[k].users.push(x);
     });
     return order;
   }
-  function groupCurrent(g) { var t = g.tokens[0][0]; return (state.colors[t] || defaults.colors[t]).light; }
   function addMerged(g) {
-    var r = ctlRow('Colour', 'Changes all ' + g.tokens.length + ' uses listed in the panel'), inp = document.createElement('input');
-    inp.type = 'color'; inp.value = groupCurrent(g);
+    var r = ctlRow('Colour', 'Changes every use listed in the panel'), inp = document.createElement('input');
+    inp.type = 'color'; inp.value = paletteHex(g.key);
     var code = document.createElement('output'); code.textContent = inp.value;
-    function changed() { return g.tokens.some(function (x) { return state.colors[x[0]]; }); }
     inp.addEventListener('input', function () {
-      g.tokens.forEach(function (x) {
-        var d = defaults.colors[x[0]], cur = state.colors[x[0]] || { light: d.light, dark: d.dark };
-        cur.light = inp.value; state.colors[x[0]] = cur; applyColor(x[0]);
-      });
-      code.textContent = inp.value; r.row.classList.add('is-changed'); afterChange();
+      state.palette[g.key] = inp.value; applyAllColors(); code.textContent = inp.value; r.row.classList.add('is-changed'); afterChange();
     });
     r.inputs.appendChild(inp); r.inputs.appendChild(code);
     r.inputs.appendChild(resetButton(function () {
-      g.tokens.forEach(function (x) { delete state.colors[x[0]]; applyColor(x[0]); });
-      inp.value = g.hex; code.textContent = g.hex; r.row.classList.remove('is-changed'); afterChange();
+      delete state.palette[g.key]; applyAllColors(); inp.value = g.key; code.textContent = g.key; r.row.classList.remove('is-changed'); afterChange();
     }));
-    r.row.classList.toggle('is-changed', changed());
+    r.row.classList.toggle('is-changed', !!state.palette[g.key]);
     inspBody.appendChild(r.row);
   }
   function buildPanel() {
@@ -415,17 +430,17 @@
     if (!aside) return;
     aside.textContent = '';
     var h = document.createElement('h2'); h.textContent = 'Colours'; aside.appendChild(h);
-    var p = document.createElement('p'); p.className = 'pv-help'; p.textContent = 'One swatch per colour, with everything that uses it. Click a swatch to change it everywhere at once.'; aside.appendChild(p);
+    var p = document.createElement('p'); p.className = 'pv-help'; p.textContent = 'The palette. Click a swatch to change that colour everywhere it is used. To give one element a different colour, click the element and pick another swatch.'; aside.appendChild(p);
     colourGroups().forEach(function (g) {
-      var changed = g.tokens.some(function (x) { return state.colors[x[0]]; });
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-chip' + (openGroup === 'cg:' + g.hex ? ' is-open' : '');
-      b.addEventListener('click', function () { openEditor('cg:' + g.hex, null); });
-      var i = document.createElement('i'); i.style.background = groupCurrent(g);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-chip' + (openGroup === 'cg:' + g.key ? ' is-open' : '');
+      b.addEventListener('click', function () { openEditor('cg:' + g.key, null); });
+      var i = document.createElement('i'); i.style.background = paletteHex(g.key);
       var d = document.createElement('span');
-      var n = document.createElement('strong'); n.textContent = g.tokens.map(function (x) { return x[1]; }).slice(0, 1)[0] + (changed ? ' ●' : '');
-      var c = document.createElement('code'); c.textContent = groupCurrent(g);
+      var n = document.createElement('strong'); n.textContent = g.tokens[0][1] + (state.palette[g.key] ? ' ●' : '');
+      var c = document.createElement('code'); c.textContent = paletteHex(g.key);
       var ul = document.createElement('ul');
-      g.tokens.forEach(function (x) { var li = document.createElement('li'); li.textContent = USAGE[x[0]] || x[2] || x[1]; ul.appendChild(li); });
+      g.users.forEach(function (x) { var li = document.createElement('li'); li.textContent = USAGE[x[0]] || x[2] || x[1]; ul.appendChild(li); });
+      if (!g.users.length) { var li = document.createElement('li'); li.textContent = 'Not used right now'; ul.appendChild(li); }
       d.appendChild(n); d.appendChild(c); d.appendChild(ul); b.appendChild(i); b.appendChild(d); aside.appendChild(b);
     });
   }
@@ -455,12 +470,8 @@
   // ---- Export ----
   function changedList() {
     var out = [];
-    Object.keys(state.colors).forEach(function (n) {
-      var d = defaults.colors[n] || readColor(n) || { light: '?', dark: '?' }, c = state.colors[n];
-      var label = n.replace('--', '');
-      if (c.light !== d.light) out.push('Colour ' + label + ' (light): ' + d.light + ' to ' + c.light);
-      if (c.dark !== d.dark) out.push('Colour ' + label + ' (dark): ' + d.dark + ' to ' + c.dark);
-    });
+    Object.keys(state.palette).forEach(function (k) { out.push('Palette colour ' + k + ' changed to ' + state.palette[k]); });
+    Object.keys(state.assign).forEach(function (n) { out.push(n.replace('--', '') + ' now uses the palette colour ' + paletteHex(state.assign[n]) + ' (was ' + ownKey(n) + ')'); });
     Object.keys(state.nums).forEach(function (n) { out.push(n.replace('--', '') + ': ' + (defaults.nums[n] ? defaults.nums[n].value + unitFor(n) + ' to ' : 'now ') + state.nums[n] + unitFor(n)); });
     if (state.space !== 1) out.push('Spacing scale: ' + state.space + '× the current spacing');
     if (state.sans !== 'Inter') out.push('Interface font: ' + state.sans);
@@ -474,7 +485,7 @@
     lines.push(list.length ? 'Changes (' + list.length + ')' : 'No settings changed.');
     list.forEach(function (l) { lines.push('  - ' + l); });
     var css = [];
-    Object.keys(state.colors).forEach(function (n) { var c = state.colors[n]; css.push('  ' + n + ': light-dark(' + c.light + ', ' + c.dark + ');'); });
+    Object.keys(defaults.colors).forEach(function (n) { var e = effective(n); if (e !== defaults.colors[n].light) css.push('  ' + n + ': light-dark(' + e + ', ' + defaults.colors[n].dark + ');'); });
     Object.keys(state.nums).forEach(function (n) { css.push('  ' + n + ': ' + state.nums[n] + unitFor(n) + ';'); });
     SPACE_TOKENS.forEach(function (n) { if (state.space !== 1) css.push('  ' + n + ': ' + Math.round(defaults.space[n] * state.space * 10) / 10 + 'px;'); });
     if (state.sans !== 'Inter') css.push('  /* interface font */ font-family: ' + findFont(SANS, state.sans)[1] + ';');
@@ -508,7 +519,7 @@
   function adopt(saved) {
     if (!saved) return;
     state = freshState();
-    ['colors', 'nums', 'notes'].forEach(function (k) { if (saved[k] && typeof saved[k] === 'object') state[k] = saved[k]; });
+    ['palette', 'assign', 'nums', 'notes'].forEach(function (k) { if (saved[k] && typeof saved[k] === 'object') state[k] = saved[k]; });
     if (typeof saved.space === 'number') state.space = saved.space;
     if (saved.sans) state.sans = saved.sans;
     if (saved.serif) state.serif = saved.serif;
@@ -551,7 +562,7 @@
       return;
     }
     clearTimeout(resetTimer); resetBtn.dataset.sure = ''; resetBtn.textContent = 'Reset all';
-    Object.keys(state.colors).concat(Object.keys(state.nums)).forEach(function (n) { root.style.removeProperty(n); });
+    Object.keys(defaults.colors).concat(Object.keys(state.nums)).forEach(function (n) { root.style.removeProperty(n); });
     var notes = state.notes;
     state = freshState(); state.notes = notes; state.theme = 'light';
     applyAll(); afterChange();
@@ -587,7 +598,7 @@
   });
 
   state.theme = 'light';
-  COLOR_TOKENS.forEach(function (g) { g[1].forEach(function (x) { var d = readColor(x[0]); if (d) defaults.colors[x[0]] = d; }); });
+  allColors().forEach(function (x) { var d = readColor(x[0]); if (d) defaults.colors[x[0]] = d; });
   tagElements(); applyTheme();
   refreshSwatches(); refreshPxLabels(); refreshExport();
   loadSaved();
