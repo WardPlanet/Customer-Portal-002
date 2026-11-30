@@ -182,8 +182,8 @@
     });
   }
   function applyAll() {
-    Object.keys(defaults.colors).forEach(applyColor);
-    Object.keys(defaults.nums).forEach(function (n) { applyNum(n, defaults.nums[n].unit); });
+    Object.keys(state.colors).forEach(applyColor);
+    Object.keys(state.nums).forEach(function (n) { applyNum(n, unitFor(n)); });
     applySpace(); applyFonts(); applyTheme();
     refreshControls(); refreshSwatches(); refreshPxLabels(); refreshExport();
   }
@@ -374,12 +374,12 @@
   function changedList() {
     var out = [];
     Object.keys(state.colors).forEach(function (n) {
-      var d = defaults.colors[n], c = state.colors[n];
+      var d = defaults.colors[n] || readColor(n) || { light: '?', dark: '?' }, c = state.colors[n];
       var label = n.replace('--', '');
       if (c.light !== d.light) out.push('Colour ' + label + ' (light): ' + d.light + ' to ' + c.light);
       if (c.dark !== d.dark) out.push('Colour ' + label + ' (dark): ' + d.dark + ' to ' + c.dark);
     });
-    Object.keys(state.nums).forEach(function (n) { out.push(n.replace('--', '') + ': ' + defaults.nums[n].value + (defaults.nums[n].unit || '') + ' to ' + state.nums[n] + (defaults.nums[n].unit || '')); });
+    Object.keys(state.nums).forEach(function (n) { out.push(n.replace('--', '') + ': ' + (defaults.nums[n] ? defaults.nums[n].value + unitFor(n) + ' to ' : 'now ') + state.nums[n] + unitFor(n)); });
     if (state.space !== 1) out.push('Spacing scale: ' + state.space + '× the current spacing');
     if (state.sans !== 'Inter') out.push('Interface font: ' + state.sans);
     if (state.serif !== 'Source Serif 4') out.push('Page title font: ' + state.serif);
@@ -393,7 +393,7 @@
     list.forEach(function (l) { lines.push('  - ' + l); });
     var css = [];
     Object.keys(state.colors).forEach(function (n) { var c = state.colors[n]; css.push('  ' + n + ': light-dark(' + c.light + ', ' + c.dark + ');'); });
-    Object.keys(state.nums).forEach(function (n) { css.push('  ' + n + ': ' + state.nums[n] + (defaults.nums[n].unit || '') + ';'); });
+    Object.keys(state.nums).forEach(function (n) { css.push('  ' + n + ': ' + state.nums[n] + unitFor(n) + ';'); });
     SPACE_TOKENS.forEach(function (n) { if (state.space !== 1) css.push('  ' + n + ': ' + Math.round(defaults.space[n] * state.space * 10) / 10 + 'px;'); });
     if (state.sans !== 'Inter') css.push('  /* interface font */ font-family: ' + findFont(SANS, state.sans)[1] + ';');
     if (state.serif !== 'Source Serif 4') css.push('  --font-serif: ' + findFont(SERIF, state.serif)[1] + ';');
@@ -459,10 +459,19 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-note]'), function (t) {
     t.addEventListener('input', function () { state.notes[t.getAttribute('data-note')] = t.value; afterChange(); });
   });
-  document.getElementById('pv-reset-all').addEventListener('click', function () {
-    if (!window.confirm('Put every setting back to the original design? Your notes are kept.')) return;
-    var notes = state.notes, theme = state.theme;
-    state = freshState(); state.notes = notes; state.theme = theme;
+  var resetBtn = document.getElementById('pv-reset-all'), resetTimer = null;
+  function unitFor(n) { return (n.indexOf('--lh-') === 0 || n === '--dim') ? '' : 'px'; }
+  resetBtn.addEventListener('click', function () {
+    // Two clicks instead of a browser pop-up, which the page frame can block.
+    if (resetBtn.dataset.sure !== '1') {
+      resetBtn.dataset.sure = '1'; resetBtn.textContent = 'Click again to reset';
+      resetTimer = setTimeout(function () { resetBtn.dataset.sure = ''; resetBtn.textContent = 'Reset all'; }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer); resetBtn.dataset.sure = ''; resetBtn.textContent = 'Reset all';
+    Object.keys(state.colors).concat(Object.keys(state.nums)).forEach(function (n) { root.style.removeProperty(n); });
+    var notes = state.notes;
+    state = freshState(); state.notes = notes; state.theme = 'light';
     applyAll(); afterChange();
   });
   document.getElementById('pv-export-open').addEventListener('click', function () {
