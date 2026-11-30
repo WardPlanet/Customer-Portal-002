@@ -5409,17 +5409,17 @@
     // copy to fix, leftovers to remove, sections to combine. The page itself is never changed. Resolves to { suggestions, review_notes }, or
     // { suggestions: [], review_notes: [] } when the AI cannot be reached (the batch still creates the draft).
     async function suggestForResult(result) {
-      var empty = { suggestions: [], review_notes: [] };
+      var empty = { suggestions: [], review_notes: [], ok: false, error: '' };
       try {
         var page = { title: result.title || '', description: result.description || '', blocks: result.blocks || [] };
         var reply;
         if (aiMode === 'server') {
           var response = await fetch('/api/import/suggestions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page: page }) });
-          if (!response.ok) { return empty; }
+          if (!response.ok) { empty.error = 'the server could not be reached'; return empty; }
           reply = (await response.json()).result;
         } else {
           var sample = await getSample();
-          if (!sample || !window.IMPORT_INSTRUCTIONS) { return empty; }
+          if (!sample || !window.IMPORT_INSTRUCTIONS) { empty.error = 'the AI is not available here'; return empty; }
           var prompt = window.IMPORT_INSTRUCTIONS + NL + NL +
             'The page below has ALREADY been built from the document. Do not rebuild it and do not change it. Reply with ONLY a JSON object: { "review_notes": [...], "suggestions": [...] }, following the rules above for "review_notes" and "suggestions". Block numbers in "target", "sources" and "original" count the blocks below from 1.' +
             NL + NL + '<page>' + NL + JSON.stringify(page) + NL + '</page>';
@@ -5436,8 +5436,9 @@
           await addMissingOpeners(forOpeners, sample2);
           cleaned.suggestions = forOpeners.suggestions;
         }
+        cleaned.ok = true;
         return cleaned;
-      } catch (error) { return empty; }
+      } catch (error) { empty.error = importErrorMessage(error); return empty; }
     }
 
     /* ----- Used by batch import (batch.js): converting without touching the editor screen ----- */
@@ -5515,6 +5516,23 @@
       // A batch-uploaded draft opened for the first time: the same bars as straight after an individual upload (the AI's suggestions to accept
       // or dismiss, and the points to check). The record the library already holds is continued, so the choices are saved with it.
       suggestForResult: suggestForResult,
+      // For a batch draft opened for review that has no AI suggestions yet (they could not be had when it was created, or it was made before
+      // they were part of a batch): ask now, about the page as it stands in the editor, and show them like an individual import's.
+      // Resolves to { ok, count, error }.
+      suggestForOpenPage: async function () {
+        var blocks = contentBlocks().map(function (block) {
+          var type = block.classList.contains('step-block') ? 'step' : block.classList.contains('note-block') ? 'note' : block.classList.contains('warning-block') ? 'warning' : block.classList.contains('code-block') ? 'code' : block.classList.contains('table-block') ? 'table' : 'paragraph';
+          return { type: type, text: blockPlainFor(block) };
+        });
+        var reply = await suggestForResult({ title: titleEl.textContent.trim(), description: descriptionEl.textContent.trim(), blocks: blocks });
+        if (!reply.ok) { return { ok: false, count: 0, error: reply.error }; }
+        if (reply.suggestions.length) {
+          if (!importRecord) { importRecord = { source: '', importedAt: new Date().toISOString(), points: [], suggestions: [] }; }
+          showImportSuggestions({ suggestions: reply.suggestions });
+          if (!byId('import-suggestions').hidden) { setBarOpen('import-suggestions', true); }
+        }
+        return { ok: true, count: reply.suggestions.length, error: '' };
+      },
       showImportNotes: function (record) {
         if (!record) { return; }
         importRecord = { source: record.source || '', importedAt: record.importedAt || '', points: (record.points || []).map(function (p) { return { text: p.text }; }), suggestions: [] };

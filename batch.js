@@ -973,6 +973,8 @@
       // The same suggestions and flagged points a single-document import gives (the page itself is never changed); shown when the draft is opened
       var extra = session.aiOk && window.PageEditor.suggestForResult ? await window.PageEditor.suggestForResult(result) : null;
       result.suggestions = extra ? extra.suggestions : [];
+      // Never fail quietly: if the AI could not be asked, the draft says so and asks again when it is opened for review
+      if (extra && !extra.ok) { result.review_notes.push('The AI could not look for suggestions' + (extra.error ? ' (' + extra.error + ')' : '') + '. It will try again when you open this draft.'); }
       if (extra && extra.review_notes.length) { result.review_notes = result.review_notes.concat(extra.review_notes); }
       var splitFile = fileOf(doc);
       var source = doc.fileName ? doc.fileName : session.fileName + ' (document ' + job.number + ' of ' + job.of + ')';
