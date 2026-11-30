@@ -1449,7 +1449,6 @@
         nameCell.appendChild(snippet);
       }
       nameCell.appendChild(el('div', 'lib-row-sub', (p.location || '') + (p.releaseCount > 1 ? ' · ' + p.releaseCount + ' versions' : '') + (p.ownerPublishes ? ' · owner can republish' : '')));
-      if (p.importPending) { nameCell.appendChild(el('div', 'lib-row-sub', 'Not reviewed yet')); }   // why there is no Submit: a batch upload is checked first
       row.appendChild(nameCell);
       if (actingAsAdmin()) { row.appendChild(el('td', 'lib-dept', (teamFor(p.team) || team).name)); }
       var statusCell = el('td');
