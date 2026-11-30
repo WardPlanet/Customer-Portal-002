@@ -342,17 +342,67 @@
     document.getElementById('pv-insp-desc').textContent = g[1];
     inspBody.textContent = '';
     g[2].forEach(function (c) { if (c.type === 'color') addColor(c); else if (c.type === 'num') addNum(c); else if (c.type === 'font') addFont(c); else addSpace(); });
-    insp.hidden = false;
+    insp.hidden = false; buildPanel();
   }
   function closeEditor() {
     insp.hidden = true; openGroup = null;
-    if (selectedEl) selectedEl.classList.remove('pv-selected'); selectedEl = null;
+    if (selectedEl) selectedEl.classList.remove('pv-selected'); selectedEl = null; buildPanel();
   }
   function refreshControls() { if (openGroup) openEditor(openGroup, selectedEl); }
 
+
+  var USAGE = {
+    '--accent': 'Main buttons, links, selected tabs, toggles, avatars, focus highlights',
+    '--accent-text': 'Blue text on white: small links, selected chip text',
+    '--accent-soft': 'Pale blue fills: selected chips, selected rows, the blue notice bar',
+    '--navy': 'Headings, table headers, page titles',
+    '--icon-blue': 'Keyboard focus ring and icons',
+    '--bg': 'The page behind everything',
+    '--surface': 'Cards, panels, inputs, dialogs, table rows',
+    '--surface-muted': 'Table headers, code areas, quiet wells',
+    '--border': 'Light lines: card edges, row dividers',
+    '--border-strong': 'Input, button and chip outlines',
+    '--text': 'All main text',
+    '--text-muted': 'Secondary text: hints, descriptions, owner role',
+    '--text-faint': 'Labels, dates, captions',
+    '--live-bg': 'Fill behind Live and the green waiting bar',
+    '--live-ink': 'Text on Live and the green bar',
+    '--success': 'Approve buttons, the green bar edge',
+    '--warn-bg': 'Yellow notes, expiring bar and rows, sent back',
+    '--warn-ink': 'Text on yellow',
+    '--warn-icon': 'Warning triangle and the orange bar edge',
+    '--danger': 'Expired, Delete, errors, required fields',
+    '--danger-soft': 'Pale red fill behind expired and errors',
+    '--mark-bg': 'Highlight on a search match'
+  };
+  function buildPanel() {
+    var aside = document.getElementById('pv-colours');
+    if (!aside) return;
+    aside.textContent = '';
+    var h = document.createElement('h2'); h.textContent = 'Colour swatches'; aside.appendChild(h);
+    var p = document.createElement('p'); p.className = 'pv-help'; p.textContent = 'Click a swatch to change it. It changes everywhere it is used.'; aside.appendChild(p);
+    COLOR_TOKENS.forEach(function (grp) {
+      var t = document.createElement('div'); t.className = 'pv-cap'; t.textContent = grp[0]; aside.appendChild(t);
+      grp[1].forEach(function (x) {
+        if (!defaults.colors[x[0]] && !readColor(x[0])) return;
+        var cur = (state.colors[x[0]] || defaults.colors[x[0]] || readColor(x[0])).light;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-chip' + (openGroup === 'color:' + x[0] ? ' is-open' : '');
+        b.addEventListener('click', function () { openEditor('color:' + x[0], null); });
+        var i = document.createElement('i'); i.style.background = 'var(' + x[0] + ')';
+        var d = document.createElement('span');
+        var n = document.createElement('strong'); n.textContent = x[1] + (state.colors[x[0]] ? ' ●' : '');
+        var c = document.createElement('code'); c.textContent = cur;
+        var u = document.createElement('small'); u.textContent = USAGE[x[0]] || x[2] || '';
+        d.appendChild(n); d.appendChild(c); d.appendChild(u); b.appendChild(i); b.appendChild(d); aside.appendChild(b);
+      });
+    });
+  }
+
   // ---- Swatches and type labels ----
   function refreshSwatches() {
+    buildPanel();
     var box = document.getElementById('pv-swatches');
+    if (!box) return;
     box.textContent = '';
     COLOR_TOKENS.forEach(function (grp) {
       grp[1].forEach(function (t) {
@@ -505,6 +555,7 @@
   });
 
   state.theme = 'light';
+  COLOR_TOKENS.forEach(function (g) { g[1].forEach(function (x) { var d = readColor(x[0]); if (d) defaults.colors[x[0]] = d; }); });
   tagElements(); applyTheme();
   refreshSwatches(); refreshPxLabels(); refreshExport();
   loadSaved();
