@@ -356,3 +356,6 @@ The owner (not only the lead) now gets the page view with Edit and Approve (no c
 
 ## No 'drafts created' results page
 After Import the person lands in the library, which shows the drafts being built (greyed, with progress) and then the finished drafts. The 'N drafts created' results page (with every draft's flagged points) is gone: the points are on each imported draft (Import Notes), so coming back to the batch screen shows a fresh upload page. A document that fails still shows in the library as a failed row with its error until the library is left.
+
+## Autosave everywhere (content changes only)
+Drafts of live pages now autosave too, but only after a change to the page's CONTENT; changes to the page setup (owner, visibility, linked people) keep their own Save changes, and just opening Edit saves nothing, so no draft is created by clicking Edit. A new page saves itself once it has a title and a visibility; until then the status says what it is waiting for ('Unsaved · choose a visibility to start saving automatically'). The 'not saved automatically' banner is gone; the leave-without-saving prompt remains for the last few seconds of changes. Tested: Edit click + autosave leaves the draft unchanged; a setup change does too; a content change makes it a saved draft.

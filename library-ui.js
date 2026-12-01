@@ -2164,7 +2164,6 @@
     // reading the page). The owner: Submit and Review. The team lead (and Admin): Publish, Review, and Request changes when the page is waiting for review.
     var status = hist ? hist.status : 'draft';
     lines.unshift('Editing ' + (hist && hist.release ? versionName(hist).toLowerCase() : (detail && detail.page && detail.page.importRecord && Number(n) === 1 ? 'the import' : 'a draft')) + (status === 'submitted' ? ' \u2014 waiting for review' : '') + '.');
-    if (current.liveEdit && status !== 'submitted') { lines.push('This page is live, so your changes are not saved automatically. Click Save draft to keep them.'); }
     var box = editorBanner(lines, tone === 'warn' ? 'info' : tone);
     var actionsRow = el('div', 'banner-actions');
     var leadView = actorIsLead() || actingAsAdmin();
@@ -2254,7 +2253,7 @@
       var dialog = el('dialog', 'draft-dialog import-kind-dialog');
       dialog.setAttribute('aria-label', 'Save your changes?');
       dialog.appendChild(el('h2', 'dialog-title', 'Save your changes?'));
-      dialog.appendChild(el('p', 'dialog-hint', 'This page is live, so your changes are only kept when you save them. They are not saved automatically.'));
+      dialog.appendChild(el('p', 'dialog-hint', 'Your latest changes have not been saved yet. Save them as a draft, or leave without keeping them.'));
       var answer = null;
       var choices = el('div', 'import-kind-choices');
       function choice(title, text, value) {
@@ -5144,10 +5143,19 @@
     },
     isSavedPage: function () { return current.id !== null; },   // the page exists in the library (Delete draft needs that)
     hasSavedDraftChanges: function () { return !!current.draftChanged; },   // the saved draft of this live page differs from the live version
-    autosaveEnabled: function () { return !current.liveEdit; },   // a draft of a live page is saved only when the editor clicks Save draft
+    // Every draft is autosaved, a draft of a live page too (it never touches the live page). The editor only autosaves after a change to the page's
+    // content: changes to the page setup (owner, visibility...) have their own Save changes, and opening Edit alone saves nothing.
+    autosaveEnabled: function () { return true; },
     autosave: async function (text) {
-      if (current.id === null || current.liveEdit || current.lockLost) { return false; }
+      if (current.lockLost) { return false; }
+      if (current.id === null) {
+        // A new page is saved by itself once it has a title (the visibility is checked by the editor)
+        if (!String(window.PageEditor.title() || '').trim()) { return false; }
+        await this.save(text);
+        return true;
+      }
       await backend().save(current.id, current.n, text);
+      if (current.liveEdit) { current.draftChanged = true; }   // there is now a saved draft that differs from the live page
       window.PageEditor.setLabel(window.PageEditor.title() || 'Untitled page');
       await this.keepImportRecord();
       return true;

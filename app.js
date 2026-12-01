@@ -236,7 +236,16 @@
     }
 
     var editCount = 0;   // goes up on every edit, so a save can tell whether anything changed while it ran
-    function markDirty() { editCount += 1; setStatus('Unsaved changes', false); }
+    // What the status says while there are unsaved changes. A page that is not saved yet says what it is waiting for before it starts saving itself.
+    function unsavedWords() {
+      var host = window.PageHost;
+      if (host && host.isSavedPage && !host.isSavedPage()) {
+        if (!state.visibility) { return 'Unsaved \u00B7 choose a visibility to start saving automatically'; }
+        if (!readText(titleEl)) { return 'Unsaved \u00B7 add a title to start saving automatically'; }
+      }
+      return 'Unsaved changes';
+    }
+    function markDirty() { editCount += 1; setStatus(unsavedWords(), false); }
 
     /* ---------- Page setup changes saved in place ----------
        On a page that is live, changes to the setup (owner, linked people, visibility, whether the owner may republish) are not edits to the page's
@@ -2623,10 +2632,10 @@
     var AUTOSAVE_SECONDS = 30;
     async function autosave() {
       if (isSaving || !window.PageHost || !window.PageHost.autosave) { return; }
-      if (window.PageHost.autosaveEnabled && !window.PageHost.autosaveEnabled()) { return; }   // a draft of a live page is saved only by hand
+      if (window.PageHost.autosaveEnabled && !window.PageHost.autosaveEnabled()) { return; }
       if (document.body.classList.contains('is-readonly') || byId('editor-screen').hidden) { return; }
       if (!byId('save-status').classList.contains('is-unsaved')) { return; }
-      if (!state.visibility) { return; }   // a draft is not saved until it has a visibility
+      if (!state.visibility || !readText(titleEl)) { return; }   // a draft is not saved until it has a visibility (and a new page, a title)
       var seen = editCount;
       isSaving = true;
       try {
