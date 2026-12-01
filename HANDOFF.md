@@ -285,3 +285,6 @@ Unpublishing still pulls a live page down at once (history keeps 'Unpublished by
 
 ## Orange only for notes
 --warn-icon (orange) is now only the note icon/outline colour. The Sent back badge text, the sent-back row bar and the batch duplicate text use --warn-ink (gold).
+
+## Greyed-out outline thickness
+Removed the extra inset 1px shadow on disabled .submit-btn/.secondary-btn (it doubled the outline to 2px). Disabled buttons now have the same 1px outline as enabled ones.
