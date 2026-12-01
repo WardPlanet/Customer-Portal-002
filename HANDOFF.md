@@ -306,4 +306,4 @@ An applied or dismissed AI suggestion card collapses (.is-collapsed) to its desc
 - The multi-document import no longer asks for a visibility (the "Set the visibility of every document" shortcut and the per-document dropdown are gone).
 
 ## Orange bar for imports to review
-A library row for an imported draft waiting for review gets .is-import-pending: the left bar is --warn-ink (orange), like Sent back.
+A library row for an imported draft waiting for review gets .is-import-pending: the left bar is --warn-border (the lighter yellow, the same as the Review Imported Document outline).
