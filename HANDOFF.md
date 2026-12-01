@@ -288,3 +288,6 @@ Unpublishing still pulls a live page down at once (history keeps 'Unpublished by
 
 ## Greyed-out outline thickness
 Removed the extra inset 1px shadow on disabled .submit-btn/.secondary-btn (it doubled the outline to 2px). Disabled buttons now have the same 1px outline as enabled ones.
+
+## Notifications: waiting for approval
+Items under 'Waiting for your approval' in the bell list use .notify-item.is-waiting: light blue fill (--accent-soft) with a medium blue outline (--accent-border).

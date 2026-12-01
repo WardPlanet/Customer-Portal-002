@@ -422,7 +422,7 @@
     if (!total) { pop.appendChild(el('p', 'notify-empty', 'Nothing is waiting for you.')); }
     if (waiting.length) { pop.appendChild(el('h2', 'notify-title', 'Waiting for your approval')); }
     waiting.forEach(function (p) {
-      var item = link('', '#/view/' + p.id + '/' + p.workingVersion.n, 'notify-item');
+      var item = link('', '#/view/' + p.id + '/' + p.workingVersion.n, 'notify-item is-waiting');
       item.appendChild(el('strong', '', p.title));
       item.appendChild(el('span', 'notify-sub', (p.workingVersion.submittedBy || 'Someone') + ' submitted it' + (p.workingVersion.submittedAt ? ' \u00b7 ' + formatDate(p.workingVersion.submittedAt) : '')));
       item.addEventListener('click', closeNotifyPops);
