@@ -657,7 +657,7 @@
               if (def[0] === 'sentback') { location.hash = '#/edit/' + p.id + '/' + p.workingVersion.n; return; }
               var n = isWaitingForReview(p) && p.workingVersion ? p.workingVersion.n : (p.liveVersion && p.liveVersion.n ? p.liveVersion.n : p.liveVersion);
               // A page waiting for the lead opens ready to edit (Publish and Request changes are in the bar); a live page due for review is read first
-              location.hash = (isWaitingForReview(p) && p.workingVersion ? '#/edit/' : '#/view/') + p.id + '/' + n;
+              location.hash = isWaitingForReview(p) && p.workingVersion ? '#/edit/' + p.id + '/' + n : previewUrl(p.id);
             });
             go.setAttribute('aria-label', (def[0] === 'sentback' ? 'Edit ' : 'Review ') + p.title);
             li.appendChild(go);
@@ -1599,7 +1599,8 @@
           var reviewButton = button('Review', 'row-btn row-btn-main', function () {
             // A page just submitted opens ready to edit (Publish and Request changes are in the bar); an expired live page opens the read-only review view
             var reviewNumber = submittedForLead ? p.workingVersion.n : (p.liveVersion && p.liveVersion.n ? p.liveVersion.n : p.liveVersion);
-            location.hash = (submittedForLead ? '#/edit/' : '#/view/') + p.id + '/' + reviewNumber;
+            // An expiring or expired live page opens as readers see it, with Edit, Approve (no changes needed) and Request changes in the bar at the bottom
+            location.hash = submittedForLead ? '#/edit/' + p.id + '/' + reviewNumber : previewUrl(p.id);
           });
           reviewButton.setAttribute('aria-label', 'Review ' + p.title);
           deleteCell.appendChild(reviewButton);
@@ -4995,13 +4996,28 @@
       var canSend = versionActions.indexOf('submit') >= 0;
       var canPublishNow = versionActions.indexOf('publish') >= 0;
       var editLabel = detail.page.workingVersion ? 'Continue editing' : 'Edit';
-      var liveEditButton = button(editLabel, canSend || canPublishNow ? 'secondary-btn' : 'primary-btn', async function () {
+      // A live page that is expiring soon or has expired, with nobody working on it: Edit, Approve (no changes needed) and, for the lead, Request changes
+      var dueExpiry = detail.page.liveVersion && Number(shownVersion) === Number(detail.page.liveVersion) ? W.expiryStatus(detail.page.updatedAt) : null;
+      var dueForReview = !!(dueExpiry && dueExpiry.soon && (!detail.page.workingVersion || detail.page.workingVersion.changed === false));
+      var reviewAsLead = W.isLead(who, team) || window.Store.getActor().toLowerCase() === 'admin';
+      var liveEditButton = button(editLabel, canSend || canPublishNow || dueForReview ? 'secondary-btn' : 'primary-btn', async function () {
         var result = await attempt(backend().edit(id, editSession));
         if (result) { location.hash = '#/edit/' + id + '/' + result.version; }
       });
       var liveLockNote = lockEditButton(liveEditButton, detail.page);
       if (liveLockNote) { liveLockNote.className = 'footer-message'; footerActions.appendChild(liveLockNote); }
+      if (dueForReview && reviewAsLead) {
+        footerActions.appendChild(button('Request changes', 'secondary-btn', async function () {
+          var comment = await askComment();
+          if (comment) { runAction(id, Number(shownVersion), 'request-changes-live', 'Asked the owner to update it, with your note.', { comment: comment }); }
+        }));
+      }
       footerActions.appendChild(liveEditButton);
+      if (dueForReview) {
+        footerActions.appendChild(button('Approve (no changes needed)', 'primary-btn', function () {
+          runAction(id, Number(shownVersion), 'renew-live', 'Approved with no changes. \u201c' + (detail.page.title || 'The page') + '\u201d stays live and its 180 days start again.' + (reviewAsLead ? '' : ' The team lead does not need to approve it.'));
+        }));
+      }
       if (canSend) {
         footerActions.appendChild(button('Submit for approval', canPublishNow ? 'secondary-btn' : 'primary-btn', async function () {
           if (!(await confirmSubmit(detail.page.title))) { return; }

@@ -344,3 +344,6 @@ On the Your drafts tab every person (not just the team lead) gets tick boxes on 
 
 ## Import: no Markdown symbols in titles
 A document's bold or a '>' inside a step title or heading used to show as raw Markdown ('Select **Settings \> Notifications**.') because titles and headings are plain text. importResultToSections now turns **bold**, _italic_, links and backslash escapes back into plain words for the page title, step titles and headings. (Found with the 'How to View Website Analytics (messy)' .docx; after the fix none of its fields show stray symbols.) The bold itself is not kept in a step title.
+
+## Review of an expiring/expired page = the live page view
+Review on a live page that is expiring soon or expired (library row, the bars) now opens the reader's view of the page (#/preview/<id>), not the locked editor. The bottom bar has Edit, Approve (no changes needed) and, for the team lead, Request changes (shown only while nobody has an unsaved change in progress). Pages waiting for the lead's approval still open the editor. The old read-only review view (#/view) remains for older versions.
