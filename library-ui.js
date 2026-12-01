@@ -1865,7 +1865,6 @@
     }
     else if (!live) { note = 'Available once the page is live. The team lead is asked when first publishing an internal page.'; }
     else if (leadOwns) { note = 'The team lead owns this page and publishes without review. When another person owns it, this starts as Requires review and the team lead can allow it.'; }
-    else if (page.visibility !== 'Internal-Only' && !page.ownerPublishes) { note = 'A public page always needs review.'; }
     else if (!lead) { note = 'The team lead sets this.'; }
     else if (!editable) { note = 'Open the page to edit to change it.'; }
     else if (page.ownerPending) { note = 'Save or cancel the change of owner first, then you can allow the new owner to republish.'; }
@@ -3482,7 +3481,7 @@
     addFilterSelect('team', [['', 'Any team']]);
     var showOwnerFilter = !(window.Store.isPublicMode && window.Store.isPublicMode());   // owners are for people who are signed in
     if (showOwnerFilter) { addFilterSelect('owner', [['', 'Anyone']]); }
-    if (!(window.Store.isPublicMode && window.Store.isPublicMode())) { addFilterSelect('visibility', [['', 'Any'], ['Internal-Only', 'Internal'], ['Client-Safe', 'Client-Safe']]); }
+    if (!(window.Store.isPublicMode && window.Store.isPublicMode())) { addFilterSelect('visibility', [['', 'Any'], ['Internal-Only', 'Internal'], ['Client-Safe', 'Public']]); }
     addFilterSelect('updated', [['', 'Any time'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['365', 'Last year']]);
     addFilterSelect('sort', [['best', 'Best match'], ['newest', 'Newest'], ['opened', 'Most opened'], ['az', 'A to Z']]);
     // "Exclude expired pages": a tick box at the end of the filter row

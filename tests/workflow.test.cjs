@@ -605,7 +605,13 @@ test('owner publishes edits only where the lead allowed that page', () => {
   assert.throws(() => W.publish(page, v.n, owner, strict, t(9)), /visibility/);
   W.setVisibility(page, 'Client-Safe', lead, strict, t(9));
   assert.equal(page.ownerPublishes, false);
-  assert.throws(() => W.setOwnerPublishes(page, true, lead, strict, t(9)), /public/i);
+  // The lead can allow it again on the public page; the owner then publishes without changing the visibility
+  W.setOwnerPublishes(page, true, lead, strict, t(9));
+  assert.equal(page.ownerPublishes, true);
+  const again = W.startEdit(page, owner, t(9));
+  W.saveDraft(page, again.n, draftText('Refunds', 'public detail').replace('Internal-Only', 'Client-Safe'), owner, t(9), strict);
+  W.publish(page, again.n, owner, strict, t(9));
+  assert.equal(page.liveVersion, again.n);
 });
 
 test('soft delete: a deleted page waits 30 days, then it expires', () => {
@@ -656,7 +662,9 @@ test('page setup changes are saved in place, without a new version', () => {
   // Public ends the owner's right to republish
   W.updateSetup(page, { visibility: 'Client-Safe' }, mi, bigTeam, t(7));
   assert.equal(page.ownerPublishes, false);
-  assert.throws(() => W.updateSetup(page, { ownerPublishes: true }, mi, bigTeam, t(8)), /public/i);
+  // The lead can allow it again on a public page (the lead decides, page by page)
+  W.updateSetup(page, { ownerPublishes: true }, mi, bigTeam, t(8));
+  assert.equal(W.summary(page).ownerPublishes, true);
 });
 
 test('the edit lock: one window edits at a time, it lapses, and the lead can take over', () => {

@@ -313,3 +313,7 @@ The file-selection screen ("2. Name your documents") now carries everything: eac
 
 ## AI suggestions: 'Already gone' and green Replace
 Clicking Remove/Replace/Add on a suggestion whose section is no longer on the page (another suggestion already removed or replaced it, or the person deleted it) used to read 'Dismissed'; it now reads 'Already gone from the page'. Replace is green like Combine.
+
+## Public label, and "allow owner to republish" on public pages
+- The Visibility choice says **Public** (it said Client-safe); the stored value is still `Client-Safe`. The library's visibility filter also says Public.
+- The team lead can now allow the owner to republish a **public** page too (the lead decides page by page). Before, a public page always needed review and the toggle was greyed out. The owner still cannot change the owner or visibility that way (publishing needs the visibility to match the live page), and changing a page's visibility still clears the opt-in. Tests updated.

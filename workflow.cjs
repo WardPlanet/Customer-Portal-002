@@ -729,19 +729,13 @@
   }
 
   // Per-page opt-in: the team lead lets the owner publish edits to one live, internal-only page without review.
-  // It never applies to a public page, and the owner and visibility cannot be changed this way.
+  // It can be given to an internal or a public page. The owner and visibility cannot be changed this way.
   function ownerMayPublish(page, actor) {
     if (!page || !page.ownerPublishes || !page.liveVersion || !isMine(page, actor)) { return false; }
-    var live = liveVersion(page);
-    return !!live && fields(live.text).visibility === 'Internal-Only';
+    return !!liveVersion(page);
   }
   function setOwnerPublishes(page, on, actor, team, now) {
     requireLead(actor, team, 'let the owner publish edits');
-    if (on) {
-      // Can be chosen before the page is live (the page is new); a live page must be internal only
-      var live = liveVersion(page);
-      if (live && fields(live.text).visibility !== 'Internal-Only') { throw new WorkflowError('public_page', 'A public page always needs review. Make it internal only first.', 409); }
-    }
     page.ownerPublishes = !!on;
     page.updatedAt = page.updatedAt || now;
     return page.ownerPublishes;
@@ -760,7 +754,7 @@
       var f = fields(version.text);
       var lf = fields(liveNow.text);
       if (version.status === STATUS.SUBMITTED) { throw new WorkflowError('not_editable', 'That version is waiting for the team lead.', 409); }
-      if (f.visibility !== 'Internal-Only' || resolveKey(team, f.owner) !== resolveKey(team, lf.owner) || resolveKey(team, f.secondaryOwner) !== resolveKey(team, lf.secondaryOwner)) {
+      if (f.visibility !== lf.visibility || resolveKey(team, f.owner) !== resolveKey(team, lf.owner) || resolveKey(team, f.secondaryOwner) !== resolveKey(team, lf.secondaryOwner)) {
         throw new WorkflowError('needs_lead', 'Changing the owner or the visibility needs the team lead.', 403);
       }
     }
@@ -1299,7 +1293,7 @@
   // Changes who may see one page (team lead only), on its live and in-progress versions. Client-Safe pages are public.
   function setVisibility(page, to, actor, team, now) {
     requireLead(actor, team, 'change a page\'s visibility');
-    if (to !== 'Client-Safe' && to !== 'Internal-Only') { throw new WorkflowError('bad_visibility', 'Choose Internal-Only or Client-Safe.', 400); }
+    if (to !== 'Client-Safe' && to !== 'Internal-Only') { throw new WorkflowError('bad_visibility', 'Choose Internal or Public.', 400); }
     var changed = false;
     if (to === 'Client-Safe') { page.ownerPublishes = false; }   // a public page always needs review
     currentVersions(page).forEach(function (version) {
