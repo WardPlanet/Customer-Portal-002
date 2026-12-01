@@ -2641,7 +2641,7 @@
 
     /* ---------- Rich text (paragraph blocks only) ----------
        Formatted text is stored in the draft file as plain text:
-         **bold**   _italic_   <u>underline</u>   [label](https://example.com)
+         **bold**   _italic_   [label](https://example.com)   (no underline: it reads as a link)
          - bullet item     1. numbered item
        A backslash in front of a symbol keeps that symbol literal. */
     var BACKSLASH = String.fromCharCode(92);
@@ -2673,7 +2673,7 @@
       var tag = node.tagName;
       if (tag === 'B' || tag === 'STRONG') { return inner ? '**' + inner + '**' : ''; }
       if (tag === 'I' || tag === 'EM') { return inner ? '_' + inner + '_' : ''; }
-      if (tag === 'U') { return inner ? '<u>' + inner + '</u>' : ''; }
+      if (tag === 'U') { return inner; }   // underline is not offered; pasted underlined text keeps its words only
       if (tag === 'A' && node.getAttribute('href') && node.textContent) {
         var href = node.getAttribute('href').split(' ').join('%20').split(')').join('%29');
         return '[' + escapeMarkdown(node.textContent) + '](' + href + ')';
@@ -2742,7 +2742,7 @@
       });
       work = work.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
       work = work.replace(/_(.+?)_/g, '<i>$1</i>');
-      work = work.replace(/&lt;u&gt;(.+?)&lt;[/]u&gt;/g, '<u>$1</u>');
+      work = work.replace(/&lt;u&gt;(.+?)&lt;[/]u&gt;/g, '$1');   // older text with underline shows without it
 
       var tokenPattern = new RegExp(TOKEN_OPEN + '([0-9]+)' + TOKEN_CLOSE, 'g');
       for (var pass = 0; pass < 3; pass += 1) {
@@ -3006,7 +3006,7 @@
     formatButtons.slice().forEach(bindFormatButton);
 
     /* ---------- The same formatting buttons under the text being edited ----------
-       Clicking into a text field shows Bold, Italic, Underline, lists and Link right below it, so there is no need to
+       Clicking into a text field shows Bold, Italic, a bulleted list and Link right below it, so there is no need to
        scroll back up to the toolbar. They are copies of the toolbar's buttons and work the same way. */
     var inlineBar = document.createElement('div');
     inlineBar.className = 'inline-format';
@@ -3193,13 +3193,15 @@
       markDirty();
     });
 
-    // Bold / italic / underline keyboard shortcuts work in paragraph fields only
+    // Bold / italic keyboard shortcuts work in paragraph fields only
     document.addEventListener('keydown', function (event) {
       var target = event.target;
       var isFormatShortcut = (event.ctrlKey || event.metaKey) && /^[biu]$/i.test(event.key);
       if (isFormatShortcut && target.closest && target.closest('[contenteditable]') && !target.closest('[data-rich]')) {
         event.preventDefault();
       }
+      // Underline is not offered, so the keyboard shortcut does nothing in paragraph fields either
+      if ((event.ctrlKey || event.metaKey) && /^u$/i.test(event.key) && target.closest && target.closest('[data-rich]')) { event.preventDefault(); }
     });
 
     updateFormatButtons();

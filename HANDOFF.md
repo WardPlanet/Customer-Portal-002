@@ -335,3 +335,6 @@ The formatting bar has no Numbered list button and typing '1. ' no longer starts
 
 ## Step note/warning/code buttons at the bottom
 The + Note / + Warning / + Code Snippet buttons now sit under the step's content (they were above its title) and appear while the step is selected. The + in them is lifted 1px so the label is centred in the pill (measured: within half a pixel).
+
+## No underline
+The formatting bar is Bold, Italic, Bulleted list, Link. Underline is gone (button, Ctrl+U in paragraph fields, and it is no longer saved); older text with <u> shows without it. Links stay underlined as links.
