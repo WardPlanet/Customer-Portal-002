@@ -295,7 +295,7 @@ Items under 'Waiting for your approval' in the bell list use .notify-item.is-wai
 ## Style guide decisions applied to the style sheet
 - Warning text/edges: burnt orange (--warn-ink #a64b08 / dark #f4a14f); --warn-icon now = --warn-ink.
 - --surface-muted light is #f6f6f6 (the page background colour); --code-bg = --surface-muted; --code-text = navy in light (dark unchanged); --mark-bg = --warn-bg in light.
-- Imported: a batch-uploaded draft nobody has reviewed shows an "Imported" badge (yellow, .badge-imported) instead of Draft, and its row button "Review Imported Document" is yellow (.row-btn-imported). It becomes Draft once opened for review (the import is marked reviewed on opening, as before; it is not tied to the save).
+- Imported: no separate status. A batch-uploaded draft nobody has reviewed shows Draft, and its row button "Review Imported Document" is yellow (.row-btn-imported). (An Imported badge was tried and removed as redundant.)
 - The designer preview no longer carries proposals: it reads the real style sheet.
 
 ## Import suggestions fold up

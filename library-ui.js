@@ -228,7 +228,6 @@
     draft: ['Draft', 'draft'],
     in_review: ['In review', 'review'],
     sent_back: ['Sent back', 'sent-back'],
-    imported: ['Imported', 'imported']   // a draft from a batch upload that nobody has reviewed yet
   };
 
   var VERSION_LABELS = {
@@ -240,12 +239,7 @@
     unpublished: ['Unpublished', 'unpublished']
   };
 
-  // The label a page shows: an imported draft says Imported until it has been opened and reviewed
-  function stateLabels(p) {
-    var r = p.importRecord;
-    var pending = p.importPending || !!(r && r.needsReview && !r.reviewedAt);
-    return (p.state === 'draft' && pending) ? STATE_LABELS.imported : STATE_LABELS[p.state];
-  }
+  function stateLabels(p) { return STATE_LABELS[p.state]; }
 
   function badge(labels) {
     return el('span', 'badge badge-' + labels[1], labels[0]);
