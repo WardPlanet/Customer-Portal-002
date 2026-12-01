@@ -347,3 +347,6 @@ A document's bold or a '>' inside a step title or heading used to show as raw Ma
 
 ## Review of an expiring/expired page = the live page view
 Review on a live page that is expiring soon or expired (library row, the bars) now opens the reader's view of the page (#/preview/<id>), not the locked editor. The bottom bar has Edit, Approve (no changes needed) and, for the team lead, Request changes (shown only while nobody has an unsaved change in progress). Pages waiting for the lead's approval still open the editor. The old read-only review view (#/view) remains for older versions.
+
+## Publish: no file download, and it asks first
+Publishing (the row menu, the editor's Publish, the review view's Publish, bulk Publish) no longer saves a .txt copy and first asks 'Publish this page?' (it says whether the page is public). Cancelling changes nothing (the editor publish returns null before saving). Approve in the review view is unchanged.

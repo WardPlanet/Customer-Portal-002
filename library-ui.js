@@ -933,6 +933,16 @@
       { title: 'Submit for approval?', ok: 'Submit for approval', checkbox: 'I have checked this page and it is ready for approval.' });
   }
 
+  // Publishing makes the page live at once (no review), so it asks first
+  async function confirmPublish(title, visibility, count) {
+    var many = count && count > 1;
+    var isPublic = visibility === 'Client-Safe';
+    var what = many ? count + ' pages go' : '\u201c' + (title || 'This page') + '\u201d goes';
+    var question = what + ' live now' + (many ? '' : (isPublic ? ', and people outside the company can read it.' : ' for the team.')) + (many ? '.' : '') + ' It does not wait for review.';
+    return window.askConfirm(question, { title: many ? 'Publish ' + count + ' pages?' : 'Publish this page?', ok: 'Publish' });
+  }
+  function cancelledError() { var e = new Error('Publishing was cancelled.'); e.cancelled = true; return e; }
+
   /* ---------- Changes in this draft ----------
      A draft of a live page lists what changed, who changed it and when, with Undo for your own changes (the lead's for anyone's). A change to a section
      the team lead changed waits for the lead: the lead sees Approve and Reject, the person who made it sees "Waiting for the team lead" and Withdraw. */
@@ -1093,7 +1103,7 @@
   async function bulkPublish(list) {
     var ready = list.filter(function (p) { return p.workingVersion; });
     if (!ready.length) { notice('None of the selected pages has a draft to publish.'); return; }
-    // No text files are downloaded here: a bulk publish would send one file per page
+    if (!(await confirmPublish('', '', ready.length))) { return; }
     await runBulk(ready, function (p) { return backend().act(p.id, p.workingVersion.n, 'publish'); }, 'Published', 'could not be published');
   }
 
@@ -1640,13 +1650,14 @@
         // Publish (a testing shortcut for the team lead: publish the draft or version in review without opening it; in the finished system the
         // lead reviews it and publishes from there) sits in the "..." menu
         var publishFromRow = async function () {
-          // No confirmation: this is a dev shortcut. It downloads the text file, then publishes. A problem (for example a missing owner) is shown on the row.
+          // Asks first, then publishes. A problem (for example a missing owner) is shown on the row.
           var problem = nameCell.querySelector('.lib-row-error');
           if (problem) { problem.remove(); }
           try {
             var version = await backend().getVersion(p.id, p.workingVersion.n);
             notice(await publishAndDownload(p.id, p.workingVersion.n, version.text, version.version.title || p.title));
           } catch (error) {
+            if (error && error.cancelled) { return; }
             nameCell.appendChild(el('div', 'lib-row-error', 'Not published: ' + (error && error.message ? error.message : 'that did not work.')));
             return;
           }
@@ -1938,23 +1949,21 @@
     return ((title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'page') + '.txt';
   }
 
-  // Publishes a version without review. The text file is offered for download first, then the page goes live
-  // (for the demo, the page goes live even if the download is declined). If the page is missing something the
-  // publish needs, nothing is downloaded and the error says what. Resolves to a message to show.
-  async function publishAndDownload(id, n, text, title) {
+  // Publishes a version without review, after asking. No file is downloaded. If the page is missing something the publish needs, nothing happens
+  // and the error says what. `confirmed` is true when the caller has already asked. Resolves to a message to show; throws a `cancelled` error when
+  // the person says no.
+  async function publishAndDownload(id, n, text, title, confirmed) {
     var missing = W.missingForSubmit(text, team);
     if (missing.length) { throw new Error('Still needed before it can be published: ' + missing.join(', ') + '.'); }
-    if (!actorIsLead() && !actingAsAdmin()) {   // an owner the lead allowed to publish: no text file, just publish
+    if (!confirmed && !(await confirmPublish(title, W.fields(text).visibility))) { throw cancelledError(); }
+    if (!actorIsLead() && !actingAsAdmin()) {   // an owner the lead allowed to publish
       await backend().act(id, n, 'publish');
       return 'Published. It is live now, and the team lead can see it in the history.';
     }
-    var filename = textFileName(title);
-    var downloaded = false;
-    try { downloaded = await saveFile(filename, text, 'text/plain'); } catch (error) { downloaded = false; }
     var firstPublish = await isFirstInternalPublish(id);
     await backend().act(id, n, 'publish');
     if (firstPublish) { await offerOwnerPublishing(id, title); }
-    return (downloaded ? 'Downloaded ' + filename + ' and published: ' : 'The text file was not downloaded, but the page is published: ') + 'it is live (review skipped).';
+    return 'Published. It is live now (review skipped).';
   }
 
   async function publishVersion(id, n) {
@@ -1963,7 +1972,7 @@
     try {
       notice(await publishAndDownload(id, n, data.text, data.version.title));
     } catch (error) {
-      notice(error && error.message ? error.message : 'That did not work.');
+      if (!(error && error.cancelled)) { notice(error && error.message ? error.message : 'That did not work.'); }
       return;
     }
     if (/^#\/view\//.test(location.hash)) { location.hash = '#/'; } else { route(); }
@@ -2447,8 +2456,10 @@
     } else if (actorIsLead()) {
       // The team lead: Publish, Edit, and Request changes (sends it back to the owner with a note that says what to change)
       if (can('approve') || can('publish')) {
-        row.appendChild(button('Publish', 'row-btn row-btn-main', function () {
-          if (waiting && can('approve')) { runAction(id, Number(n), 'approve', 'Published. It is now live.'); } else { publishVersion(id, Number(n)); }
+        row.appendChild(button('Publish', 'row-btn row-btn-main', async function () {
+          if (waiting && can('approve')) {
+            if (await confirmPublish(data.version.title, W.fields(data.text).visibility)) { runAction(id, Number(n), 'approve', 'Published. It is now live.'); }
+          } else { publishVersion(id, Number(n)); }
         }));
       }
       if (can('edit')) { row.appendChild(button('Edit', 'row-btn', function () { location.hash = '#/edit/' + id + '/' + n; })); }
@@ -5148,6 +5159,7 @@
       return true;
     },
     publish: async function (text) {
+      if (!(await confirmPublish(window.PageEditor.title(), W.fields(text).visibility))) { return null; }   // the person said no: nothing is saved or published
       await this.save(text);
       var id = current.id;
       var message;
@@ -5157,7 +5169,7 @@
         await backend().act(id, current.n, 'publish');
         message = 'Published. It is live now, and the team lead can see it in the history.';
       } else {
-        message = await publishAndDownload(id, current.n, text, window.PageEditor.title());
+        message = await publishAndDownload(id, current.n, text, window.PageEditor.title(), true);
       }
       notice(message);
       location.hash = '#/';

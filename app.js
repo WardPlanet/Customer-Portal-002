@@ -2607,6 +2607,7 @@
         var text = await prepareDraftText();
         if (text === null) { return; }
         var message = await window.PageHost[action](text);
+        if (message === null) { return; }   // the person cancelled (the publish question)
         setStatus(action === 'publish' ? 'Published' : action === 'submit' ? 'Submitted for approval' : 'Saved just now', true);
         showNotice(message);
       } catch (error) {
