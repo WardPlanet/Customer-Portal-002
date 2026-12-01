@@ -326,3 +326,6 @@ The team lead can now set 'Allow owner to republish' on a saved draft that is no
 
 ## Status badges never wrap
 .badge has white-space: nowrap, so 'In review' and 'Deletion requested' stay on one line in a narrow Status column.
+
+## Removing a section no longer takes the table above it
+The AI numbers blocks its own way, so the 'sources' it listed for a removal could land on the block above the heading (the table under Troubleshooting). A section removal now only takes blocks that come after its heading, up to the next heading of the same or higher level; for Related pages / See also / owner-and-review sections the page's own detection replaces the AI's list. Reproduced with wrong sources before the fix (table removed), kept after.

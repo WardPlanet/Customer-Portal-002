@@ -4067,6 +4067,17 @@
             var match = /([0-9]+)/.exec(String(value || ''));
             return match ? blocks[Number(match[1]) - 1] : null;
           }).filter(function (block, index, all) { return block && block !== target && all.indexOf(block) === index; });
+          // The AI numbers blocks its own way, so a number can land on the wrong block (the table above a heading). A section only ever takes what comes
+          // after its heading, up to the next heading of the same or a higher level.
+          var targetIndex = blocks.indexOf(target);
+          var stopAt = blocks.length;
+          if (target.classList.contains('header-block')) {
+            var targetLevel = Number(target.getAttribute('data-level')) || 2;
+            for (var k = targetIndex + 1; k < blocks.length; k += 1) {
+              if (blocks[k].classList.contains('header-block') && (Number(blocks[k].getAttribute('data-level')) || 2) <= targetLevel) { stopAt = k; break; }
+            }
+          }
+          alsoRemove = alsoRemove.filter(function (block) { var at = blocks.indexOf(block); return at > targetIndex && at < stopAt; });
           rows.push({ action: 'remove', suggestion: { target: 'block', title: '', text: '', reason: reason }, host: target, removes: alsoRemove, now: shown.length > 300 ? shown.slice(0, 300) + '\u2026' : shown + (alsoRemove.length ? ' and ' + alsoRemove.length + (alsoRemove.length === 1 ? ' more block' : ' more blocks') : ''), proposed: 'Remove this from the page', kind: 'Remove', decision: '' });
           return;
         }
@@ -4155,8 +4166,7 @@
         // The AI flagged only the heading (or part of the section): the whole section goes, so the content under it is added to its card
         var existing = rows.filter(function (row) { return row.action === 'remove' && row.host === block; })[0];
         if (existing) {
-          var known = existing.removes || [];
-          existing.removes = known.concat(under.filter(function (b) { return known.indexOf(b) < 0; }));
+          existing.removes = under.slice();   // the section as found by the page itself, not the AI's block numbers
           existing.now = headingText(block) + (existing.removes.length ? ' and the ' + existing.removes.length + (existing.removes.length === 1 ? ' block' : ' blocks') + ' under it' : '');
           existing.proposed = 'Remove this section from the page';
           return;
