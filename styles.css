@@ -955,7 +955,7 @@
 
   /* The buttons for a step: a row above its content, inside its border, shown only while the step is
      selected (the .is-selected class is set by the script, see syncSelectedStep) */
-  .step-tools { display: none; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-2); }
+  .step-tools { display: none; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
   .step-block.is-selected .step-tools { display: flex; }
 
   /* Drag handle to the left of the step number (always visible), and the line that shows where a
@@ -3324,3 +3324,6 @@ body.is-readonly .prop-strip .select-field, body.is-readonly .prop-strip .owner-
 .batch-file-title { width: 100%; box-sizing: border-box; padding: var(--space-1) var(--space-2); font: inherit; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
 .batch-file-title:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
 .batch-file-title:disabled { background: var(--disabled-bg); color: var(--disabled-ink); border-color: var(--disabled-border); font-weight: 400; }
+
+/* The + in the note / warning / code buttons sits low in its line: lift it 1px so it is centred in the pill with the icon and the word */
+.step-tools button > span:first-child { position: relative; top: -1px; }

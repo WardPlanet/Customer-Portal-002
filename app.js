@@ -1134,7 +1134,7 @@
       paragraph.contentEditable = 'true';
       paragraph.spellcheck = true;
       paragraph.setAttribute('data-placeholder', 'Add detail (optional)');
-      // Step details take bullets and numbers (and bold, italic and links) like a text block does
+      // Step details take bullets (and bold, italic and links) like a text block does
       paragraph.setAttribute('data-rich', '');
       paragraph.innerHTML = markdownToHtml(text || '');
 
@@ -1143,7 +1143,7 @@
       (items || []).forEach(function (item) { body.appendChild(buildStepItem(item.type, item.text)); });
       block.appendChild(number);
       block.appendChild(body);
-      body.insertBefore(createStepTools(block), heading);   // the step's options sit at its top
+      body.appendChild(createStepTools(block));   // the step's options (note, warning, code) sit at its bottom, under its content
       block.appendChild(createStepGrip(block));
       return block;
     }
@@ -1209,7 +1209,7 @@
       });
     }
 
-    // The row of buttons at the top of a step. It is only visible while the step is selected (.is-selected).
+    // The row of buttons at the bottom of a step. It is only visible while the step is selected (.is-selected).
     function createStepTools(stepBlock) {
       var row = document.createElement('div');
       row.className = 'step-tools';
@@ -1245,7 +1245,7 @@
     }
 
     /* ---------- The selected step ----------
-       The step the cursor is in shows its note / warning / code buttons above its content. The row
+       The step the cursor is in shows its note / warning / code buttons below its content. The row
        is added and removed, so it moves everything below it. If it disappeared the instant the mouse
        button went down on something else, that thing would slide away before the click finished and
        the click would be lost. So the selection only changes once the pointer is released. */

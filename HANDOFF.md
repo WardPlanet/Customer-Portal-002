@@ -332,3 +332,6 @@ The AI numbers blocks its own way, so the 'sources' it listed for a removal coul
 
 ## No numbered lists in text fields
 The formatting bar has no Numbered list button and typing '1. ' no longer starts a list (a numbered sequence is a Step). Bulleted lists stay. Text that already contains '1. ' lines (older pages, imports) still displays as a numbered list, so nothing is lost.
+
+## Step note/warning/code buttons at the bottom
+The + Note / + Warning / + Code Snippet buttons now sit under the step's content (they were above its title) and appear while the step is selected. The + in them is lifted 1px so the label is centred in the pill (measured: within half a pixel).
