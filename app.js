@@ -3910,11 +3910,21 @@
     }
 
     // The server's reply -> the same sections a saved draft has, so applyDraft can load it
+    // Titles and headings are plain text (no bold, italic or links). A document's own bold or link in one of them arrives as Markdown (**words**, \> ...),
+    // so it is turned back into plain words here instead of showing the symbols.
+    function plainFromMarkdown(text) {
+      var kept = [];
+      var work = String(text || '').replace(/\\([\\*_\[\]<>])/g, function (all, character) { kept.push(character); return '\uE002' + (kept.length - 1) + '\uE003'; });
+      work = work.replace(/\*\*(.+?)\*\*/g, '$1').replace(/_(.+?)_/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<u>(.*?)<\/u>/g, '$1');
+      return work.replace(/\uE002([0-9]+)\uE003/g, function (all, index) { return kept[Number(index)]; });
+    }
+
     function importResultToSections(result) {
       function lines(text) { return text ? text.split(NL) : []; }
+      function plainLines(text) { return lines(plainFromMarkdown(text)); }
 
       var sections = {
-        'TITLE': lines(result.title),
+        'TITLE': plainLines(result.title),
         'DESCRIPTION': lines(result.description),
         'PAGE TYPE': ['Process Documentation'],
         'VISIBILITY': ['Internal-Only'],
@@ -3925,11 +3935,11 @@
         var prefix = 'BLOCK ' + (index + 1) + ' ';
         if (block.type === 'step') {
           sections[prefix + 'STEP NUMBER'] = [String(block.number)];
-          sections[prefix + 'STEP TITLE'] = lines(block.title);
+          sections[prefix + 'STEP TITLE'] = plainLines(block.title);
           sections[prefix + 'STEP TEXT'] = lines(block.text);
           block.items.forEach(function (item, i) { sections[prefix + 'STEP ' + item.type.toUpperCase() + ' ' + (i + 1)] = lines(item.text); });
         } else if (block.type === 'header') {
-          sections[prefix + 'HEADER ' + block.level] = lines(block.text);
+          sections[prefix + 'HEADER ' + block.level] = plainLines(block.text);
         } else if (block.type === 'table') {
           sections[prefix + 'TABLE'] = window.Workflow.tableToLines(block.rows);
           var savedWidthLines = window.Workflow.tableWidthsToLines(block.widths, block.rows[0] ? block.rows[0].length : 0);

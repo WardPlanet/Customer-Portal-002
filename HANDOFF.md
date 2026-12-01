@@ -341,3 +341,6 @@ The formatting bar is Bold, Italic, Bulleted list, Link. Underline is gone (butt
 
 ## Everyone can tick their drafts to delete
 On the Your drafts tab every person (not just the team lead) gets tick boxes on their own never-live drafts, a select-all box in the header and a small bar with '<n> selected', Delete and Clear. Delete asks first and moves the pages to Recently deleted (30 days), like the single Delete. The team lead keeps the full bulk bar (publish, owner, visibility) on every tab. Live pages and live-edit drafts have no box (deleting live pages still needs a request).
+
+## Import: no Markdown symbols in titles
+A document's bold or a '>' inside a step title or heading used to show as raw Markdown ('Select **Settings \> Notifications**.') because titles and headings are plain text. importResultToSections now turns **bold**, _italic_, links and backslash escapes back into plain words for the page title, step titles and headings. (Found with the 'How to View Website Analytics (messy)' .docx; after the fix none of its fields show stray symbols.) The bold itself is not kept in a step title.
