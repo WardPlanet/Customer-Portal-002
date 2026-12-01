@@ -323,3 +323,6 @@ For a page waiting for the team lead, Review (library row, 'Waiting for your app
 
 ## Allow owner to republish before publishing
 The team lead can now set 'Allow owner to republish' on a saved draft that is not live yet (before: only on a brand-new unsaved page or once live). The first-publish question is skipped when it is already on.
+
+## Status badges never wrap
+.badge has white-space: nowrap, so 'In review' and 'Deletion requested' stay on one line in a narrow Status column.

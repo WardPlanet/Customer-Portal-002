@@ -1460,6 +1460,7 @@
     font-size: var(--fs-xs);
     font-weight: 600;
     border: 1px solid transparent;
+    white-space: nowrap;   /* a status never breaks over two lines ("In / review") */
   }
   .badge-live { background: var(--live-bg); color: var(--live-ink); border-color: var(--live-border); }
   .badge-draft { background: var(--surface-muted); color: var(--text-muted); border-color: var(--border); }
