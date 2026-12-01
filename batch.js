@@ -744,18 +744,6 @@
         review();
       }, 'Choose the owner of every document'));
       settings.appendChild(ownerLabel);
-      // A shortcut, like the owner one: sets every document at once. Each document can still be changed on its own card.
-      var visLabel = el('label', 'batch-field', 'Set the visibility of every document to ');
-      var vis = el('select', 'acting-select');
-      [['', '-'], ['Internal-Only', 'Internal'], ['Client-Safe', 'Public']].forEach(function (v) { var o = el('option', '', v[1]); o.value = v[0]; vis.appendChild(o); });
-      vis.value = session.visibility || '';
-      vis.addEventListener('change', function () {
-        session.visibility = vis.value;
-        plan.documents.forEach(function (doc) { doc.visibility = vis.value; });
-        review();
-      });
-      visLabel.appendChild(vis);
-      settings.appendChild(visLabel);
       settings.appendChild(el('p', 'lib-hint', needsOwner() ? 'Every document needs an owner before the drafts can be created. Choose an owner for each below, or set them all above.' : 'Pages are created as drafts for you to check. They will be owned by ' + ((ui.myRole && ui.myRole()) || 'you') + ', your role.'));
       root.appendChild(settings);
 
@@ -835,14 +823,6 @@
       // The owner and the visibility sit side by side under the title
       var choices = el('div', 'batch-doc-choices');
       choices.appendChild(ownerRow);
-      var visRow = el('label', 'batch-field', 'Visibility ');
-      var docVis = el('select', 'acting-select');
-      docVis.setAttribute('aria-label', 'Visibility of ' + doc.title);
-      [['', '-'], ['Internal-Only', 'Internal'], ['Client-Safe', 'Public']].forEach(function (v) { var o = el('option', '', v[1]); o.value = v[0]; docVis.appendChild(o); });
-      docVis.value = doc.visibility || session.visibility || '';
-      docVis.addEventListener('change', function () { doc.visibility = docVis.value; });
-      visRow.appendChild(docVis);
-      choices.appendChild(visRow);
       titleLine.appendChild(choices);
 
       var words = Core.wordCount(session.segments, doc.first, doc.last);
@@ -985,12 +965,12 @@
       result.source = source;
       if (!String(result.title || '').trim()) { result.title = String(doc.title || '').trim(); }
       var ownerTeam = ui.teamOfOwner ? ui.teamOfOwner(ownerFor(doc)) : null;   // admin: the draft belongs to its owner's department
-      var text = window.PageEditor.draftTextFromResult(result, { owner: ownerFor(doc), visibility: doc.visibility || session.visibility || '', source: source, teamName: ownerTeam ? ownerTeam.name : '' });
+      var text = window.PageEditor.draftTextFromResult(result, { owner: ownerFor(doc), visibility: '', source: source, teamName: ownerTeam ? ownerTeam.name : '' });
       var notes = [];
       notes = notes.concat(result.review_notes);
       if (session.imageCount) { notes.push('Images in the original file were not imported.'); }
       var note = ('Imported from ' + source + '.' + (notes.length ? ' Check: ' + notes.join(' • ') : '')).slice(0, 2000);
-      var created = await ui.backend().create(text, note, ownerTeam ? ownerTeam.slug : '');
+      var created = await ui.backend().create(text, note, ownerTeam ? ownerTeam.slug : '', true);   // an import: its visibility stays unset until it is reviewed
       // The points the AI flagged are also kept on the page as its import record, where the team lead can approve or deny each
       try { await ui.backend().saveImportRecord(created.page.id, { source: source, importedAt: new Date().toISOString(), points: notes.map(function (text) { return { text: text }; }), suggestions: [], needsReview: true, pending: result.suggestions || [] }); } catch (recordError) { /* the note on the draft still lists them */ }
       return { id: created.page.id, title: result.title, notes: notes };

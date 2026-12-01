@@ -1854,8 +1854,8 @@
       var complete = isDraftComplete();
       ['save-draft', 'submit-draft', 'publish-draft'].forEach(function (id) {
         var button = byId(id);
-        // A draft can be saved without a visibility; sending it for review or publishing it needs one
-        var ready = complete && (id === 'save-draft' || !!state.visibility);
+        // A draft needs a visibility to be saved at all (only an imported document waiting for its review has none)
+        var ready = complete && !!state.visibility;
         button.setAttribute('aria-disabled', String(!ready));
         button.title = ready ? '' : complete ? 'Choose a visibility first (Page setup)' : 'Fill in the required fields (*) first';
       });
@@ -1902,8 +1902,8 @@
         flagBlock(byId('owner-field'), 'Choose an owner to save a draft.');
         missing.push({ label: 'owner', target: byId('owner') });
       }
-      if (needVisibility && !state.visibility) {
-        flagBlock(byId('visibility-field'), 'Choose a visibility to submit this for approval or publish it.');
+      if (needVisibility !== false && !state.visibility) {
+        flagBlock(byId('visibility-field'), 'Choose a visibility to save this draft.');
         missing.push({ label: 'visibility', target: byId('visibility') });
       }
 
@@ -2625,6 +2625,7 @@
       if (window.PageHost.autosaveEnabled && !window.PageHost.autosaveEnabled()) { return; }   // a draft of a live page is saved only by hand
       if (document.body.classList.contains('is-readonly') || byId('editor-screen').hidden) { return; }
       if (!byId('save-status').classList.contains('is-unsaved')) { return; }
+      if (!state.visibility) { return; }   // a draft is not saved until it has a visibility
       var seen = editCount;
       isSaving = true;
       try {
@@ -3844,7 +3845,7 @@
     /* ---------- Wire up events ---------- */
     // A greyed-out button still answers when clicked: it says what is missing and goes to the first thing
     function explainMissing(verb) {
-      var missing = validateRequired(verb !== 'save');
+      var missing = validateRequired(true);
       if (!missing.length) { return false; }
       showNotice('Can\u2019t ' + verb + ' yet. Still needed: ' + missing.map(function (item) { return item.label; }).join(', ') + '.');
       missing[0].target.focus();

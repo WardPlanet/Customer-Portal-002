@@ -466,8 +466,14 @@
     return 'pg' + now.toString(36) + Math.random().toString(36).slice(2, 6);
   }
 
-  function createPage(team, text, actor, now, note) {
+  // A draft cannot be saved without a visibility, except a document just brought in by an import, which waits for its review
+  function requireVisibilityToSave(text) {
+    if (!fields(text).visibility) { throw new WorkflowError('visibility_required', 'Choose a visibility (Internal or Public) before saving this draft.', 400); }
+  }
+
+  function createPage(team, text, actor, now, note, opts) {
     requireActor(actor);
+    if (!(opts && opts.importing)) { requireVisibilityToSave(text); }
     // Only the team lead gives a page to another role: anyone else owns what they create
     var chosenOwner = fields(text).owner;
     if (chosenOwner && !isLead(actor, team) && !ownsKey(actor, chosenOwner)) {
@@ -490,6 +496,7 @@
     if (version.status !== STATUS.DRAFT && version.status !== STATUS.SENT_BACK && !leadEditingSubmitted) {
       throw new WorkflowError('not_editable', 'Version ' + version.n + ' is ' + describeStatus(version.status) + ' and cannot be edited. Start a new edit from the page.', 409);
     }
+    if (!importReviewPending(page)) { requireVisibilityToSave(text); }
     // Only the team lead changes who owns a page
     if (!isLead(actor, team) && (resolveKey(team, fields(text).owner) !== resolveKey(team, fields(version.text).owner) || resolveKey(team, fields(text).secondaryOwner) !== resolveKey(team, fields(version.text).secondaryOwner))) {
       throw new WorkflowError('owner_locked', 'Only the team lead (' + (team && team.lead ? team.lead : 'no lead set') + ') can change the owner.', 403);

@@ -300,3 +300,7 @@ Items under 'Waiting for your approval' in the bell list use .notify-item.is-wai
 
 ## Import suggestions fold up
 An applied or dismissed AI suggestion card collapses (.is-collapsed) to its description, Applied/Dismissed and Undo; clicking the description shows Now/Suggested again (.is-open). Combine is green (--live-*).
+
+## Visibility is required to save a draft
+- A draft cannot be saved without a visibility (server: `visibility_required` in `createPage` and `saveDraft`; editor: Save draft stays greyed until one is chosen, autosave waits). The only exception is a batch-imported document that is still waiting for its review (`importReviewPending`, or `createPage(..., { importing: true })`); the import creates it with visibility "Not set". Opening it for review marks it reviewed, after which it needs a visibility like any other draft.
+- The multi-document import no longer asks for a visibility (the "Set the visibility of every document" shortcut and the per-document dropdown are gone).

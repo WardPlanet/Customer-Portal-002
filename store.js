@@ -212,7 +212,7 @@
     popular: function () { return this.call('GET', '/api/library/popular'); },
     viewCounts: function () { return this.call('GET', '/api/library/views'); },
     list: function (q, liveOnly) { return this.call('GET', '/api/library/pages?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + (liveOnly ? 'live=1' : '')); },
-    create: function (text, note) { return this.call('POST', '/api/library/pages', { text: text, note: note || '' }); },
+    create: function (text, note, teamSlug, importing) { return this.call('POST', '/api/library/pages', { text: text, note: note || '', importing: importing === true }); },
     get: function (id) { return this.call('GET', '/api/library/pages/' + id); },
     getVersion: function (id, n) { return this.call('GET', '/api/library/pages/' + id + '/versions/' + n); },
     save: function (id, n, text, note) { return this.call('PUT', '/api/library/pages/' + id + '/versions/' + n, { text: text, note: note || '' }); },
@@ -482,12 +482,12 @@
         var live = readAll().pages.filter(function (page) { return !!page.liveVersion; });
         return { suggestions: window.Search.suggestPages(W, live, q, 'staff', undefined, teamOf) };
       },
-      create: async function (text, note, teamSlug) {
+      create: async function (text, note, teamSlug, importing) {
         var who = actor();
         var data = readAll();
         // Admin's batch import: a draft can start in the owner's department
         var target = (teamSlug && who.admin && teamsBySlug[teamSlug]) || team;
-        var page = guard(function () { return W.createPage(target, text, target === team ? who : actorIn(target), now(), note); });
+        var page = guard(function () { return W.createPage(target, text, target === team ? who : actorIn(target), now(), note, { importing: importing === true }); });
         data.pages.push(page);
         writeAll(data);
         return Object.assign(detail(page), { version: page.versions[0].n });

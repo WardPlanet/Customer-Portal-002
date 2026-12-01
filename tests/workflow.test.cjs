@@ -783,3 +783,21 @@ test('a batch-uploaded draft must be opened and checked before it can be submitt
   assert.equal(W.summary(single).importPending, false);
   W.submit(single, 1, scott, team, t(2));
 });
+
+test('a draft cannot be saved without a visibility, except an imported document that is waiting for its review', () => {
+  const noVisibility = draftText('Needs visibility').replace('[VISIBILITY]\nInternal-Only', '[VISIBILITY]\n');
+  // A new page needs one; an import does not
+  assert.throws(() => W.createPage(team, noVisibility, scott, t(1)), (e) => e.code === 'visibility_required');
+  const imported = W.createPage(team, noVisibility, scott, t(1), '', { importing: true });
+  assert.equal(W.fields(imported.versions[0].text).visibility, '');
+  W.setImportRecord(imported, { source: 'a.docx', importedAt: t(1), needsReview: true, points: [], suggestions: [] }, scott, team, t(1));
+  // While it waits for review it can still be saved as it is
+  W.saveDraft(imported, 1, noVisibility.replace('A description.', 'Changed.'), scott, t(2), team);
+  // Once it has been opened and reviewed, it needs a visibility like any other draft
+  W.markImportReviewed(imported, scott, team, t(3));
+  assert.throws(() => W.saveDraft(imported, 1, noVisibility, scott, t(4), team), (e) => e.code === 'visibility_required');
+  W.saveDraft(imported, 1, draftText('Needs visibility'), scott, t(5), team);
+  // A page that is not an import is always held to it
+  const page = W.createPage(team, draftText('Plain'), scott, t(1));
+  assert.throws(() => W.saveDraft(page, 1, noVisibility, scott, t(2), team), (e) => e.code === 'visibility_required');
+});
