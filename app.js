@@ -4283,7 +4283,7 @@
           } else {
             var status = document.createElement('span');
             status.className = 'import-suggestion-status';
-            status.textContent = row.decision === 'approved' ? 'Applied' : 'Dismissed';
+            status.textContent = row.decision === 'approved' ? 'Applied' : row.gone ? 'Already gone from the page' : 'Dismissed';   // gone: the section was removed or replaced by another suggestion first, so there was nothing left to change
             choices.appendChild(status);
             var undoButton = plainButton('', 'Undo: ' + about, undo);
             undoButton.classList.add('import-suggestion-undo');
@@ -4294,7 +4294,7 @@
         }
         function decide(value) {
           if (value === 'approved') {
-            if (!document.body.contains(row.host)) { row.decision = 'denied'; row.entry.outcome = 'dismissed'; showChoices(); changed(); return; }
+            if (!document.body.contains(row.host)) { row.decision = 'denied'; row.gone = true; row.entry.outcome = 'dismissed'; showChoices(); changed(); return; }
             // Keep every node of the editor as it was, so Undo can put removed blocks back where they were
             var toRemove = row.action === 'remove' ? [row.host].concat(row.removes || []) : (row.removes || []);
             if (toRemove.length) { row.snapshot = Array.prototype.slice.call(contentEl.children); }
@@ -4337,6 +4337,7 @@
           }
           if (row.decision === 'approved') { markDirty(); }
           row.decision = '';
+          row.gone = false;
           row.entry.outcome = 'open';
           showChoices();
           changed();
