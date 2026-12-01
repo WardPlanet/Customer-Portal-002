@@ -539,6 +539,15 @@
       saving = false; setStatus('Could not save to the shared copy. Your changes are kept in this browser; use Export changes to send them.');
     });
   }
+  // Proposed changes shown for the designer to judge. They apply to anyone's saved state too, except a setting she has changed herself, and Reset all turns them off.
+  function applyProposals() {
+    if (state.noProposals) return;
+    var dc = defaults.colors;
+    function set(token, key) { if (dc[token] && state.assign[token] === undefined) state.assign[token] = key; }
+    if (dc['--warn-ink'] && dc['--warn-ink'].light === '#876500' && state.palette['#876500'] === undefined) state.palette['#876500'] = '#a64b08';   // warning text: burnt orange
+    if (dc['--surface-muted']) set('--code-bg', dc['--surface-muted'].light);   // code blocks: the muted surface
+    if (dc['--navy']) set('--code-text', dc['--navy'].light);                   // code text: navy
+  }
   function adopt(saved) {
     if (!saved) return;
     state = freshState();
@@ -546,7 +555,8 @@
     if (typeof saved.space === 'number') state.space = saved.space;
     if (saved.sans) state.sans = saved.sans;
     if (saved.serif) state.serif = saved.serif;
-    state.theme = 'light';
+    state.theme = 'light'; state.noProposals = !!saved.noProposals;
+    applyProposals();
     Array.prototype.forEach.call(document.querySelectorAll('[data-note]'), function (t) { t.value = state.notes[t.getAttribute('data-note')] || ''; });
     applyAll();
   }
@@ -587,7 +597,7 @@
     clearTimeout(resetTimer); resetBtn.dataset.sure = ''; resetBtn.textContent = 'Reset all';
     Object.keys(defaults.colors).concat(Object.keys(state.nums)).forEach(function (n) { root.style.removeProperty(n); });
     var notes = state.notes;
-    state = freshState(); state.notes = notes; state.theme = 'light';
+    state = freshState(); state.notes = notes; state.theme = 'light'; state.noProposals = true;
     applyAll(); afterChange();
   });
   document.getElementById('pv-export-open').addEventListener('click', function () {
@@ -624,13 +634,6 @@
   allColors().forEach(function (x) { if (/color-mix|var\(/.test(rawToken(x[0]))) return; var d = readColor(x[0]); if (d) defaults.colors[x[0]] = d; });
   tagElements(); applyTheme();
   refreshSwatches(); refreshPxLabels(); refreshExport();
-  // A proposed change shown for the designer to judge: warning text in burnt orange instead of gold. It only applies until she has saved something of her own.
-  var hasLocal = false; try { hasLocal = !!localStorage.getItem(LS_KEY); } catch (e) {}
-  if (!hasLocal && defaults.colors['--warn-ink'] && defaults.colors['--warn-ink'].light === '#876500') {
-    state.palette['#876500'] = '#a64b08';                 // warning text: burnt orange
-    if (defaults.colors['--code-bg']) state.assign['--code-bg'] = defaults.colors['--surface-muted'].light;   // code blocks: the muted surface
-    if (defaults.colors['--code-text']) state.assign['--code-text'] = defaults.colors['--navy'].light;       // code text: navy
-    applyAll(); refreshExport();
-  }
+  applyProposals(); applyAll(); refreshExport();
   loadSaved();
 })();
