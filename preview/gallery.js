@@ -89,7 +89,7 @@
   // ---- State ----
   var state = freshState();
   function freshState() {
-    return { palette: {}, assign: {}, nums: {}, space: 1, sans: 'Inter', serif: 'Source Serif 4', theme: 'device', notes: {} };
+    return { palette: {}, assign: {}, elements: {}, nums: {}, space: 1, sans: 'Inter', serif: 'Source Serif 4', theme: 'device', notes: {} };
   }
   var defaults = { colors: {}, nums: {}, space: {} };
   var statusEl = document.getElementById('pv-status');
@@ -152,7 +152,7 @@
     if (e === d.light) root.style.removeProperty(name);
     else root.style.setProperty(name, 'light-dark(' + e + ', ' + d.dark + ')');
   }
-  function applyAllColors() { Object.keys(defaults.colors).forEach(applyColor); }
+  function applyAllColors() { Object.keys(defaults.colors).forEach(applyColor); if (typeof applyAllElements === 'function') applyAllElements(); }
   function applyNum(name, unit) {
     if (state.nums[name] === undefined) root.style.removeProperty(name);
     else root.style.setProperty(name, state.nums[name] + (unit || ''));
@@ -198,7 +198,7 @@
   var F = function (key, l, h) { return { type: 'font', key: key, label: l, hint: h }; };
   var SP = { type: 'space' };
   var GROUPS = {
-    global: ['Page-wide settings', 'The page background, main text colours, the interface font and the spacing used everywhere.', [C('--bg', 'Page background'), C('--surface', 'Cards and panels'), C('--text', 'Text'), C('--text-muted', 'Muted text', 'Secondary text, hints and labels'), C('--border', 'Lines and outlines'), F('sans', 'Interface font'), SP]],
+    global: ['Page-wide settings', 'Fonts, spacing and the size scales used everywhere. Changing these changes every element on the page. To change one element only, click that element.', [F('sans', 'Interface font'), F('serif', 'Page title font'), SP, N('--fs-xs', 'Small text size', '', 9, 16), N('--fs-md', 'Body text size', '', 11, 20), N('--fs-lg', 'Large body size', '', 12, 22), N('--fs-xl', 'Larger body size', '', 13, 24), N('--fs-2xl', 'Card heading size', '', 14, 28), N('--fs-3xl', 'Section heading size', '', 16, 34), N('--fs-4xl', 'Page title size', '', 18, 44), N('--lh-tight', 'Heading line height', '', 1, 1.8, 0.01, ''), N('--lh-normal', 'Interface line height', '', 1, 2, 0.01, ''), N('--lh-relaxed', 'Reading line height', '', 1, 2.2, 0.01, ''), N('--radius-sm', 'Small corners', '', 0, 16), N('--radius-md', 'Medium corners', '', 0, 20), N('--radius-card', 'Card corners', '', 0, 28), N('--radius-dialog', 'Dialog corners', '', 0, 32)]],
     title: ['Page title', 'The big title at the top of a live page.', [F('serif', 'Title font'), N('--fs-4xl', 'Size', '', 18, 44), C('--navy', 'Colour', 'Also headings and table headers'), N('--lh-tight', 'Line height', '', 1, 1.8, 0.01, '')]],
     heading: ['Headings', 'Section headings on a page and in the interface.', [N('--fs-3xl', 'Section heading size', '', 16, 34), N('--fs-2xl', 'Card heading size', '', 14, 28), C('--navy', 'Heading colour'), N('--lh-tight', 'Line height', '', 1, 1.8, 0.01, '')]],
     body: ['Body text', 'Reading text and the text most of the interface is set in.', [N('--fs-md', 'Body size', '', 11, 20), N('--fs-lg', 'Large body size', '', 12, 22), N('--fs-xl', 'Larger body size', '', 13, 24), C('--text', 'Text colour'), N('--lh-normal', 'Interface line height', '', 1, 2, 0.01, ''), N('--lh-relaxed', 'Reading line height', '', 1, 2.2, 0.01, ''), F('sans', 'Interface font')]],
@@ -247,6 +247,7 @@
     ['.pv-gallery .notify-pop, .pv-gallery .draft-dialog, .pv-gallery .admin-toast', 'overlay']
   ];
   function tagElements() {
+    function number() { Array.prototype.forEach.call(document.querySelectorAll('.pv-gallery [data-edit]'), function (el, i) { el.dataset.pvId = 'e' + i; }); }
     MAP.forEach(function (m) {
       Array.prototype.forEach.call(document.querySelectorAll(m[0]), function (el) { if (!el.dataset.edit) el.dataset.edit = m[1]; });
     });
@@ -258,6 +259,7 @@
       if (g) Array.prototype.forEach.call(row.children, function (k, i) { if (i === 1 && !k.dataset.edit) k.dataset.edit = g; });
     });
     Array.prototype.forEach.call(document.querySelectorAll('.pv-gallery p[style*="--lh-"]'), function (p) { p.dataset.edit = 'body'; });
+    number();
   }
 
   // ---- The editor ----
@@ -342,7 +344,85 @@
     r.row.classList.toggle('is-changed', state.space !== 1);
     inspBody.appendChild(r.row);
   }
+    // ---- One element only ----
+  var ELPROPS = [['bg', 'Fill', 'backgroundColor'], ['color', 'Text colour', 'color'], ['border', 'Outline', 'borderColor']];
+  function elById(id) { return document.querySelector('[data-pv-id="' + id + '"]'); }
+  function elLabel(el) {
+    var g = GROUPS[el.dataset.edit], t = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 28);
+    return (g ? g[0] : 'Element') + (t ? ' “' + t + '”' : '');
+  }
+  function clearInline(el) { ['backgroundColor', 'color', 'borderColor', 'fontSize', 'borderRadius'].forEach(function (p) { el.style[p] = ''; }); }
+  function applyElement(id) {
+    var el = elById(id); if (!el) return;
+    clearInline(el);
+    var o = state.elements[id]; if (!o) return;
+    ELPROPS.forEach(function (x) { if (o[x[0]]) el.style[x[2]] = paletteHex(o[x[0]]); });
+    if (o.fs !== undefined) el.style.fontSize = o.fs + 'px';
+    if (o.radius !== undefined) el.style.borderRadius = o.radius + 'px';
+  }
+  function applyAllElements() { Object.keys(state.elements).forEach(applyElement); }
+  function origOf(el) {
+    var saved = {}; ['backgroundColor', 'color', 'borderColor', 'fontSize', 'borderRadius'].forEach(function (p) { saved[p] = el.style[p]; el.style[p] = ''; });
+    var c = getComputedStyle(el), o = { fs: parseFloat(c.fontSize), radius: parseFloat(c.borderTopLeftRadius) || 0 };
+    Object.keys(saved).forEach(function (p) { el.style[p] = saved[p]; });
+    return o;
+  }
+  function elEntry(id, make) { if (!state.elements[id] && make) state.elements[id] = {}; return state.elements[id]; }
+  function dropIfEmpty(id) { var o = state.elements[id]; if (o && !Object.keys(o).length) delete state.elements[id]; }
+  function addElColor(id, prop, label) {
+    var r = ctlRow(label, 'Pick from the palette. Only this element changes.');
+    var box = document.createElement('div'); box.className = 'pv-picks';
+    function mark() { var cur = (state.elements[id] || {})[prop]; Array.prototype.forEach.call(box.children, function (x) { if (x.dataset.key !== undefined) x.setAttribute('aria-pressed', String((x.dataset.key || '') === (cur || ''))); }); r.row.classList.toggle('is-changed', !!cur); }
+    function pick(key) {
+      if (key) elEntry(id, true)[prop] = key; else if (state.elements[id]) delete state.elements[id][prop];
+      dropIfEmpty(id); applyElement(id); mark(); afterChange();
+    }
+    var orig = document.createElement('button'); orig.type = 'button'; orig.className = 'pv-pick pv-pick-orig'; orig.dataset.key = ''; orig.textContent = '↺'; orig.title = 'Original'; orig.setAttribute('aria-label', 'Original colour');
+    orig.addEventListener('click', function () { pick(''); }); box.appendChild(orig);
+    var lastFam = '';
+    colourGroups().forEach(function (g) {
+      if (lastFam && g.family !== lastFam) { var sp = document.createElement('span'); sp.className = 'pv-pick-gap'; box.appendChild(sp); }
+      lastFam = g.family;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-pick'; b.dataset.key = g.key;
+      b.style.background = paletteHex(g.key); b.title = g.tokens[0][1] + ' ' + paletteHex(g.key); b.setAttribute('aria-label', g.tokens[0][1]);
+      b.addEventListener('click', function () { pick(g.key); }); box.appendChild(b);
+    });
+    r.inputs.appendChild(box); inspBody.appendChild(r.row); mark();
+  }
+  function addElRange(id, el, prop, label, min, max, key) {
+    var o0 = origOf(el), def = Math.round(o0[key]), cur = (state.elements[id] || {})[prop];
+    var r = ctlRow(label, 'Only this element changes'), inp = document.createElement('input');
+    inp.type = 'range'; inp.min = min; inp.max = max; inp.step = 1; inp.value = cur !== undefined ? cur : def; inp.setAttribute('aria-label', label);
+    var out = document.createElement('output'); out.textContent = inp.value + 'px';
+    inp.addEventListener('input', function () {
+      var v = parseFloat(inp.value);
+      if (v === def) { if (state.elements[id]) delete state.elements[id][prop]; dropIfEmpty(id); } else elEntry(id, true)[prop] = v;
+      out.textContent = v + 'px'; r.row.classList.toggle('is-changed', v !== def); applyElement(id); afterChange();
+    });
+    r.inputs.appendChild(inp); r.inputs.appendChild(out);
+    r.inputs.appendChild(resetButton(function () { if (state.elements[id]) delete state.elements[id][prop]; dropIfEmpty(id); applyElement(id); inp.value = def; out.textContent = def + 'px'; r.row.classList.remove('is-changed'); afterChange(); }));
+    r.row.classList.toggle('is-changed', cur !== undefined && cur !== def);
+    inspBody.appendChild(r.row);
+  }
+  function openElement(el) {
+    var id = el.dataset.pvId, g = GROUPS[el.dataset.edit];
+    openGroup = 'el:' + id;
+    if (selectedEl) selectedEl.classList.remove('pv-selected');
+    selectedEl = el; el.classList.add('pv-selected');
+    document.getElementById('pv-insp-title').textContent = elLabel(el);
+    document.getElementById('pv-insp-desc').textContent = 'Only this element changes. To change a colour everywhere, use the palette on the left.';
+    inspBody.textContent = '';
+    ELPROPS.forEach(function (x) { addElColor(id, x[0], x[1]); });
+    addElRange(id, el, 'fs', 'Text size', 9, 44, 'fs');
+    addElRange(id, el, 'radius', 'Corners', 0, 32, 'radius');
+    var reset = document.createElement('div'); reset.className = 'pv-ctl';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-btn'; b.textContent = 'Reset this element'; b.style.padding = '6px 12px'; b.style.fontSize = '12px';
+    b.addEventListener('click', function () { delete state.elements[id]; applyElement(id); afterChange(); openElement(el); });
+    reset.appendChild(b); inspBody.appendChild(reset);
+    insp.hidden = false; buildPanel();
+  }
   function openEditor(id, el) {
+    if (id.indexOf('el:') === 0) { if (el) openElement(el); return; }
     var g, merged = null;
     if (id.indexOf('cg:') === 0) {
       merged = colourGroups().filter(function (x) { return 'cg:' + x.key === id; })[0];
@@ -495,6 +575,7 @@
     var out = [];
     Object.keys(state.palette).forEach(function (k) { out.push('Palette colour ' + k + ' changed to ' + state.palette[k]); });
     Object.keys(state.assign).forEach(function (n) { out.push(n.replace('--', '') + ' now uses the palette colour ' + paletteHex(state.assign[n]) + ' (was ' + ownKey(n) + ')'); });
+    Object.keys(state.elements).forEach(function (id) { var el = elById(id), o = state.elements[id], bits = []; ELPROPS.forEach(function (x) { if (o[x[0]]) bits.push(x[1].toLowerCase() + ' ' + paletteHex(o[x[0]])); }); if (o.fs !== undefined) bits.push('text size ' + o.fs + 'px'); if (o.radius !== undefined) bits.push('corners ' + o.radius + 'px'); out.push('Only this element: ' + (el ? elLabel(el) : id) + ' (' + (el ? el.closest('.pv-section').id : '') + '): ' + bits.join(', ')); });
     Object.keys(state.nums).forEach(function (n) { out.push(n.replace('--', '') + ': ' + (defaults.nums[n] ? defaults.nums[n].value + unitFor(n) + ' to ' : 'now ') + state.nums[n] + unitFor(n)); });
     if (state.space !== 1) out.push('Spacing scale: ' + state.space + '× the current spacing');
     if (state.sans !== 'Inter') out.push('Interface font: ' + state.sans);
@@ -552,7 +633,7 @@
   function adopt(saved) {
     if (!saved) return;
     state = freshState();
-    ['palette', 'assign', 'nums', 'notes'].forEach(function (k) { if (saved[k] && typeof saved[k] === 'object') state[k] = saved[k]; });
+    ['palette', 'assign', 'elements', 'nums', 'notes'].forEach(function (k) { if (saved[k] && typeof saved[k] === 'object') state[k] = saved[k]; });
     if (typeof saved.space === 'number') state.space = saved.space;
     if (saved.sans) state.sans = saved.sans;
     if (saved.serif) state.serif = saved.serif;
@@ -597,6 +678,7 @@
     }
     clearTimeout(resetTimer); resetBtn.dataset.sure = ''; resetBtn.textContent = 'Reset all';
     Object.keys(defaults.colors).concat(Object.keys(state.nums)).forEach(function (n) { root.style.removeProperty(n); });
+    Object.keys(state.elements).forEach(function (id) { var e = elById(id); if (e) clearInline(e); });
     var notes = state.notes;
     state = freshState(); state.notes = notes; state.theme = 'light'; state.noProposals = true;
     applyAll(); afterChange();
@@ -618,7 +700,7 @@
     var el = e.target.closest('[data-edit]');
     if (!el) return;
     e.preventDefault(); e.stopPropagation();
-    openEditor(el.dataset.edit, el);
+    openEditor(el.dataset.pvId ? 'el:' + el.dataset.pvId : el.dataset.edit, el);
   }, true);
   document.getElementById('pv-insp-close').addEventListener('click', closeEditor);
   document.getElementById('pv-global').addEventListener('click', function () { openEditor('global', null); });
