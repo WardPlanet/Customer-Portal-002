@@ -320,3 +320,6 @@ Clicking Remove/Replace/Add on a suggestion whose section is no longer on the pa
 
 ## Review goes straight to the editor
 For a page waiting for the team lead, Review (library row, 'Waiting for your approval' list and the bell) opens the editor ready to edit (#/edit), with Publish and Request changes in the blue bar, instead of the locked read-only view. An expired or expiring LIVE page still opens the read-only review view (Edit / Request changes / Approve (no changes needed)).
+
+## Allow owner to republish before publishing
+The team lead can now set 'Allow owner to republish' on a saved draft that is not live yet (before: only on a brand-new unsaved page or once live). The first-publish question is skipped when it is already on.

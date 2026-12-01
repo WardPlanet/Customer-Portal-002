@@ -1864,14 +1864,13 @@
       else if (leadOwns || !page || !page.owner) { note = 'Choose an owner other than the team lead to allow them to republish.'; }
       else { canChange = true; }
     }
-    else if (!live) { note = 'Available once the page is live. The team lead is asked when first publishing an internal page.'; }
     else if (leadOwns) { note = 'The team lead owns this page and publishes without review. When another person owns it, this starts as Requires review and the team lead can allow it.'; }
     else if (!lead) { note = 'The team lead sets this.'; }
     else if (!editable) { note = 'Open the page to edit to change it.'; }
     else if (page.ownerPending) { note = 'Save or cancel the change of owner first, then you can allow the new owner to republish.'; }
     else { canChange = true; }
     window.PageEditor.setOwnerPublish({
-      value: leadOwns && (live || isNew) ? true : !!(page && page.ownerPublishes),   // a page the lead owns reads Allow (greyed): the lead publishes without review
+      value: leadOwns ? true : !!(page && page.ownerPublishes),   // a page the lead owns reads Allow (greyed): the lead publishes without review
       editable: canChange,
       note: note,
       onChange: async function (on) {
