@@ -329,3 +329,6 @@ The team lead can now set 'Allow owner to republish' on a saved draft that is no
 
 ## Removing a section no longer takes the table above it
 The AI numbers blocks its own way, so the 'sources' it listed for a removal could land on the block above the heading (the table under Troubleshooting). A section removal now only takes blocks that come after its heading, up to the next heading of the same or higher level; for Related pages / See also / owner-and-review sections the page's own detection replaces the AI's list. Reproduced with wrong sources before the fix (table removed), kept after.
+
+## No numbered lists in text fields
+The formatting bar has no Numbered list button and typing '1. ' no longer starts a list (a numbered sequence is a Step). Bulleted lists stay. Text that already contains '1. ' lines (older pages, imports) still displays as a numbered list, so nothing is lost.

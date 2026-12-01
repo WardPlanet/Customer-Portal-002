@@ -3129,7 +3129,7 @@
       offerLinkText(field, start, word[1], start, 1);   // the space typed after the address stays after the link
     });
 
-    // Typing "- " (or "* ", "1. ") at the start of a line in a text field starts a bullet (or numbered) list.
+    // Typing "- " (or "* ") at the start of a line in a text field starts a bullet list. There is no numbered list: a numbered sequence is what Steps are for.
     // The browser's own list command muddles neighbouring lines, so the list is built here: the line (a div made
     // by pressing Enter, or the first line sitting straight in the field) becomes a list item, and joins the list
     // above it when there is one.
@@ -3184,7 +3184,7 @@
       var node = selection.anchorNode;
       if (!node || node.nodeType !== 3) { return; }
       var upToCaret = node.nodeValue.slice(0, selection.anchorOffset);
-      var marker = /^(-|\*|\u2022|\d+[.)])\s$/.exec(upToCaret);
+      var marker = /^(-|\*|\u2022)\s$/.exec(upToCaret);   // bullets only: a numbered sequence is a Step
       var startsLine = !node.previousSibling || node.previousSibling.nodeName === 'BR';
       if (!marker || !startsLine) { return; }
       var before = node.nodeValue;
