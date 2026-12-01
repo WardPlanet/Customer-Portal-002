@@ -338,3 +338,6 @@ The + Note / + Warning / + Code Snippet buttons now sit under the step's content
 
 ## No underline
 The formatting bar is Bold, Italic, Bulleted list, Link. Underline is gone (button, Ctrl+U in paragraph fields, and it is no longer saved); older text with <u> shows without it. Links stay underlined as links.
+
+## Everyone can tick their drafts to delete
+On the Your drafts tab every person (not just the team lead) gets tick boxes on their own never-live drafts, a select-all box in the header and a small bar with '<n> selected', Delete and Clear. Delete asks first and moves the pages to Recently deleted (30 days), like the single Delete. The team lead keeps the full bulk bar (publish, owner, visibility) on every tab. Live pages and live-edit drafts have no box (deleting live pages still needs a request).

@@ -1139,7 +1139,10 @@
       if (libraryFilters.status === 'inreview') { return isWaitingForReview(p); }
       return !libraryFilters.status || stateLabels(p)[1] === libraryFilters.status;
     });
-    var canBulk = actorIsLead();   // the team lead can tick pages for a bulk action
+    var canBulk = actorIsLead();   // the team lead can tick pages for any bulk action
+    // Everyone can tick their own drafts on the Your drafts tab, to delete them (one, several, or all of them)
+    var canTick = canBulk || libraryFilters.status === 'drafts';
+    function tickable(p) { return canBulk || (isOwnDraft(p) && !p.liveVersion); }
     // Select by: what each column offers to pick on, and which pages the ticks leave showing (ticks in one column add up, ticks in
     // different columns narrow each other)
     var pick = libraryFilters.pick = libraryFilters.pick || {};
@@ -1170,17 +1173,18 @@
         bulkBar.querySelector('.lib-bulk-count').textContent = picked.length + ' selected';
       }
       if (selectAll) {
-        var visibleIds = shown.map(function (p) { return p.id; });
+        var visibleIds = shown.filter(tickable).map(function (p) { return p.id; });
         var ticked = visibleIds.filter(function (id) { return selected[id]; }).length;
         selectAll.checked = ticked > 0 && ticked === visibleIds.length;
         selectAll.indeterminate = ticked > 0 && ticked < visibleIds.length;
       }
     }
-    if (canBulk) {
+    if (canTick) {
       bulkBar = el('div', 'lib-bulk');
       bulkBar.setAttribute('role', 'toolbar');
       bulkBar.setAttribute('aria-label', 'Actions for the selected pages');
       bulkBar.appendChild(el('strong', 'lib-bulk-count', ''));
+      if (canBulk) {
       bulkBar.appendChild(button('Publish', 'row-btn row-btn-publish', function () { bulkPublish(chosenPages()); }));
       bulkBar.appendChild(button('Unpublish', 'row-btn', function () { bulkUnpublish(chosenPages()); }));
       var ownerPick = el('select', 'acting-select');
@@ -1200,6 +1204,7 @@
       });
       visibilityPick.addEventListener('change', async function () { var chosenValue = visibilityPick.value; visibilityPick.value = ''; if (chosenValue) { await bulkSetVisibility(chosenPages(), chosenValue); } });
       bulkBar.appendChild(visibilityPick);
+      }
       bulkBar.appendChild(button('Delete', 'row-btn row-btn-danger', function () { bulkDelete(chosenPages()); }));
       bulkBar.appendChild(button('Clear', 'row-btn', function () {
         libraryFilters.selected = {}; libraryFilters.pick = {}; libraryFilters.pickOpen = '';
@@ -1338,18 +1343,20 @@
       if (libraryFilters.pickOpen) {
         setTimeout(function () { var again = box.querySelector('[data-pick="' + libraryFilters.pickOpen + '"]'); if (again) { again.focus(); } }, 0);
       }
+    } else if (canTick && bulkBar) {
+      box.appendChild(bulkBar);   // on Your drafts: just the count, Delete and Clear
     }
     if (!shown.length && !building.length) { box.appendChild(el('p', 'lib-empty', 'No pages match those choices.')); return; }
     var table = el('table', 'lib-table');
     var headRow = el('tr');
-    if (canBulk) {
+    if (canTick) {
       var selectHead = el('th', 'lib-select-cell');
       selectAll = el('input');
       selectAll.type = 'checkbox';
       selectAll.setAttribute('aria-label', 'Select all pages shown');
       selectAll.setAttribute('aria-label', 'Select all pages shown');
       selectAll.addEventListener('change', function () {
-        shown.forEach(function (p) { if (selectAll.checked) { selected[p.id] = true; } else { delete selected[p.id]; } });
+        shown.filter(tickable).forEach(function (p) { if (selectAll.checked) { selected[p.id] = true; } else { delete selected[p.id]; } });
         renderList(box, pages);
       });
       selectHead.appendChild(selectAll);
@@ -1383,7 +1390,7 @@
     var body = el('tbody');
     building.forEach(function (item) {
       var made = el('tr', 'lib-row is-building' + (item.state === 'failed' ? ' is-build-failed' : ''));
-      if (canBulk) { made.appendChild(el('td', 'lib-select-cell')); }
+      if (canTick) { made.appendChild(el('td', 'lib-select-cell')); }
       var madeName = el('td');
       madeName.appendChild(el('strong', 'lib-page-title', item.title || 'Untitled page'));
       madeName.appendChild(el('div', 'lib-row-sub', item.state === 'failed' ? item.error : item.state === 'working' ? 'Building this draft\u2026' : 'Waiting to be built'));
@@ -1418,7 +1425,8 @@
       if (expiry && expiry.soon) { row.classList.add(expiry.expired ? 'is-expired' : 'is-expiring'); }   // the row tint: light yellow; red once expired
       // The left bar follows the status only (green for live), also when the row is tinted for expiring or expired
       if (STATE_LABELS[p.state][1] === 'live' && p.state !== 'live_edit_in_review') { row.classList.add('is-live'); }
-      if (canBulk) {
+      if (canTick && !tickable(p)) { row.appendChild(el('td', 'lib-select-cell')); }   // a page that cannot be deleted from here has no box
+      else if (canTick) {
         var tickCell = el('td', 'lib-select-cell');
         var tick = el('input');
         tick.type = 'checkbox';
