@@ -545,7 +545,8 @@
     var dc = defaults.colors;
     function set(token, key) { if (dc[token] && state.assign[token] === undefined) state.assign[token] = key; }
     if (dc['--warn-ink'] && dc['--warn-ink'].light === '#876500' && state.palette['#876500'] === undefined) state.palette['#876500'] = '#a64b08';   // warning text: burnt orange
-    if (dc['--surface-muted']) set('--code-bg', dc['--surface-muted'].light);   // code blocks: the muted surface
+    if (dc['--bg']) set('--surface-muted', dc['--bg'].light);                   // muted surface: the page background colour
+    if (dc['--bg']) set('--code-bg', dc['--bg'].light);   // code blocks: the muted surface
     if (dc['--navy']) set('--code-text', dc['--navy'].light);                   // code text: navy
   }
   function adopt(saved) {
