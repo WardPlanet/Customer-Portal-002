@@ -454,6 +454,7 @@
     var p = document.createElement('p'); p.className = 'pv-help'; p.textContent = 'The palette. Click a swatch to change that colour everywhere it is used. To give one element a different colour, click the element and pick another swatch.'; aside.appendChild(p);
     var lastFamily = '';
     colourGroups().forEach(function (g) {
+      if (!g.users.length && !state.palette[g.key]) return;   // a colour nothing uses any more drops out of the panel
       if (g.family !== lastFamily) { lastFamily = g.family; var t = document.createElement('div'); t.className = 'pv-cap'; t.textContent = g.family; aside.appendChild(t); }
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pv-chip' + (openGroup === 'cg:' + g.key ? ' is-open' : '');
       b.addEventListener('click', function () { openEditor('cg:' + g.key, null); });
@@ -463,7 +464,6 @@
       var c = document.createElement('code'); c.textContent = paletteHex(g.key);
       var ul = document.createElement('ul');
       g.users.forEach(function (x) { var li = document.createElement('li'); li.textContent = USAGE[x[0]] || x[2] || x[1]; ul.appendChild(li); });
-      if (!g.users.length) { var li = document.createElement('li'); li.textContent = 'Not used right now'; ul.appendChild(li); }
       d.appendChild(n); d.appendChild(c); d.appendChild(ul); b.appendChild(i); b.appendChild(d); aside.appendChild(b);
     });
   }
@@ -626,6 +626,11 @@
   refreshSwatches(); refreshPxLabels(); refreshExport();
   // A proposed change shown for the designer to judge: warning text in burnt orange instead of gold. It only applies until she has saved something of her own.
   var hasLocal = false; try { hasLocal = !!localStorage.getItem(LS_KEY); } catch (e) {}
-  if (!hasLocal && defaults.colors['--warn-ink'] && defaults.colors['--warn-ink'].light === '#876500') { state.palette['#876500'] = '#a64b08'; applyAll(); refreshExport(); }
+  if (!hasLocal && defaults.colors['--warn-ink'] && defaults.colors['--warn-ink'].light === '#876500') {
+    state.palette['#876500'] = '#a64b08';                 // warning text: burnt orange
+    if (defaults.colors['--code-bg']) state.assign['--code-bg'] = defaults.colors['--surface-muted'].light;   // code blocks: the muted surface
+    if (defaults.colors['--code-text']) state.assign['--code-text'] = defaults.colors['--navy'].light;       // code text: navy
+    applyAll(); refreshExport();
+  }
   loadSaved();
 })();
