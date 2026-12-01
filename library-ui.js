@@ -424,7 +424,7 @@
     if (!total) { pop.appendChild(el('p', 'notify-empty', 'Nothing is waiting for you.')); }
     if (waiting.length) { pop.appendChild(el('h2', 'notify-title', 'Waiting for your approval')); }
     waiting.forEach(function (p) {
-      var item = link('', '#/view/' + p.id + '/' + p.workingVersion.n, 'notify-item is-waiting');
+      var item = link('', '#/edit/' + p.id + '/' + p.workingVersion.n, 'notify-item is-waiting');   // Review opens the page ready to edit, with Publish and Request changes
       item.appendChild(el('strong', '', p.title));
       item.appendChild(el('span', 'notify-sub', (p.workingVersion.submittedBy || 'Someone') + ' submitted it' + (p.workingVersion.submittedAt ? ' \u00b7 ' + formatDate(p.workingVersion.submittedAt) : '')));
       item.addEventListener('click', closeNotifyPops);
@@ -656,7 +656,8 @@
             var go = button(def[0] === 'sentback' ? 'Edit' : 'Review', 'row-btn' + (def[0] === 'sentback' ? '' : ' row-btn-main'), function () {
               if (def[0] === 'sentback') { location.hash = '#/edit/' + p.id + '/' + p.workingVersion.n; return; }
               var n = isWaitingForReview(p) && p.workingVersion ? p.workingVersion.n : (p.liveVersion && p.liveVersion.n ? p.liveVersion.n : p.liveVersion);
-              location.hash = '#/view/' + p.id + '/' + n;
+              // A page waiting for the lead opens ready to edit (Publish and Request changes are in the bar); a live page due for review is read first
+              location.hash = (isWaitingForReview(p) && p.workingVersion ? '#/edit/' : '#/view/') + p.id + '/' + n;
             });
             go.setAttribute('aria-label', (def[0] === 'sentback' ? 'Edit ' : 'Review ') + p.title);
             li.appendChild(go);
@@ -831,7 +832,7 @@
         var row = el('div', 'lib-queue-row');
         row.appendChild(el('span', 'lib-queue-name', p.title));
         row.appendChild(el('span', 'lib-queue-meta', 'version ' + p.workingVersion.n + ' · ' + formatDate(p.updatedAt)));
-        row.appendChild(link('Review', '#/view/' + p.id + '/' + p.workingVersion.n, 'secondary-link'));
+        row.appendChild(link('Review', '#/edit/' + p.id + '/' + p.workingVersion.n, 'secondary-link'));
         box.appendChild(row);
       });
     }
@@ -1588,9 +1589,9 @@
         var submittedForLead = lead && p.workingVersion && isWaitingForReview(p);
         if (submittedForLead || (expiry && expiry.soon)) {   // Review: for a page just submitted, and for one that is expiring soon or has expired
           var reviewButton = button('Review', 'row-btn row-btn-main', function () {
-            // Always the review view (the page as it was submitted, with the review actions), for a submitted page and an expired live one alike
+            // A page just submitted opens ready to edit (Publish and Request changes are in the bar); an expired live page opens the read-only review view
             var reviewNumber = submittedForLead ? p.workingVersion.n : (p.liveVersion && p.liveVersion.n ? p.liveVersion.n : p.liveVersion);
-            location.hash = '#/view/' + p.id + '/' + reviewNumber;
+            location.hash = (submittedForLead ? '#/edit/' : '#/view/') + p.id + '/' + reviewNumber;
           });
           reviewButton.setAttribute('aria-label', 'Review ' + p.title);
           deleteCell.appendChild(reviewButton);

@@ -317,3 +317,6 @@ Clicking Remove/Replace/Add on a suggestion whose section is no longer on the pa
 ## Public label, and "allow owner to republish" on public pages
 - The Visibility choice says **Public** (it said Client-safe); the stored value is still `Client-Safe`. The library's visibility filter also says Public.
 - The team lead can now allow the owner to republish a **public** page too (the lead decides page by page). Before, a public page always needed review and the toggle was greyed out. The owner still cannot change the owner or visibility that way (publishing needs the visibility to match the live page), and changing a page's visibility still clears the opt-in. Tests updated.
+
+## Review goes straight to the editor
+For a page waiting for the team lead, Review (library row, 'Waiting for your approval' list and the bell) opens the editor ready to edit (#/edit), with Publish and Request changes in the blue bar, instead of the locked read-only view. An expired or expiring LIVE page still opens the read-only review view (Edit / Request changes / Approve (no changes needed)).
