@@ -389,7 +389,7 @@
 
       var card = el('section', 'batch-card');
       card.appendChild(el('h2', 'lib-h2', '1. Upload files'));
-      card.appendChild(el('p', 'lib-hint', 'Supported formats: Word (.docx), PDF, OpenDocument (.odt), RTF, HTML, text, and Markdown. You’ll review everything before any pages are created.'));
+      card.appendChild(el('p', 'lib-hint', 'Supported formats: Word (.docx), PDF, OpenDocument (.odt), RTF, HTML, text, and Markdown. Next you name each document, then import.'));
 
       // Each file is ONE document unless it is marked on the next step as holding several (then the AI looks for where each one starts)
       function chooseFiles(files) {
@@ -437,43 +437,100 @@
     /* ----- 1b. Mark the files that hold several documents (before the AI looks at anything) ----- */
     function fileSize(bytes) { return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB'; }
 
+    // A title for one file's document: found from the file itself (Word's Title style, else a first line that reads like a title), else the file name
+    function ruleTitle(segments, fileName) {
+      var lines = linesFromSegments(segments);
+      var labels = Core.labelByRules(lines);
+      var titleLine = lines.filter(function (line, n) { return labels[n].role === 'title'; })[0];
+      return (titleLine ? titleLine.text : fileName.replace(/\.[^.]+$/, '')).slice(0, 150);
+    }
+
     function stepFiles(files) {
       self.stage = 'choose';
       clear();
       head('Batch import', files.length === 1 ? files[0].name : files.length + ' files');
       var card = el('section', 'batch-card');
-      card.appendChild(el('h2', 'lib-h2', '2. Does any file hold several documents?'));
-      card.appendChild(el('p', 'lib-hint', 'Every file is imported as one document, exactly as written. Mark a file that holds several documents and the AI will find where each one starts. Nothing is read by the AI until you continue.'));
+      card.appendChild(el('h2', 'lib-h2', '2. Name your documents'));
+      card.appendChild(el('p', 'lib-hint', 'Each file becomes one page, exactly as written. The AI suggests a name for each; change any you like. Mark a file that holds several documents and the AI will find where each one starts and name them.'));
       var marked = files.map(function () { return false; });
+      var titles = files.map(function () { return ''; });
+      var touched = files.map(function () { return false; });   // the person typed their own name: the AI does not replace it
+      var owners = files.map(function () { return (needsOwner() && ui.defaultOwner && ui.defaultOwner()) || ''; });
+      var reads = files.map(function () { return null; });       // each file is read once, here, and reused when importing
+      var inputs = [];
+      var ownerPickers = [];
+      if (needsOwner()) {
+        var everyone = el('div', 'batch-field', 'Set the owner of every document to ');
+        everyone.appendChild(ownerPicker(owners[0] || '', function (key) {
+          owners = owners.map(function () { return key; });
+          ownerPickers.forEach(function (holder, i) { var fresh = ownerPicker(key, function (k) { owners[i] = k; }, 'Owner of ' + files[i].name); holder.replaceWith(fresh); ownerPickers[i] = fresh; });
+        }, 'Choose the owner of every document'));
+        card.appendChild(everyone);
+      }
       var list = el('div', 'batch-files');
       files.forEach(function (file, i) {
         var row = el('div', 'batch-file-row');
         var text = el('div', 'batch-file-text');
-        text.appendChild(el('strong', '', file.name));
-        text.appendChild(el('div', 'lib-row-sub', fileSize(file.size || 0)));
+        var title = el('input', 'batch-file-title');
+        title.type = 'text';
+        title.placeholder = 'Naming this document…';
+        title.setAttribute('aria-label', 'Name of ' + file.name);
+        title.addEventListener('input', function () { titles[i] = title.value; touched[i] = true; });
+        inputs.push(title);
+        text.appendChild(title);
+        text.appendChild(el('div', 'lib-row-sub', file.name + ' · ' + fileSize(file.size || 0)));
         row.appendChild(text);
         var choices = el('div', 'batch-file-choices');
         var split = el('label', 'batch-file-split');
         var box = el('input');
         box.type = 'checkbox';
         box.setAttribute('aria-label', file.name + ' holds several documents');
-        box.addEventListener('change', function () { marked[i] = box.checked; row.classList.toggle('is-multi', box.checked); });
+        box.addEventListener('change', function () {
+          marked[i] = box.checked; row.classList.toggle('is-multi', box.checked);
+          title.disabled = box.checked;
+          title.placeholder = box.checked ? 'The AI names each document in this file' : 'Naming this document…';
+        });
         split.appendChild(box);
         split.appendChild(document.createTextNode('Holds several documents'));
         choices.appendChild(split);
+        if (needsOwner()) {
+          var holder = ownerPicker(owners[i], function (key) { owners[i] = key; }, 'Owner of ' + file.name);
+          ownerPickers.push(holder);
+          choices.appendChild(holder);
+        }
         row.appendChild(choices);
         list.appendChild(row);
       });
       card.appendChild(list);
       var bar = el('div', 'batch-bar');
-      bar.appendChild(ui.button('Continue', 'primary-btn', function () {
-        if (!marked.some(Boolean)) { loadSeveral(files, marked); }
-        else if (files.length === 1) { load(files[0]); }   // one file with several documents: the usual scan
-        else { loadSeveral(files, marked); }
+      bar.appendChild(ui.button('Import', 'primary-btn', function () {
+        loadSeveral(files, marked, { titles: titles.map(function (t, n) { return marked[n] ? '' : t.trim(); }), owners: owners, reads: reads });
       }));
       bar.appendChild(ui.button('Choose other files', 'quiet-link', function () { stepChoose(); }));
       card.appendChild(bar);
       root.appendChild(card);
+
+      // Names come in one file at a time: the file's own title at once, then the AI's suggestion (when there is one) unless it has been edited
+      (async function suggestNames() {
+        var ai = await window.PageEditor.aiAvailable();
+        for (var i = 0; i < files.length; i += 1) {
+          if (!attached() || self.stage !== 'choose' || !inputs[i].isConnected) { return; }
+          try {
+            reads[i] = await readFile(files[i]);
+            if (!touched[i] && !marked[i]) { titles[i] = ruleTitle(reads[i].segments, files[i].name); inputs[i].value = titles[i]; }
+            if (ai && !touched[i] && !marked[i] && reads[i].segments.length) {
+              var sample = reads[i].segments.map(function (piece) { return piece.text; }).join('\n').slice(0, 2500);
+              var answer = await window.PageEditor.aiJson('Give a short, clear title (at most 8 words) for this document, in the words it uses. Reply with JSON only: {"title": "..."}\n\nFile name: ' + files[i].name + '\n\n' + sample);
+              var suggested = answer && typeof answer.title === 'string' ? answer.title.trim().slice(0, 150) : '';
+              if (suggested && !touched[i] && inputs[i].isConnected) { titles[i] = suggested; inputs[i].value = suggested; }
+            }
+          } catch (error) {
+            reads[i] = null;   // unreadable here: Import reports it, and the name stays as the file name
+            if (!touched[i] && !titles[i]) { titles[i] = files[i].name.replace(/\.[^.]+$/, ''); inputs[i].value = titles[i]; }
+          }
+          inputs[i].placeholder = marked[i] ? inputs[i].placeholder : 'Name this document';
+        }
+      })();
     }
 
     // Finds the documents in one file that was marked as holding several: the AI when it is available, else the file's headings
@@ -545,8 +602,9 @@
     // Several files at once: every file is its own document, so there is nothing to scan for. They go
     // straight to the review.
     var MAX_FILES = 40;
-    async function loadSeveral(files, flags) {
+    async function loadSeveral(files, flags, opts) {
       flags = flags || [];
+      opts = opts || {};
       if (files.length > MAX_FILES) { stepChoose('That is ' + files.length + ' files. Choose up to ' + MAX_FILES + ' at a time.'); return; }
       clear();
       head('Batch import', files.length === 1 ? files[0].name : files.length + ' files');
@@ -572,7 +630,7 @@
         bar.set(i / files.length, 'Reading ' + (i + 1) + ' of ' + files.length + ': ' + files[i].name);
         setMark(marks[i], 'working');
         try {
-          var read = await readFile(files[i]);
+          var read = (opts.reads && opts.reads[i]) || await readFile(files[i]);
           if (!read.segments.length) { throw plainError(files[i].name + ' has no text.'); }
           var first = segments.length + 1;
           read.segments.forEach(function (piece) { segments.push(piece); });
@@ -580,16 +638,14 @@
           if (flags[i]) {
             // Marked as holding several documents: found by the AI (or the file's headings), kept in this file's range of sections
             var found = await planFor(read.segments, files[i].name);
-            found.plan.documents.forEach(function (d) { documents.push({ title: d.title, first: d.first + first - 1, last: d.last + first - 1 }); });
+            found.plan.documents.forEach(function (d) { documents.push({ title: d.title, first: d.first + first - 1, last: d.last + first - 1, owner: opts.owners && opts.owners[i] ? opts.owners[i] : undefined }); });
             (found.plan.skipped || []).forEach(function (g) { skipped.push({ first: g.first + first - 1, last: g.last + first - 1, reason: g.reason }); });
             if (found.note) { notes.push(found.note); }
             (found.plan.problems || []).forEach(function (p) { notes.push(p); });
           } else {
             // The title is the document's own: found from the whole file (Word's Title style, else a first line that reads like a title), else the file name
-            var fileLines = linesFromSegments(read.segments);
-            var fileLabels = Core.labelByRules(fileLines);
-            var titleLine = fileLines.filter(function (line, n) { return fileLabels[n].role === 'title'; })[0];
-            documents.push({ title: (titleLine ? titleLine.text : files[i].name.replace(/\.[^.]+$/, '')).slice(0, 150), first: first, last: segments.length, fileName: files[i].name });
+            var chosenTitle = opts.titles && opts.titles[i] ? opts.titles[i] : ruleTitle(read.segments, files[i].name);
+            documents.push({ title: chosenTitle.slice(0, 150), first: first, last: segments.length, fileName: files[i].name, owner: opts.owners && opts.owners[i] ? opts.owners[i] : undefined });
           }
           images += read.images;
           setMark(marks[i], 'done');
@@ -607,6 +663,14 @@
       var pages = await ui.backend().list('').catch(function () { return { pages: [] }; });
       existingTitles = {};
       pages.pages.forEach(function (p) { existingTitles[p.title.toLowerCase()] = true; });
+      if (opts.owners) {
+        // The names and owners were chosen on the file screen: no second screen, the drafts are made now
+        var fallback = needsOwner() && ui.defaultOwner ? ui.defaultOwner() : '';
+        documents.forEach(function (d) { if (!d.owner && fallback) { d.owner = fallback; } });
+        if (needsOwner() && documents.some(function (d) { return !d.owner; })) { review(); return; }   // no owner to give: the review screen asks
+        create_();
+        return;
+      }
       review();
     }
 
@@ -875,6 +939,7 @@
       var createBar = progressBar('');
       createBar.set(c.chosen.length ? finished / c.chosen.length : 0, c.current ? 'Creating ' + (finished + 1) + ' of ' + c.chosen.length + ': ' + c.currentTitle : (session.cancelled ? 'Stopping\u2026' : 'Starting\u2026'));
       root.appendChild(createBar.node);
+      (session.notes || []).forEach(function (n) { root.appendChild(el('p', 'batch-note', n)); });
       root.appendChild(el('p', 'lib-hint', 'You can leave this page. The drafts keep being made, and a button in the corner shows how far it has got.'));
       var listBox = el('div', 'batch-list');
       c.chosen.forEach(function (doc) {

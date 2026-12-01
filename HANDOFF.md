@@ -307,3 +307,6 @@ An applied or dismissed AI suggestion card collapses (.is-collapsed) to its desc
 
 ## Orange bar for imports to review
 A library row for an imported draft waiting for review gets .is-import-pending: the left bar is --warn-border (the lighter yellow, the same as the Review Imported Document outline).
+
+## Batch import: one screen
+The file-selection screen ("2. Name your documents") now carries everything: each file gets an editable name (found from the file's own title at once, then the AI's suggestion unless the person has typed their own), a "Holds several documents" box and, for the team lead, an owner. **Import** replaces Continue and goes straight to making the drafts; the separate review screen is no longer used for file uploads (pasted text still uses the scan and review screens). Files marked as holding several documents are split and named by the AI at import. Notes (images not imported, AI unavailable, files left out) now show on the "Creating drafts" screen. Tested with a .md and a .txt file offline: names fill in, a renamed title is used, drafts appear in the library. The AI naming itself has not been run (no AI in the test browser).

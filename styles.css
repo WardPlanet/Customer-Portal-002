@@ -3144,7 +3144,7 @@ td > .lib-row-sub:has(> .badge) { margin-top: var(--space-2); }
 .batch-files { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-3) 0 var(--space-1); }
 .batch-file-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--pad-card); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
 .batch-file-row.is-multi { border-color: var(--icon-blue); background: var(--brand-tint); }
-.batch-file-text { min-width: 0; overflow-wrap: anywhere; }
+.batch-file-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .batch-file-text .lib-row-sub { margin: 2px 0 0; }
 .batch-file-split { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; font-size: var(--fs-md); cursor: pointer; }
 .batch-file-split input { width: 18px; height: 18px; }
@@ -3320,3 +3320,8 @@ body.is-readonly .prop-strip .prop, body.is-readonly .prop-strip #members-field 
 .side-accordion-summary .side-title { text-transform: none; letter-spacing: 0; font-size: var(--fs-md); }
 /* The read-only view of a page: its setup fields grey out the same way */
 body.is-readonly .prop-strip .select-field, body.is-readonly .prop-strip .owner-add { background: var(--disabled-bg); color: var(--disabled-ink); border-color: var(--disabled-border); cursor: not-allowed; }
+
+/* The name of each document on the batch file screen (the AI suggests it; the person can change it) */
+.batch-file-title { width: 100%; box-sizing: border-box; padding: var(--space-1) var(--space-2); font: inherit; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.batch-file-title:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
+.batch-file-title:disabled { background: var(--disabled-bg); color: var(--disabled-ink); border-color: var(--disabled-border); font-weight: 400; }
