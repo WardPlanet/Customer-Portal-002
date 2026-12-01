@@ -353,3 +353,6 @@ Publishing (the row menu, the editor's Publish, the review view's Publish, bulk 
 
 ## Review of expiring pages for owners
 The owner (not only the lead) now gets the page view with Edit and Approve (no changes needed) when they click Review on their expiring or expired page (the owner check used the wrong key before, so the bar was empty and Review looked like it did nothing). Approve restarts the 180 days at once with no team lead approval (the lead is emailed); Edit opens a draft the owner sends for approval. Request changes is no longer in this bar (it stays on pages waiting for approval).
+
+## No 'drafts created' results page
+After Import the person lands in the library, which shows the drafts being built (greyed, with progress) and then the finished drafts. The 'N drafts created' results page (with every draft's flagged points) is gone: the points are on each imported draft (Import Notes), so coming back to the batch screen shows a fresh upload page. A document that fails still shows in the library as a failed row with its error until the library is left.

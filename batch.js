@@ -286,7 +286,7 @@
     var self = {
       stage: 'choose',   // choose, review, creating or done
       seen: false,       // the results have been shown on the screen
-      canAttach: function () { return this.stage === 'creating' || (this.stage === 'done' && !this.seen); },
+      canAttach: function () { return this.stage === 'creating'; },   // while drafts are being made, the library is where progress shows
       snapshot: function () {
         var c = session && session.creation;
         if (!c) { return { stage: this.stage, seen: this.seen }; }
@@ -314,7 +314,7 @@
         main.textContent = '';
         root = el('div', 'batch');
         main.appendChild(root);
-        if (self.stage === 'creating') { drawCreating(); } else { summary(session.creation.chosen); }
+        location.hash = '#/';   // no separate progress or results page: the library shows the drafts being built, and each draft has its own notes
       }
     };
     active = self;
@@ -994,7 +994,8 @@
         refresh();
       }
       self.stage = 'done';
-      summary(chosen);   // drawn only if you are still on this screen
+      self.seen = true;
+      notifyProgress();   // the library lists the finished drafts; there is no results page
     }
 
     // Converts one document and saves it as a draft. One retry if the AI says it is busy.
