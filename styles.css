@@ -23,7 +23,7 @@
     --navy: #000f60;          /* the logo letters: headings, table headers */
     --blue-bright: #4da3ff;   /* the light blue used on dark surfaces */
     --live-bg: light-dark(#e3f6ea, #12301f); --live-ink: light-dark(#14703a, #6fd29a); --live-border: light-dark(var(--success), var(--live-ink));   /* the Live status */
-    --warn-ink: light-dark(#a64b08, #f4a14f);      /* text, triangle and border on the warning tint: a dark gold */
+    --warn-ink: light-dark(#876500, #f2c230);      /* text, triangle and border on the warning tint: a dark gold */
     --danger-ink: var(--danger);    /* text on the danger tint: the main red */
     --mark-bg: light-dark(#fff1a8, #5a4c10);       /* a search hit */
     --brand-tint: #d3e6f5;   /* the third brand colour: a pale sky blue */

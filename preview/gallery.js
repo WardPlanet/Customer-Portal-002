@@ -624,5 +624,8 @@
   allColors().forEach(function (x) { if (/color-mix|var\(/.test(rawToken(x[0]))) return; var d = readColor(x[0]); if (d) defaults.colors[x[0]] = d; });
   tagElements(); applyTheme();
   refreshSwatches(); refreshPxLabels(); refreshExport();
+  // A proposed change shown for the designer to judge: warning text in burnt orange instead of gold. It only applies until she has saved something of her own.
+  var hasLocal = false; try { hasLocal = !!localStorage.getItem(LS_KEY); } catch (e) {}
+  if (!hasLocal && defaults.colors['--warn-ink'] && defaults.colors['--warn-ink'].light === '#876500') { state.palette['#876500'] = '#a64b08'; applyAll(); refreshExport(); }
   loadSaved();
 })();
