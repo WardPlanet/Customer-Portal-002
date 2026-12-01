@@ -4230,6 +4230,8 @@
           head.appendChild(why);
         }
         body.appendChild(head);
+        // Once applied or dismissed the card folds down to its description and status; clicking the description opens it again
+        head.addEventListener('click', function () { if (item.classList.contains('is-collapsed')) { item.classList.toggle('is-open'); } });
 
         [['Now', row.action === 'add' ? '(no ' + row.suggestion.target + ')' : row.now], ['Suggested', row.proposed]].forEach(function (pair) {
           var line = document.createElement('div');
@@ -4263,6 +4265,8 @@
           choices.textContent = '';
           item.classList.toggle('is-approved', row.decision === 'approved');
           item.classList.toggle('is-denied', row.decision === 'denied');
+          item.classList.toggle('is-collapsed', !!row.decision);
+          if (!row.decision) { item.classList.remove('is-open'); }
           var about = row.proposed.slice(0, 60);
           var doLabel = row.action === 'remove' ? 'Remove' : row.action === 'add' ? 'Add' : row.action === 'combine' ? 'Combine' : 'Replace';   // the button says what approving does
           if (!row.decision) {

@@ -297,3 +297,6 @@ Items under 'Waiting for your approval' in the bell list use .notify-item.is-wai
 - --surface-muted light is #f6f6f6 (the page background colour); --code-bg = --surface-muted; --code-text = navy in light (dark unchanged); --mark-bg = --warn-bg in light.
 - Imported: a batch-uploaded draft nobody has reviewed shows an "Imported" badge (yellow, .badge-imported) instead of Draft, and its row button "Review Imported Document" is yellow (.row-btn-imported). It becomes Draft once opened for review (the import is marked reviewed on opening, as before; it is not tied to the save).
 - The designer preview no longer carries proposals: it reads the real style sheet.
+
+## Import suggestions fold up
+An applied or dismissed AI suggestion card collapses (.is-collapsed) to its description, Applied/Dismissed and Undo; clicking the description shows Now/Suggested again (.is-open). Combine is green (--live-*).
