@@ -5000,14 +5000,14 @@
 
     var who = actor();
     var ownDepartment = !detail.page.team || detail.page.team === team.slug || window.Store.getActor().toLowerCase() === 'admin';   // another department's page can only be read from here (Admin can open it: the editor then switches department)
-    if (!(window.Store.isPublicMode && window.Store.isPublicMode()) && ownDepartment && (W.isLead(who, team) || who.roles.indexOf(detail.page.owner) >= 0)) {
+    if (!(window.Store.isPublicMode && window.Store.isPublicMode()) && ownDepartment && (W.isLead(who, team) || W.ownsKey(who, detail.page.owner) || (detail.page.ownerDefault && W.isLead(who, team)))) {
       // A draft can be sent for approval (draft or sent-back pages) or published from here (only by someone allowed to publish directly).
       // While either shows, Continue editing is secondary, so there is one main action.
       var versionActions = data.actions || [];
       var canSend = versionActions.indexOf('submit') >= 0;
       var canPublishNow = versionActions.indexOf('publish') >= 0;
       var editLabel = detail.page.workingVersion ? 'Continue editing' : 'Edit';
-      // A live page that is expiring soon or has expired, with nobody working on it: Edit, Approve (no changes needed) and, for the lead, Request changes
+      // A live page that is expiring soon or has expired, with nobody working on it: Edit, and Approve (no changes needed), which restarts its 180 days with no approval from the team lead
       var dueExpiry = detail.page.liveVersion && Number(shownVersion) === Number(detail.page.liveVersion) ? W.expiryStatus(detail.page.updatedAt) : null;
       var dueForReview = !!(dueExpiry && dueExpiry.soon && (!detail.page.workingVersion || detail.page.workingVersion.changed === false));
       var reviewAsLead = W.isLead(who, team) || window.Store.getActor().toLowerCase() === 'admin';
@@ -5017,12 +5017,6 @@
       });
       var liveLockNote = lockEditButton(liveEditButton, detail.page);
       if (liveLockNote) { liveLockNote.className = 'footer-message'; footerActions.appendChild(liveLockNote); }
-      if (dueForReview && reviewAsLead) {
-        footerActions.appendChild(button('Request changes', 'secondary-btn', async function () {
-          var comment = await askComment();
-          if (comment) { runAction(id, Number(shownVersion), 'request-changes-live', 'Asked the owner to update it, with your note.', { comment: comment }); }
-        }));
-      }
       footerActions.appendChild(liveEditButton);
       if (dueForReview) {
         footerActions.appendChild(button('Approve (no changes needed)', 'primary-btn', function () {

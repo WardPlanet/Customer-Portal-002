@@ -350,3 +350,6 @@ Review on a live page that is expiring soon or expired (library row, the bars) n
 
 ## Publish: no file download, and it asks first
 Publishing (the row menu, the editor's Publish, the review view's Publish, bulk Publish) no longer saves a .txt copy and first asks 'Publish this page?' (it says whether the page is public). Cancelling changes nothing (the editor publish returns null before saving). Approve in the review view is unchanged.
+
+## Review of expiring pages for owners
+The owner (not only the lead) now gets the page view with Edit and Approve (no changes needed) when they click Review on their expiring or expired page (the owner check used the wrong key before, so the bar was empty and Review looked like it did nothing). Approve restarts the 180 days at once with no team lead approval (the lead is emailed); Edit opens a draft the owner sends for approval. Request changes is no longer in this bar (it stays on pages waiting for approval).
