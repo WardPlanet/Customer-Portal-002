@@ -620,18 +620,6 @@
       saving = false; setStatus('Could not save to the shared copy. Your changes are kept in this browser; use Export changes to send them.');
     });
   }
-  // Proposed changes shown for the designer to judge. They apply to anyone's saved state too, except a setting she has changed herself, and Reset all turns them off.
-  function applyProposals() {
-    if (state.noProposals) return;
-    var dc = defaults.colors;
-    function set(token, key) { if (dc[token] && state.assign[token] === undefined) state.assign[token] = key; }
-    if (dc['--warn-ink'] && dc['--warn-ink'].light === '#876500' && state.palette['#876500'] === undefined) state.palette['#876500'] = '#a64b08';   // warning text: burnt orange
-    if (dc['--warn-bg']) set('--mark-bg', dc['--warn-bg'].light);               // search highlight: the yellow fill
-    if (dc['--warn-ink']) set('--warn-icon', dc['--warn-ink'].light);          // warning icon: the same colour as the warning text
-    if (dc['--bg']) set('--surface-muted', dc['--bg'].light);                   // muted surface: the page background colour
-    if (dc['--bg']) set('--code-bg', dc['--bg'].light);   // code blocks: the muted surface
-    if (dc['--navy']) set('--code-text', dc['--navy'].light);                   // code text: navy
-  }
   function adopt(saved) {
     if (!saved) return;
     state = freshState();
@@ -639,8 +627,7 @@
     if (typeof saved.space === 'number') state.space = saved.space;
     if (saved.sans) state.sans = saved.sans;
     if (saved.serif) state.serif = saved.serif;
-    state.theme = 'light'; state.noProposals = !!saved.noProposals;
-    applyProposals();
+    state.theme = 'light';
     Array.prototype.forEach.call(document.querySelectorAll('[data-note]'), function (t) { t.value = state.notes[t.getAttribute('data-note')] || ''; });
     applyAll();
   }
@@ -682,7 +669,7 @@
     Object.keys(defaults.colors).concat(Object.keys(state.nums)).forEach(function (n) { root.style.removeProperty(n); });
     Object.keys(state.elements).forEach(function (id) { var e = elById(id); if (e) clearInline(e); });
     var notes = state.notes;
-    state = freshState(); state.notes = notes; state.theme = 'light'; state.noProposals = true;
+    state = freshState(); state.notes = notes; state.theme = 'light';
     applyAll(); afterChange();
   });
   document.getElementById('pv-export-open').addEventListener('click', function () {
@@ -719,6 +706,6 @@
   allColors().forEach(function (x) { if (/color-mix|var\(/.test(rawToken(x[0]))) return; var d = readColor(x[0]); if (d) defaults.colors[x[0]] = d; });
   tagElements(); applyTheme();
   refreshSwatches(); refreshPxLabels(); refreshExport();
-  applyProposals(); applyAll(); refreshExport();
+  applyAll(); refreshExport();
   loadSaved();
 })();

@@ -228,6 +228,7 @@
     draft: ['Draft', 'draft'],
     in_review: ['In review', 'review'],
     sent_back: ['Sent back', 'sent-back'],
+    imported: ['Imported', 'imported']   // a draft from a batch upload that nobody has reviewed yet
   };
 
   var VERSION_LABELS = {
@@ -238,6 +239,13 @@
     superseded: ['Archived', 'unpublished'],   // a version that is no longer in use
     unpublished: ['Unpublished', 'unpublished']
   };
+
+  // The label a page shows: an imported draft says Imported until it has been opened and reviewed
+  function stateLabels(p) {
+    var r = p.importRecord;
+    var pending = p.importPending || !!(r && r.needsReview && !r.reviewedAt);
+    return (p.state === 'draft' && pending) ? STATE_LABELS.imported : STATE_LABELS[p.state];
+  }
 
   function badge(labels) {
     return el('span', 'badge badge-' + labels[1], labels[0]);
@@ -1055,7 +1063,7 @@
     if (libraryFilters.q && !libraryFilters.sortChosen) { return rows.slice(); }   // a search: best match first, as the search returned them
     var value = {
       title: function (p) { return p.title.toLowerCase(); },
-      status: function (p) { return STATE_LABELS[p.state][0].toLowerCase(); },
+      status: function (p) { return stateLabels(p)[0].toLowerCase(); },
       owner: function (p) { return ownerShown(p, teamFor(p.team) || team).label.toLowerCase(); },
       visibility: function (p) { return p.visibility; },
       updated: function (p) { return String(p.updatedAt); },
@@ -1134,7 +1142,7 @@
       if (libraryFilters.status === 'sentback') { return p.state === 'sent_back'; }
       if (libraryFilters.status === 'drafts') { return inYourDrafts(p); }
       if (libraryFilters.status === 'inreview') { return isWaitingForReview(p); }
-      return !libraryFilters.status || STATE_LABELS[p.state][1] === libraryFilters.status;
+      return !libraryFilters.status || stateLabels(p)[1] === libraryFilters.status;
     });
     var canBulk = actorIsLead();   // the team lead can tick pages for a bulk action
     // Select by: what each column offers to pick on, and which pages the ticks leave showing (ticks in one column add up, ticks in
@@ -1142,7 +1150,7 @@
     var pick = libraryFilters.pick = libraryFilters.pick || {};
     var pickDefs = [
       { key: 'visibility', title: 'Visibility', valueOf: function (p) { return p.visibility === 'Client-Safe' ? 'Public' : 'Internal'; } },
-      { key: 'status', title: 'Status', valueOf: function (p) { return STATE_LABELS[p.state][0]; } },
+      { key: 'status', title: 'Status', valueOf: function (p) { return stateLabels(p)[0]; } },
       { key: 'owner', title: 'Owner', valueOf: function (p) { return ownerShown(p, teamFor(p.team) || team).label; } }
     ];
     if (actingAsAdmin()) { pickDefs.push({ key: 'department', title: 'Department', valueOf: function (p) { return (teamFor(p.team) || team).name || ''; } }); }
@@ -1458,7 +1466,7 @@
         stillLive.appendChild(badge(['Live', 'live']));
         statusCell.appendChild(stillLive);
       } else {
-        statusCell.appendChild(badge(STATE_LABELS[p.state]));
+        statusCell.appendChild(badge(stateLabels(p)));
         // A live page that also has changes being drafted (not submitted): a Draft pill under Live, shown only to the people who can see that draft
         // (the owner), not to a team lead who is not the owner. If the lead sent those changes back it says so instead.
         if (hasOwnEditInProgress(p)) {
@@ -1617,7 +1625,7 @@
           deleteCell.appendChild(locked);
         } else if (p.importPending && p.workingVersion) {
           // A batch-uploaded draft nobody has opened yet: Review opens it with the import notes, and only then can it be submitted or published
-          var reviewImportButton = button('Review Imported Document', 'row-btn row-btn-main', function () { location.hash = '#/edit/' + p.id + '/' + p.workingVersion.n; });
+          var reviewImportButton = button('Review Imported Document', 'row-btn row-btn-imported', function () { location.hash = '#/edit/' + p.id + '/' + p.workingVersion.n; });
           reviewImportButton.setAttribute('aria-label', 'Review the imported document ' + p.title + ' before submitting it');
           reviewImportButton.title = 'Opens the editor to review and edit the imported draft before submitting it.';
           deleteCell.appendChild(reviewImportButton);
@@ -4900,7 +4908,7 @@
             }
           }
           // A page that is not live yet says what it is (Draft, In review, Sent back) just to the left of Internal / Public
-          if (!detail.page.liveVersion && STATE_LABELS[detail.page.state]) { eyebrowDetails.appendChild(badge(STATE_LABELS[detail.page.state])); }
+          if (!detail.page.liveVersion && STATE_LABELS[detail.page.state]) { eyebrowDetails.appendChild(badge(stateLabels(detail.page))); }
           eyebrowDetails.appendChild(visibilityPill(detail.page.visibility));   // "Updated ..." first, then Public / Internal at the far right
           eyebrowRow.appendChild(eyebrowDetails);
         }
