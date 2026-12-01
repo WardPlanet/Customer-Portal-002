@@ -304,3 +304,6 @@ An applied or dismissed AI suggestion card collapses (.is-collapsed) to its desc
 ## Visibility is required to save a draft
 - A draft cannot be saved without a visibility (server: `visibility_required` in `createPage` and `saveDraft`; editor: Save draft stays greyed until one is chosen, autosave waits). The only exception is a batch-imported document that is still waiting for its review (`importReviewPending`, or `createPage(..., { importing: true })`); the import creates it with visibility "Not set". Opening it for review marks it reviewed, after which it needs a visibility like any other draft.
 - The multi-document import no longer asks for a visibility (the "Set the visibility of every document" shortcut and the per-document dropdown are gone).
+
+## Orange bar for imports to review
+A library row for an imported draft waiting for review gets .is-import-pending: the left bar is --warn-ink (orange), like Sent back.

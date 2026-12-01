@@ -1411,7 +1411,8 @@
       var row = el('tr', 'lib-row');
       var expiry = expiryOf(p);
       if (p.deleteRequest) { row.classList.add('is-delete-requested'); }
-      if (isOwnDraft(p)) { row.classList.add(p.state === 'sent_back' ? 'is-sent-back' : 'is-draft'); }   // a blue bar; an orange one when changes were requested
+      if (isOwnDraft(p)) { row.classList.add(p.state === 'sent_back' ? 'is-sent-back' : 'is-draft'); }
+      if (p.importPending && p.state === 'draft') { row.classList.add('is-import-pending'); }   // an imported document waiting for its review: an orange bar   // a blue bar; an orange one when changes were requested
       if (reviewsFirstBar() && isWaitingForReview(p)) { row.classList.add('is-waiting'); }   // light green, for the lead
       if (expiry && expiry.soon) { row.classList.add(expiry.expired ? 'is-expired' : 'is-expiring'); }   // the row tint: light yellow; red once expired
       // The left bar follows the status only (green for live), also when the row is tinted for expiring or expired

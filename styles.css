@@ -2840,6 +2840,7 @@ body.is-readonly .outline-related .related-add { cursor: not-allowed; border-col
 
 .lib-row.is-draft { --row-bar: var(--border); }   /* a draft: neutral grey, not live yet */
 .lib-row.is-sent-back { --row-bar: var(--warn-ink); }
+.lib-row.is-import-pending { --row-bar: var(--warn-ink); }   /* an imported document waiting for its review: the same orange bar as Sent back */
 .lib-row.is-locked { --row-bar: var(--icon-blue); }   /* in review: blue, in progress, waiting for the lead */
 
 /* Status tabs under the search */
