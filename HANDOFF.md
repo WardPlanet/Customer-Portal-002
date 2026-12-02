@@ -365,3 +365,6 @@ A document in a file of several is titled without the label that numbers it ('Pa
 
 ## ODT tables keep their rows and columns
 An .odt table was read as one cell holding all of its text ('| Policy Owner[Name /Department]Approved By... |'). The ODT reader now keeps each row and cell (header row first, repeated cells written out, empty trailing cells dropped, several paragraphs in a cell joined with '; '). Found with the 'Web Documentation Pages' .odt (7 tables; all now come in with their grid). Word (.docx) tables were not affected.
+
+## No 'allow owner to republish' question at first publish
+Removed the follow-up question the team lead got right after publishing a page for the first time (isFirstInternalPublish / offerOwnerPublishing). The toggle 'Allow owner to republish' in Page setup is the only place to set it (it can be set before publishing).

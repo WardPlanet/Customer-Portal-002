@@ -1960,9 +1960,7 @@
       await backend().act(id, n, 'publish');
       return 'Published. It is live now, and the team lead can see it in the history.';
     }
-    var firstPublish = await isFirstInternalPublish(id);
     await backend().act(id, n, 'publish');
-    if (firstPublish) { await offerOwnerPublishing(id, title); }
     return 'Published. It is live now (review skipped).';
   }
 
@@ -1989,33 +1987,10 @@
     return !!(await window.askConfirm(question, { title: 'Allow ' + ownerName + ' to republish this document?', ok: 'Allow', cancel: 'Cancel', checkbox: 'I understand ' + ownerName + ' will be able to publish changes to this document without my review.' }));
   }
 
-  // The first time the team lead (or Admin) publishes an internal-only page, ask whether the owner may publish later edits without review
-  // (not when the team lead owns the page: there is nobody to allow)
-  async function isFirstInternalPublish(id) {
-    if (!actorIsLead() && !actingAsAdmin()) { return false; }
-    try {
-      var d = await backend().get(id);
-      return !!d && !d.page.liveVersion && d.page.visibility === 'Internal-Only' && !d.page.ownerPublishes && !pageOwnedByLead(d.page);
-    } catch (error) { return false; }
-  }
-  async function offerOwnerPublishing(id, title) {
-    var ownerName = 'the owner';
-    try {
-      var d = await backend().get(id);
-      if (!title) { title = d.page.title; }
-      var who = ownerShown(d.page, teamFor(d.page.team) || team);
-      if (who && who.name && who.name !== 'No owner' && who.name !== 'Unassigned') { ownerName = who.name; }
-    } catch (error) { /* the generic wording is used */ }
-    if (!(await askAllowOwnerRepublish(ownerName, title))) { return; }
-    await attempt(backend().setOwnerPublishes(id, true));
-  }
-
   async function runAction(id, n, action, doneMessage, body) {
-    var first = (action === 'approve' || action === 'publish') && await isFirstInternalPublish(id);
     var result = await attempt(backend().act(id, n, action, body));
     if (!result) { return false; }
     notice(doneMessage);
-    if (first) { await offerOwnerPublishing(id); }
     // After deciding on a version you were reading, show the page's history (where the result is)
     if (/^#\/view\//.test(location.hash)) { location.hash = '#/'; } else { route(); }
     return true;
