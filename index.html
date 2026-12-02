@@ -239,7 +239,7 @@
             <span class="import-loading-text" id="import-loading-text"></span>
             <div class="bar-track is-busy" aria-hidden="true"><div class="bar-fill"></div></div>
           </div>
-          <!-- After an import: two expandable bars at the top. AI suggestions (each approved or denied) and the points the AI flagged to check. -->
+          <!-- After an import: two expandable bars at the top. Import Suggestions (each applied or dismissed) and the Import Notes. -->
           <div class="import-bars">
             <div class="lib-bar is-blue" id="resubmitted-changes" hidden>
               <div class="import-bar-top">
@@ -266,7 +266,7 @@
                 <button type="button" class="lib-bar-head" id="import-suggestions-head" aria-expanded="false" aria-controls="import-suggestions-body">
                   <span class="lib-bar-chevron" aria-hidden="true">▾</span><span class="lib-bar-text" id="import-suggestions-title"></span>
                 </button>
-                <button type="button" class="import-bar-close" id="import-suggestions-close" aria-label="Remove the AI suggestions" title="Remove the AI suggestions"></button>
+                <button type="button" class="import-bar-close" id="import-suggestions-close" aria-label="Remove the import suggestions" title="Remove the import suggestions"></button>
               </div>
               <div class="import-bar-body" id="import-suggestions-body" hidden>
                 <p class="import-suggestions-hint">The page keeps the document’s own wording. These are the AI’s ideas: formatting, copy, a missing description, or leftovers to remove. Use the button to apply one, or the × to dismiss it and leave the page as it is.</p>

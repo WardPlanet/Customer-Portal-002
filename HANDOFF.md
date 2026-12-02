@@ -397,3 +397,7 @@ When a sent-back page is resubmitted, the lead's Review (editor) shows a blue ba
 - The 'resubmitted this' bar for the lead starts closed like the other accordions.
 
 The 'resubmitted this' bar has an X like the other banners: it hides the list for that resubmission (kept in this browser per person, page, version and resubmission time).
+
+## Import Suggestions vs Import Notes
+- The blue bar is 'Import Suggestions' (it said 'AI suggestions'). The yellow bar is just 'Import Notes' (no '9 points to check' count): general notes on how the document was read.
+- A line that is still a template placeholder ('Owner: [Name / Department]') is now an Import Suggestion (remove it) instead of an Import Note (batch-core no longer writes that note; the editor adds the removal suggestion). The import guideline tells the AI that actions on the page are suggestions, never flagged points.

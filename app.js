@@ -3984,7 +3984,7 @@
         list.appendChild(item);
       });
       byId('import-points-title').textContent = notes && notes.length
-        ? 'Import Notes \u00B7 ' + notes.length + (notes.length === 1 ? ' point' : ' points') + ' to check'
+        ? 'Import Notes'   // general notes on the import: no count, nothing to tick off
         : '';
       bar.hidden = !(notes && notes.length);
       setBarOpen('import-points', false);   // both bars start closed
@@ -4037,7 +4037,7 @@
       if (window.PageHost && window.PageHost.keepImportRecord) { Promise.resolve(window.PageHost.keepImportRecord()).catch(function () { /* kept with the next save */ }); }
     }
 
-    // ---------- AI suggestions after an import ----------
+    // ---------- Import suggestions (the AI's ideas after an import) ----------
     // The import never changes wording. Whatever the AI would improve comes back as suggestions, listed at the top of the page with Approve
     // (applies it) and Deny (leaves the text alone). A "format" suggestion keeps every word; if the words differ it is shown as "copy".
 
@@ -4229,6 +4229,14 @@
         }
         rows.push({ action: 'remove', suggestion: { target: 'block', title: '', text: '', reason: matched.reason }, host: block, removes: under, now: headingText(block) + (under.length ? ' and the ' + under.length + (under.length === 1 ? ' block' : ' blocks') + ' under it' : ''), proposed: 'Remove this section from the page', kind: 'Remove', decision: '' });
       });
+      // A line that still holds a template placeholder ("Owner: [Name / Department]") is a suggestion to remove it, not a note
+      blocks.forEach(function (block) {
+        if (!block.classList.contains('paragraph-block') || coveredByHeading.indexOf(block) >= 0) { return; }
+        if (rows.some(function (row) { return row.host === block || (row.removes || []).indexOf(block) >= 0; })) { return; }
+        var text = blockPlainFor(block).replace(/^Text\s*/, '').trim();
+        if (!text || text.length > 160 || !/\[[^\]]{2,60}\]/.test(text)) { return; }
+        rows.push({ action: 'remove', suggestion: { target: 'block', title: '', text: '', reason: 'A template placeholder that was never filled in: fill it in or take it out' }, host: block, removes: [], now: text, proposed: 'Remove this from the page', kind: 'Remove', decision: '' });
+      });
       // A table that is a revision history (version, date, author, summary) or a block of owner, approver and date details, with no heading of its own
       blocks.forEach(function (block) {
         if (!block.classList.contains('table-block') || coveredByHeading.indexOf(block) >= 0) { return; }
@@ -4279,8 +4287,8 @@
         var automatic = rows.filter(function (row) { return row.auto && row.decision === 'approved'; }).length;
         var autoNote = automatic ? ' \u00B7 ' + automatic + (automatic === 1 ? ' style fix' : ' style fixes') + ' applied automatically' : '';
         title.textContent = (open
-          ? 'AI suggestions \u00B7 ' + open + ' to review'
-          : 'AI suggestions \u00B7 all ' + rows.length + ' reviewed') + autoNote;
+          ? 'Import Suggestions \u00B7 ' + open + ' to review'
+          : 'Import Suggestions \u00B7 all ' + rows.length + ' reviewed') + autoNote;
       }
 
       rows.forEach(function (row) {

@@ -23,6 +23,9 @@ Keep them short and concrete. Add a rule when you see the AI make the same mista
   leave the description empty.
 - When something is unclear, contradictory, out of date or looks wrong, keep it exactly as it is and add a flagged
   point. A flagged point only describes what a person should look at. It never changes the page.
+  Flagged points are the Import Notes: general notes on how the document was read (how the title was found, layout
+  decisions, things to confirm). Anything that is an action on the page, such as a section or line to remove, a fix or a
+  template placeholder, is a suggestion, never a flagged point.
 
 ## Suggestions (the only place wording may change)
 

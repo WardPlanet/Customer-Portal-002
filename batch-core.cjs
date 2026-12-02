@@ -441,7 +441,7 @@
     }
     meta.forEach(function (text) {
       var label = /^\s*([^:]+):/.exec(text)[1].trim();
-      if (/\[[^\]]{2,60}\]/.test(text)) { notes.push('\u201C' + oneLine(text, 70) + '\u201D is a template placeholder that was never filled in. Fill it in or take it out.'); }
+      if (/\[[^\]]{2,60}\]/.test(text)) { /* a template placeholder is an import suggestion (remove it), not a note */ }
       else if (/date|updated|reviewed|version/i.test(label)) { notes.push('The document gives its own ' + label.toLowerCase() + ' (\u201C' + oneLine(text, 70) + '\u201D). Check it is current.'); }
       else { notes.push('The document names its own ' + label.toLowerCase() + ' (\u201C' + oneLine(text, 70) + '\u201D). The page owner is chosen separately, so check the two agree.'); }
     });
