@@ -506,7 +506,7 @@
         var version = guard(function () { return W.versionOf(page, n); });
         if (!W.canReadVersion(page, version, who, t)) { throw fail('not_yours', 'That version belongs to someone else.'); }
         var mine = W.history(page, who, t).filter(function (h) { return h.n === version.n; })[0];
-        return { version: { n: version.n, status: version.status, title: version.title }, text: version.text, actions: mine.actions, unseen: guard(function () { return W.unseenSave(page, version.n, who); }) };
+        return { version: { n: version.n, status: version.status, title: version.title }, text: version.text, actions: mine.actions, resubmitted: W.isLead(who, t) ? W.resubmittedChanges(version) : null, unseen: guard(function () { return W.unseenSave(page, version.n, who); }) };
       },
       // Saves the draft
       save: async function (id, n, text, note) {

@@ -598,7 +598,7 @@ export function registerLibraryRoutes(app, draftsDir) {
     if (!Workflow.canReadVersion(page, version, ctx.actor, ctx.team)) {
       throw new Workflow.WorkflowError('not_yours', 'That version belongs to someone else.', 403);
     }
-    res.json({ version: { n: version.n, status: version.status, title: version.title }, unseen: Workflow.unseenSave(page, version.n, ctx.actor), text: version.text, actions: Workflow.history(page, ctx.actor, ctx.team).filter(function (h) { return h.n === version.n; })[0].actions });
+    res.json({ version: { n: version.n, status: version.status, title: version.title }, unseen: Workflow.unseenSave(page, version.n, ctx.actor), resubmitted: Workflow.isLead(ctx.actor, ctx.team) ? Workflow.resubmittedChanges(version) : null, text: version.text, actions: Workflow.history(page, ctx.actor, ctx.team).filter(function (h) { return h.n === version.n; })[0].actions });
   }, { anyone: true }));
 
   app.put('/api/library/pages/:id/versions/:n', staff(async function (req, res, ctx) {

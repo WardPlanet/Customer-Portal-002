@@ -388,3 +388,6 @@ Every block now has its + insert line, including the last block above the 'Add b
 
 ## Sent back works like an import to review
 A page sent back with changes requested shows only a yellow 'Review Change Request' button (no Submit for approval) and the same lighter-yellow left bar as an imported document ('needs review'), until something on the page has been changed. The editor's Submit for approval is greyed ('Change something on the page first') until then, and the server refuses it (no_changes). Once the text differs, the row is a normal draft: grey bar, Submit for approval and Edit. (workflow: version.sentBackText, summary.changeRequestPending, changeRequestUnchanged.)
+
+## What changed since the page was sent back (for the team lead)
+When a sent-back page is resubmitted, the lead's Review (editor) shows a blue bar at the top: '<author> resubmitted this · N changes since you asked for changes', with each change as Was / Now (title, description and blocks, via Workflow.diffContent against version.sentBackText). The server returns it to leads only (getVersion.resubmitted = Workflow.resubmittedChanges). Not shown to the owner.

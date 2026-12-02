@@ -3335,3 +3335,8 @@ body.is-readonly .prop-strip .select-field, body.is-readonly .prop-strip .owner-
 /* The team lead's change request (yellow, like the Import Notes): the note is shown in the bar itself */
 .change-request-head { cursor: default; }
 .change-request-note { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* What the author changed after the page was sent back (shown to the team lead) */
+.resubmitted-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.resubmitted-list li { padding: var(--pad-compact); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text); }
+.resubmitted-line { margin-top: var(--space-1); font-size: var(--fs-md); line-height: var(--lh-normal); white-space: pre-wrap; overflow-wrap: anywhere; }

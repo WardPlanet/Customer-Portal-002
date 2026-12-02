@@ -709,6 +709,12 @@
     return !!(version && version.status === STATUS.SENT_BACK && typeof version.sentBackText === 'string' && version.text === version.sentBackText);
   }
 
+  // For the team lead: what the author changed since the page was sent back (null when it was not sent back or nothing changed)
+  function resubmittedChanges(version) {
+    if (!version || version.status !== STATUS.SUBMITTED || typeof version.sentBackText !== 'string' || version.text === version.sentBackText) { return null; }
+    return { by: version.submittedBy || '', at: version.submittedAt || '', ops: diffContent(version.sentBackText, version.text) };
+  }
+
   function submit(page, n, actor, team, now) {
     requireActor(actor);
     requireImportReviewed(page);
@@ -1675,6 +1681,7 @@
     setLinked: setLinked,
     cleanImportRecord: cleanImportRecord,
     importReviewPending: importReviewPending,
+    resubmittedChanges: resubmittedChanges,
     markImportReviewed: markImportReviewed,
     setImportRecord: setImportRecord,
     diffContent: diffContent,

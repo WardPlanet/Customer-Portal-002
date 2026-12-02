@@ -3543,6 +3543,8 @@
       if (pointsBox) { pointsBox.hidden = true; byId('import-points-list').textContent = ''; }
       var requestBox = byId('change-request');
       if (requestBox) { requestBox.hidden = true; }
+      var resubmittedBox = byId('resubmitted-changes');
+      if (resubmittedBox) { resubmittedBox.hidden = true; }
     }
 
     // Shows one suggestion card inside its section, replacing any card that section already has
@@ -4013,6 +4015,8 @@
       if (importRecord) { importRecord.dismissedPoints = true; }   // for good: the notes do not come back when the page is opened again
       saveImportRecordSoon();
     });
+    // For the team lead: what the author changed since the page was sent back (a blue bar at the top, open, with a list the lead can fold)
+    byId('resubmitted-changes-head').addEventListener('click', function () { setBarOpen('resubmitted-changes', byId('resubmitted-changes-head').getAttribute('aria-expanded') !== 'true'); });
     // The team lead's note when a page was sent back: a yellow bar, the same colour as the Import Notes, until the creator dismisses it
     var changeRequestDismissed = null;
     byId('change-request-close').innerHTML = CLOSE_ICON;
@@ -5686,6 +5690,27 @@
         return { ok: true, count: reply.suggestions.length, error: '' };
       },
       // The page is being submitted for approval: the import banners have done their job
+      showResubmitted: function (info) {
+        var list = byId('resubmitted-changes-list');
+        list.textContent = '';
+        (info.items || []).forEach(function (item) {
+          var li = document.createElement('li');
+          var head = document.createElement('strong');
+          head.textContent = item.head;
+          li.appendChild(head);
+          [['Was', item.before], ['Now', item.after]].forEach(function (pair) {
+            if (!pair[1]) { return; }
+            var line = document.createElement('div');
+            line.className = 'resubmitted-line';
+            line.textContent = pair[0] + ': ' + pair[1];
+            li.appendChild(line);
+          });
+          list.appendChild(li);
+        });
+        byId('resubmitted-changes-title').textContent = info.title;
+        byId('resubmitted-changes').hidden = !(info.items && info.items.length);
+        setBarOpen('resubmitted-changes', true);
+      },
       showChangeRequest: function (request, onDismiss) {
         changeRequestDismissed = onDismiss || null;
         byId('change-request-title').textContent = 'Changes requested' + (request.by ? ' by ' + request.by : '');

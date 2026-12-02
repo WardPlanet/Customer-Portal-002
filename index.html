@@ -241,6 +241,16 @@
           </div>
           <!-- After an import: two expandable bars at the top. AI suggestions (each approved or denied) and the points the AI flagged to check. -->
           <div class="import-bars">
+            <div class="lib-bar is-blue" id="resubmitted-changes" hidden>
+              <div class="import-bar-top">
+                <button type="button" class="lib-bar-head" id="resubmitted-changes-head" aria-expanded="true" aria-controls="resubmitted-changes-body">
+                  <span class="lib-bar-chevron" aria-hidden="true">▴</span><span class="lib-bar-text" id="resubmitted-changes-title"></span>
+                </button>
+              </div>
+              <div class="import-bar-body" id="resubmitted-changes-body">
+                <ul class="resubmitted-list" id="resubmitted-changes-list"></ul>
+              </div>
+            </div>
             <div class="lib-bar is-yellow" id="change-request" hidden>
               <div class="import-bar-top">
                 <div class="lib-bar-head change-request-head">
