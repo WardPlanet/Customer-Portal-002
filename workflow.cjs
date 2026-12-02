@@ -496,7 +496,8 @@
     if (version.status !== STATUS.DRAFT && version.status !== STATUS.SENT_BACK && !leadEditingSubmitted) {
       throw new WorkflowError('not_editable', 'Version ' + version.n + ' is ' + describeStatus(version.status) + ' and cannot be edited. Start a new edit from the page.', 409);
     }
-    if (!importReviewPending(page)) { requireVisibilityToSave(text); }
+    var importWasPending = importReviewPending(page);
+    if (!importWasPending) { requireVisibilityToSave(text); }
     // Only the team lead changes who owns a page
     if (!isLead(actor, team) && (resolveKey(team, fields(text).owner) !== resolveKey(team, fields(version.text).owner) || resolveKey(team, fields(text).secondaryOwner) !== resolveKey(team, fields(version.text).secondaryOwner))) {
       throw new WorkflowError('owner_locked', 'Only the team lead (' + (team && team.lead ? team.lead : 'no lead set') + ') can change the owner.', 403);
@@ -507,6 +508,8 @@
     }
     version.text = text;
     copyFields(version);
+    // An imported draft counts as reviewed once it has been saved with a visibility chosen: just opening it confirms nothing
+    if (importWasPending && fields(text).visibility) { page.importRecord.reviewedAt = now; page.importRecord.reviewedBy = actor.name; }
     touch(page, version, actor, now);
     markSeen(page, version.n, actor);   // saving on top of the draft means having seen what is in it
     return version;
@@ -1328,6 +1331,7 @@
       reviewedAt: text(raw.reviewedAt, 40),
       reviewedBy: text(raw.reviewedBy, 200),
       // The banners (AI suggestions, Import Notes) stay until the creator dismisses them or submits the page: what was dismissed is kept here
+      suggestionsAsked: raw.suggestionsAsked === true,   // the AI has been asked for suggestions on this draft (once is enough)
       dismissedSuggestions: raw.dismissedSuggestions === true,
       dismissedPoints: raw.dismissedPoints === true,
       suppressed: (Array.isArray(raw.suppressed) ? raw.suppressed : []).slice(0, 60).map(function (k) { return text(k, 300); }).filter(Boolean),
@@ -1374,6 +1378,7 @@
     if (existing) {
       record.dismissedSuggestions = record.dismissedSuggestions || existing.dismissedSuggestions === true;   // once dismissed, it stays dismissed
       record.dismissedPoints = record.dismissedPoints || existing.dismissedPoints === true;
+      record.suggestionsAsked = record.suggestionsAsked || existing.suggestionsAsked === true;
       record.needsReview = existing.needsReview; record.reviewedAt = existing.reviewedAt; record.reviewedBy = existing.reviewedBy; record.pending = existing.pending || [];
     } else { record.reviewedAt = ''; record.reviewedBy = ''; }
     // Who decided and when is set here, not taken from the browser
@@ -1404,7 +1409,7 @@
     return true;
   }
   function requireImportReviewed(page) {
-    if (importReviewPending(page)) { throw new WorkflowError('review_needed', 'This draft came from a batch upload. Open it and check it first (Review).', 409); }
+    if (importReviewPending(page)) { throw new WorkflowError('review_needed', 'This draft came from a batch upload. Open it, check it, choose a visibility and save it first (Review Imported Document).', 409); }
   }
 
   function setLinked(page, keys, actor, team, now) {

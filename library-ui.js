@@ -2110,16 +2110,16 @@
     var bannerContent = !!(batchRecord && ((batchRecord.points || []).length || (batchRecord.pending || []).length) && !(batchRecord.dismissedSuggestions && batchRecord.dismissedPoints));
     if (batchRecord && window.PageEditor.showImportNotes && (firstImportOpen || (bannerStatus && bannerContent))) { window.PageEditor.showImportNotes(batchRecord); }
     if (firstImportOpen) {
-      await attempt(backend().markImportReviewed(id));
+      // Opening it does not count as the review: the draft stays Imported (and keeps its Review Imported Document button) until it is saved with a visibility
       // No suggestions came with it (the AI could not be asked at the time, or the draft is from before suggestions were part of a batch): ask now
-      if (!(batchRecord.pending || []).length && window.PageEditor.suggestForOpenPage) {
+      if (!(batchRecord.pending || []).length && !batchRecord.suggestionsAsked && window.PageEditor.suggestForOpenPage) {
         notice('The AI is looking for suggestions\u2026');
         var asked = await window.PageEditor.suggestForOpenPage();
         if (mine !== routing) { return; }
         notice(!asked.ok ? 'The AI could not look for suggestions' + (asked.error ? ' (' + asked.error + ')' : '') + '.' : asked.count ? 'The AI has ' + asked.count + (asked.count === 1 ? ' suggestion' : ' suggestions') + ' for this document.' : 'The AI had no suggestions for this document.');
       }
     }
-    renderUnseen(data.unseen, id, Number(n), current.liveEdit);
+    renderUnseen(data.version && data.version.status === 'sent_back' ? null : data.unseen, id, Number(n), current.liveEdit);   // a page sent back already says what to change: no 'saved changes' notice
     setMainButtonLabel();          // Publish, when this person may publish this page without review
     window.PageEditor.refresh();   // greys Save draft and Delete draft until there is something to save or delete
     if (mine !== routing) { return; }

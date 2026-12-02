@@ -5676,6 +5676,7 @@
           if (!importRecord) { importRecord = { source: '', importedAt: new Date().toISOString(), points: [], suggestions: [] }; }
           showImportSuggestions({ suggestions: reply.suggestions });
         }
+        if (importRecord) { importRecord.suggestionsAsked = true; }
         return { ok: true, count: reply.suggestions.length, error: '' };
       },
       // The page is being submitted for approval: the import banners have done their job
@@ -5698,7 +5699,7 @@
           source: record.source || '', importedAt: record.importedAt || '',
           points: (record.points || []).map(function (p) { return { text: p.text }; }),
           suggestions: (record.suggestions || []).filter(function (entry) { return entry.outcome && entry.outcome !== 'open'; }),
-          pending: record.pending || [], suppressed: (record.suppressed || []).slice(),
+          pending: record.pending || [], suppressed: (record.suppressed || []).slice(), suggestionsAsked: !!record.suggestionsAsked,
           dismissedSuggestions: !!record.dismissedSuggestions, dismissedPoints: !!record.dismissedPoints
         };
         if (!importRecord.dismissedSuggestions) { showImportSuggestions({ suggestions: record.pending || [] }); }

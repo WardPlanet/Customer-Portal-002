@@ -826,3 +826,18 @@ test('the import banners are dismissed for good once the page is submitted', () 
   W.submit(page, 1, scott, team, t(5));
   assert.equal(page.importRecord.dismissedSuggestions, true);
 });
+
+test('an imported draft counts as reviewed only once it is saved with a visibility', () => {
+  const noVisibility = draftText('Imported').replace('[VISIBILITY]\nInternal-Only', '[VISIBILITY]\n');
+  const page = W.createPage(team, noVisibility, scott, t(1), '', { importing: true });
+  W.setImportRecord(page, { source: 'a.docx', importedAt: t(1), needsReview: true, points: [{ text: 'Check' }], suggestions: [] }, scott, team, t(1));
+  assert.equal(W.summary(page).importPending, true);
+  // Opening and saving without a visibility confirms nothing
+  W.saveDraft(page, 1, noVisibility.replace('A description.', 'Edited.'), scott, t(2), team);
+  assert.equal(W.summary(page).importPending, true);
+  assert.throws(() => W.submit(page, 1, scott, team, t(3)), (e) => e.code === 'review_needed');
+  // Saved with a visibility: reviewed
+  W.saveDraft(page, 1, draftText('Imported'), scott, t(4), team);
+  assert.equal(W.summary(page).importPending, false);
+  assert.equal(page.importRecord.reviewedBy, 'Scott Archer');
+});
