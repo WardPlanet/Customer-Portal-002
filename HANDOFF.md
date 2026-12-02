@@ -401,3 +401,6 @@ The 'resubmitted this' bar has an X like the other banners: it hides the list fo
 ## Import Suggestions vs Import Notes
 - The blue bar is 'Import Suggestions' (it said 'AI suggestions'). The yellow bar is just 'Import Notes' (no '9 points to check' count): general notes on how the document was read.
 - A line that is still a template placeholder ('Owner: [Name / Department]') is now an Import Suggestion (remove it) instead of an Import Note (batch-core no longer writes that note; the editor adds the removal suggestion). The import guideline tells the AI that actions on the page are suggestions, never flagged points.
+
+## Approve (no changes needed) goes back to the library
+After approving an expiring or expired page with no changes, the person is taken back to the library, where the page reads Updated 'today' and is no longer expiring (it counts as an update: its 180 days restart).

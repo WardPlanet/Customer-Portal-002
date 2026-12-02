@@ -1999,7 +1999,8 @@
     if (!result) { return false; }
     notice(doneMessage);
     // After deciding on a version you were reading, show the page's history (where the result is)
-    if (/^#\/view\//.test(location.hash)) { location.hash = '#/'; } else { route(); }
+    // Approving a page with no changes (an expiring or expired one) ends the review: back to the library, where it now reads Updated today
+    if (action === 'renew-live' || /^#\/view\//.test(location.hash)) { if (location.hash === '#/' || location.hash === '' || location.hash === '#') { route(); } else { location.hash = '#/'; } } else { route(); }
     return true;
   }
 
