@@ -442,7 +442,7 @@
       var lines = linesFromSegments(segments);
       var labels = Core.labelByRules(lines);
       var titleLine = lines.filter(function (line, n) { return labels[n].role === 'title'; })[0];
-      return (titleLine ? titleLine.text : fileName.replace(/\.[^.]+$/, '')).slice(0, 150);
+      return Core.cleanTitle(titleLine ? titleLine.text : fileName.replace(/\.[^.]+$/, '')).slice(0, 150);
     }
 
     function stepFiles(files) {
@@ -520,8 +520,8 @@
             if (!touched[i] && !marked[i]) { titles[i] = ruleTitle(reads[i].segments, files[i].name); inputs[i].value = titles[i]; }
             if (ai && !touched[i] && !marked[i] && reads[i].segments.length) {
               var sample = reads[i].segments.map(function (piece) { return piece.text; }).join('\n').slice(0, 2500);
-              var answer = await window.PageEditor.aiJson('Give a short, clear title (at most 8 words) for this document, in the words it uses. Reply with JSON only: {"title": "..."}\n\nFile name: ' + files[i].name + '\n\n' + sample);
-              var suggested = answer && typeof answer.title === 'string' ? answer.title.trim().slice(0, 150) : '';
+              var answer = await window.PageEditor.aiJson('Give a short, clear title (at most 8 words) for this document, in the words it uses, without any label that numbers it such as "Page 1:". Reply with JSON only: {"title": "..."}\n\nFile name: ' + files[i].name + '\n\n' + sample);
+              var suggested = answer && typeof answer.title === 'string' ? Core.cleanTitle(answer.title).slice(0, 150) : '';
               if (suggested && !touched[i] && inputs[i].isConnected) { titles[i] = suggested; inputs[i].value = suggested; }
             }
           } catch (error) {

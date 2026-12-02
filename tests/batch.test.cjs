@@ -157,3 +157,28 @@ test('a date or owner line at the top stays on the page and is flagged; a templa
   assert.ok(page.review_notes.some((n) => /gives its own date/.test(n)));
   assert.ok(page.review_notes.some((n) => /template placeholder/.test(n) && /Owner/.test(n)));
 });
+
+test('a "Page 1:" label is not part of a document title', () => {
+  assert.equal(B.cleanTitle('Page 1 (Feature Template Structure): On-Page SEO (Website)'), 'On-Page SEO (Website)');
+  assert.equal(B.cleanTitle('Page 2(Feature Template Structure): Off-Page SEO & Reputation Services'), 'Off-Page SEO & Reputation Services');
+  assert.equal(B.cleanTitle('Page 3(FAQ Template): SEO Frequently Asked Questions'), 'SEO Frequently Asked Questions');
+  assert.equal(B.cleanTitle('Document 4 - Billing'), 'Billing');
+  assert.equal(B.cleanTitle('Page 12: Glossary'), 'Glossary');
+  assert.equal(B.cleanTitle('Page 1'), 'Page 1');                         // a title that is only a label is kept
+  assert.equal(B.cleanTitle('Pages and posts'), 'Pages and posts');       // not a label
+  assert.equal(B.cleanTitle('Part numbering rules'), 'Part numbering rules');
+  // The AI's titles and the heading split both come out clean
+  const plan = B.normalizePlan({ documents: [{ title: 'Page 1 (Feature Template Structure): On-Page SEO (Website)', first: 1, last: 2 }] }, 2);
+  assert.equal(plan.documents[0].title, 'On-Page SEO (Website)');
+  const split = B.splitByHeadings([{ tag: 'H1', text: 'Page 1: Refunds' }, { tag: 'P', text: 'Text.' }, { tag: 'H1', text: 'Page 2: Domains' }, { tag: 'P', text: 'More.' }], 'f.docx');
+  assert.deepEqual(split.documents.map((d) => d.title), ['Refunds', 'Domains']);
+  // The page keeps no leftover heading with the label: the title line is the title
+  const lines = [{ tag: 'H1', text: 'Page 1 (Feature Template Structure): On-Page SEO (Website)' }, { tag: 'P', text: 'Intro text for the page.' }];
+  const page = B.buildPage(lines, [{ role: 'title', level: 0 }, { role: 'paragraph', level: 0 }], { title: 'On-Page SEO (Website)' });
+  assert.equal(page.title, 'On-Page SEO (Website)');
+  assert.ok(!page.blocks.some((b) => b.type === 'header' && /Page 1/.test(b.text)));
+  // ... also when the label was read as a heading instead of a title
+  const asHeading = B.buildPage(lines, [{ role: 'heading', level: 1 }, { role: 'paragraph', level: 0 }], { title: 'On-Page SEO (Website)' });
+  assert.equal(asHeading.title, 'On-Page SEO (Website)');
+  assert.ok(!asHeading.blocks.some((b) => b.type === 'header' && /Page 1/.test(b.text)));
+});

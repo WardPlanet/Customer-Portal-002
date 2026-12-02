@@ -43,7 +43,7 @@
       '- Sections inside one document (a procedure and its sub-headings) belong to that same document. Do not split a document at a sub-heading.',
       '- Things that are not documentation (a cover page, a table of contents, a revision history, a blank or decorative piece) are not documents: list them under "skipped".',
       '- Every piece belongs either to exactly one document or to "skipped". Ranges must not overlap, and must use the numbers shown.',
-      '- Give each document a short plain title (the title it already has, if it has one).',
+      '- Give each document a short plain title (the title it already has, if it has one). Leave out any label that only numbers or names its place in the file, such as "Page 1:", "Document 2 -" or a template name in brackets: "Page 1 (Feature Template Structure): On-Page SEO" is titled "On-Page SEO".',
       '- If the whole file is really one document, return a single document.',
       '',
       'Reply with ONLY a JSON object, no other text, in exactly this shape:',
@@ -53,6 +53,14 @@
       '',
       describeSegments(segments)
     ].join('\n');
+  }
+
+  // A document's title without the label that numbers it in a file of several: "Page 1: On-Page SEO", "Page 2 (Feature Template Structure): Off-Page SEO",
+  // "Document 3 - Billing". What comes after the label is the title; a title that is only a label is left alone.
+  function cleanTitle(text) {
+    var title = String(text || '').trim();
+    var stripped = title.replace(/^(?:page|article|document|doc|topic|part|chapter|item|section)\s*(?:no\.?|#)?\s*[0-9]+\s*(?:\([^)]*\))?\s*[:.\u2013\u2014\-)]\s*/i, '').trim();
+    return stripped || title;
   }
 
   function wholeNumber(value) {
@@ -75,7 +83,7 @@
         problems.push('Document ' + (index + 1) + ' had an invalid range and was left out.');
         return;
       }
-      var title = oneLine(item.title, 150);
+      var title = cleanTitle(oneLine(item.title, 150));
       documents.push({ title: title, first: first, last: last });
     });
 
@@ -128,7 +136,7 @@
     segments.forEach(function (s, i) { if (s.tag === 'H' + level) { starts.push(i + 1); } });
     var documents = starts.map(function (start, i) {
       var last = i + 1 < starts.length ? starts[i + 1] - 1 : count;
-      return { title: oneLine(segments[start - 1].text, 150), first: start, last: last };
+      return { title: cleanTitle(oneLine(segments[start - 1].text, 150)), first: start, last: last };
     });
     var skipped = starts[0] > 1 ? [{ first: 1, last: starts[0] - 1, reason: 'Before the first heading' }] : [];
     return { documents: documents, skipped: skipped, problems: [] };
@@ -358,8 +366,14 @@
     var titleIndex = -1;
     var titleText = String(opts.title || '').trim();
     chosen.forEach(function (l, k) { if (l.role === 'title' && titleIndex < 0) { titleIndex = k; } });
-    if (titleIndex >= 0 && titleText && plainKey(lines[titleIndex].text) !== plainKey(titleText)) { chosen[titleIndex] = { role: 'heading', level: 1 }; titleIndex = -1; }
-    if (!titleText && titleIndex >= 0) { titleText = lines[titleIndex].text; }
+    if (titleIndex >= 0 && titleText && plainKey(cleanTitle(lines[titleIndex].text)) !== plainKey(titleText) && plainKey(lines[titleIndex].text) !== plainKey(titleText)) { chosen[titleIndex] = { role: 'heading', level: 1 }; titleIndex = -1; }
+    if (!titleText && titleIndex >= 0) { titleText = cleanTitle(lines[titleIndex].text); }
+    // A first heading that only carries a "Page 1:" label in front of the title is the title line, whichever way it was labelled
+    if (titleIndex < 0 && titleText) {
+      for (var t = 0; t < Math.min(3, lines.length); t += 1) {
+        if (chosen[t].role === 'heading' && cleanTitle(lines[t].text) !== lines[t].text.trim() && plainKey(cleanTitle(lines[t].text)) === plainKey(titleText)) { chosen[t] = { role: 'title', level: 0 }; titleIndex = t; break; }
+      }
+    }
 
     // A first paragraph that reads like an introduction becomes the description (copied, and taken out of the body)
     var descriptionAt = -1;
@@ -456,6 +470,7 @@
     describeSegments: describeSegments,
     buildScanPrompt: buildScanPrompt,
     normalizePlan: normalizePlan,
+    cleanTitle: cleanTitle,
     splitByHeadings: splitByHeadings,
     wordCount: wordCount,
     joinHtml: joinHtml,

@@ -16,7 +16,9 @@ Keep them short and concrete. Add a rule when you see the AI make the same mista
 - Do not leave anything out. Cover pages, tables of contents, page numbers, headers, footers, revision tables and
   banners are kept as they are, and mentioned in a flagged point so a person can decide.
 - The page title is the document's own title exactly as written (its first heading or title line). If it has none,
-  use the file name without its extension. Never write a new title.
+  use the file name without its extension. Never write a new title. The one exception is a label that only numbers or
+  names the document's place in a larger file, such as "Page 1:", "Document 2 -" or a template name in brackets: leave
+  it out of the title ("Page 1 (Feature Template Structure): On-Page SEO (Website)" is titled "On-Page SEO (Website)").
 - The description is the document's own opening paragraph, copied exactly. If the document does not open with one,
   leave the description empty.
 - When something is unclear, contradictory, out of date or looks wrong, keep it exactly as it is and add a flagged
