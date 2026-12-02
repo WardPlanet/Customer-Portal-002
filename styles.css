@@ -1763,7 +1763,7 @@
 
 /* Add-a-block menu in columns */
 .block-menu { width: min(500px, calc(100vw - 16px)); }
-.block-menu .menu-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.block-menu .menu-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 2px; }   /* two columns, filled top to bottom: Heading, Text, Step, Image | Table, Note, Warning, Code */
 .block-menu .menu-panel[hidden] { display: none; }
 
 /* Formatting buttons above the text being edited */

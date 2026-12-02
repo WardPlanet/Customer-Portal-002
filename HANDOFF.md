@@ -368,3 +368,6 @@ An .odt table was read as one cell holding all of its text ('| Policy Owner[Name
 
 ## No 'allow owner to republish' question at first publish
 Removed the follow-up question the team lead got right after publishing a page for the first time (isFirstInternalPublish / offerOwnerPublishing). The toggle 'Allow owner to republish' in Page setup is the only place to set it (it can be set before publishing).
+
+## Add-block menu order
+The add-block popup is two columns read top to bottom: Heading, Text, Step, Image | Table, Note, Warning, Code (DOM order changed with grid-auto-flow: column, so the arrow keys follow the same order). The toolbar row above the editor is unchanged.
