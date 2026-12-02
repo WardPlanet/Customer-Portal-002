@@ -245,8 +245,25 @@
           var items = Array.prototype.map.call(node.getElementsByTagName('text:list-item'), clean).filter(Boolean);
           if (items.length) { html.push('<ul>' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'); }
         } else if (name === 'table:table') {
-          var cells = clean(node);
-          if (cells) { html.push('<table><tr><td>' + cells + '</td></tr></table>'); }
+          // Each row and cell keeps its place (a header row is the first row). A cell that repeats across (number-columns-repeated) is written out
+          // once per column, up to a sensible width, and empty cells at the end of a row are dropped.
+          var rows = [];
+          Array.prototype.forEach.call(node.getElementsByTagName('table:table-row'), function (row) {
+            var cells = [];
+            Array.prototype.forEach.call(row.children, function (cell) {
+              if (cell.nodeName !== 'table:table-cell' && cell.nodeName !== 'table:covered-table-cell') { return; }
+              // A cell with several paragraphs keeps them apart (a cell is one line in a table block)
+              var paragraphs = Array.prototype.map.call(cell.getElementsByTagName('text:p'), clean).filter(Boolean);
+              var text = cell.nodeName === 'table:covered-table-cell' ? '' : (paragraphs.length ? paragraphs.join('; ') : clean(cell));
+              var repeat = Math.min(Number(cell.getAttribute('table:number-columns-repeated')) || 1, 12);
+              for (var r = 0; r < repeat; r += 1) { cells.push(text); }
+            });
+            while (cells.length && !cells[cells.length - 1]) { cells.pop(); }
+            if (cells.length) { rows.push(cells); }
+          });
+          if (rows.length) {
+            html.push('<table>' + rows.map(function (cells) { return '<tr>' + cells.map(function (text) { return '<td>' + text + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>');
+          }
         } else if (name === 'text:section') {
           walk(node);
         }

@@ -362,3 +362,6 @@ Drafts of live pages now autosave too, but only after a change to the page's CON
 
 ## Titles without a 'Page 1:' label
 A document in a file of several is titled without the label that numbers it ('Page 1 (Feature Template Structure): On-Page SEO (Website)' becomes 'On-Page SEO (Website)'): the scan prompt says so, and Core.cleanTitle also cleans the AI's titles, the heading split, the file-screen name suggestion and the page title (the labelled first line becomes the title, so no leftover heading). The single-document import guideline has the same rule. The AI itself was not run here (no AI in the test browser); the clean-up is code, with tests.
+
+## ODT tables keep their rows and columns
+An .odt table was read as one cell holding all of its text ('| Policy Owner[Name /Department]Approved By... |'). The ODT reader now keeps each row and cell (header row first, repeated cells written out, empty trailing cells dropped, several paragraphs in a cell joined with '; '). Found with the 'Web Documentation Pages' .odt (7 tables; all now come in with their grid). Word (.docx) tables were not affected.
