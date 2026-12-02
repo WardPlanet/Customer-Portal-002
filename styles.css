@@ -3327,3 +3327,7 @@ body.is-readonly .prop-strip .select-field, body.is-readonly .prop-strip .owner-
 
 /* The + in the note / warning / code buttons sits low in its line: lift it 1px so it is centred in the pill with the icon and the word */
 .step-tools button > span:first-child { position: relative; top: -1px; }
+
+/* Heading levels that cannot go here (a heading steps down one level at a time) are greyed out like every other unavailable control, text and tag included */
+#menu-headers button[aria-disabled="true"], #menu-headers button[aria-disabled="true"] * { color: var(--disabled-ink); }
+#menu-headers button[aria-disabled="true"] { cursor: not-allowed; }

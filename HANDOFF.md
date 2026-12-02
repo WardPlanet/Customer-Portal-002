@@ -371,3 +371,6 @@ Removed the follow-up question the team lead got right after publishing a page f
 
 ## Add-block menu order
 The add-block popup is two columns read top to bottom: Heading, Text, Step, Image | Table, Note, Warning, Code (DOM order changed with grid-auto-flow: column, so the arrow keys follow the same order). The toolbar row above the editor is unchanged.
+
+## Heading levels greyed out when they cannot go there
+In the add-block menu the heading levels that would skip a level (for example H3 straight after H1, or anything but H1 on an empty page) were marked unavailable but their sample text and tag stayed black, so they looked usable. They now use the standard greyed-out text colour (--disabled-ink).
