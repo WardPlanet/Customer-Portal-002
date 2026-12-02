@@ -1075,13 +1075,13 @@
       });
     }
 
-    // No + line sits directly above or below "+ Add a block" (the button covers that spot), and two
-    // + lines never sit side by side. The + under the description always stays.
+    // Every block has a + line under it, the last one too (so a block can be added right after it). No + line sits directly below "+ Add a block", and
+    // two + lines never sit side by side. The + under the description always stays.
     function removeRedundantInserters() {
       var addButton = byId('add-block');
       var topLine = contentEl.firstElementChild;
       if (addButton) {
-        [addButton.previousElementSibling, addButton.nextElementSibling].forEach(function (neighbour) {
+        [addButton.nextElementSibling].forEach(function (neighbour) {
           if (neighbour && neighbour !== topLine && neighbour.classList.contains('section-insert')) { neighbour.remove(); }
         });
       }
@@ -1822,8 +1822,8 @@
           && ((next.type === 'step' && next.continues) || next.type === 'note' || next.type === 'warning');
 
         contentEl.appendChild(buildBlockElement(values.type, values));
-        // The last block above the button needs no insert line: "+ Add a block" sits right below it
-        if (!skipsInserter && !isLastAboveButton) {
+        // The last block above the button has its + line too, like every other block
+        if (!skipsInserter) {
           contentEl.appendChild(createInserter(null));
         }
         if (isLastAboveButton) { appendAddButton(); }

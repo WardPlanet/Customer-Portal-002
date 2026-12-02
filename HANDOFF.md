@@ -374,3 +374,6 @@ The add-block popup is two columns read top to bottom: Heading, Text, Step, Imag
 
 ## Heading levels greyed out when they cannot go there
 In the add-block menu the heading levels that would skip a level (for example H3 straight after H1, or anything but H1 on an empty page) were marked unavailable but their sample text and tag stayed black, so they looked usable. They now use the standard greyed-out text colour (--disabled-ink).
+
+## A + line under the last block too
+Every block now has its + insert line, including the last block above the 'Add block' button (it used to be removed as 'redundant'). removeRedundantInserters only drops a line directly BELOW the Add block button and double lines; layoutContent no longer skips the line above the button.
