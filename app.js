@@ -205,6 +205,12 @@
         var savedPage = !!(host && host.isSavedPage && host.isSavedPage());
         del.setAttribute('aria-disabled', String(!savedPage));
         del.title = savedPage ? '' : 'Save the draft first. There is nothing to delete yet';
+        // A page sent back with changes requested: Submit for approval waits until something on the page has been changed
+        if (host && host.changeRequestOpen && host.changeRequestOpen() && !(byId('save-status').classList.contains('is-unsaved') && pageHasContent())) {
+          main.setAttribute('aria-disabled', 'true');
+          main.setAttribute('data-nochange', 'true');
+          main.title = 'Change something on the page first';
+        }
         return;
       }
       var changed = byId('save-status').classList.contains('is-unsaved') && pageHasContent();

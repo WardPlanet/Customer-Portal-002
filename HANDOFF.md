@@ -385,3 +385,6 @@ Every block now has its + insert line, including the last block above the 'Add b
 ## An import is reviewed only once saved with a visibility; no 'saved changes' notice on requested changes
 - Opening an imported draft no longer marks it reviewed. It stays Imported (yellow bar and 'Review Imported Document' button in the library, submit/publish blocked) until it is saved with a visibility chosen (workflow.saveDraft sets reviewedAt/By then). The AI is asked for suggestions on first open only (record.suggestionsAsked).
 - A page sent back with changes requested no longer shows the '<name> saved changes to this draft' notice (the yellow change-request bar says what to do).
+
+## Sent back works like an import to review
+A page sent back with changes requested shows only a yellow 'Review Change Request' button (no Submit for approval) and the same lighter-yellow left bar as an imported document ('needs review'), until something on the page has been changed. The editor's Submit for approval is greyed ('Change something on the page first') until then, and the server refuses it (no_changes). Once the text differs, the row is a normal draft: grey bar, Submit for approval and Edit. (workflow: version.sentBackText, summary.changeRequestPending, changeRequestUnchanged.)

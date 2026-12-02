@@ -704,10 +704,16 @@
     return newVersion(page, source.text, actor, now, release ? 'Restored from version ' + release : 'Restored from an earlier draft');
   }
 
+  // A page sent back with changes requested has not been changed yet while its text is still what was sent back
+  function changeRequestUnchanged(version) {
+    return !!(version && version.status === STATUS.SENT_BACK && typeof version.sentBackText === 'string' && version.text === version.sentBackText);
+  }
+
   function submit(page, n, actor, team, now) {
     requireActor(actor);
     requireImportReviewed(page);
     var version = versionOf(page, n);
+    if (changeRequestUnchanged(version)) { throw new WorkflowError('no_changes', 'Review the change request and update the page before sending it for approval again.', 409); }
     if (version.status !== STATUS.DRAFT && version.status !== STATUS.SENT_BACK) {
       throw new WorkflowError('not_editable', 'Only a draft can be submitted for approval.', 409);
     }
@@ -826,6 +832,7 @@
       throw new WorkflowError('comment_needed', 'Say what needs to change, so the author knows what to fix.', 422);
     }
     version.status = STATUS.SENT_BACK;
+    version.sentBackText = version.text;   // what the owner has to change: it cannot go back for approval until the text differs
     version.decidedBy = actor.name;
     version.decidedAt = now;
     version.decisionComment = String(comment).trim();
@@ -893,6 +900,7 @@
     if (!String(comment || '').trim()) { throw new WorkflowError('comment_needed', 'Say what needs to change, so the owner knows what to fix.', 422); }
     var v = startEdit(page, actor, now);
     v.status = STATUS.SENT_BACK;
+    v.sentBackText = v.text;
     v.decidedBy = actor.name;
     v.decidedAt = now;
     v.decisionComment = String(comment).trim();
@@ -1029,6 +1037,7 @@
       owner: shown.owner,
       ownerDefault: fields(shown.text).ownerDefault,
       importPending: importReviewPending(page),   // a batch-uploaded draft nobody has opened yet
+      changeRequestPending: !!(working && changeRequestUnchanged(working)),   // sent back with changes requested and nothing changed yet
       reviewer: fields(shown.text).reviewer || '',
       linkedRoles: fields(shown.text).linkedRoles,
       state: state,
@@ -1058,7 +1067,7 @@
     if (!actor || !actor.name) { return actions; }
     var lead = isLead(actor, team);
     var pendingImport = importReviewPending(page);   // it has to be opened and checked first
-    if (v.status === STATUS.DRAFT || v.status === STATUS.SENT_BACK) { actions.push('edit'); if (!pendingImport) { actions.push('submit'); } if (page.liveVersion && (lead || isMine(page, actor) || v.author === actor.name)) { actions.push('discard'); } }
+    if (v.status === STATUS.DRAFT || v.status === STATUS.SENT_BACK) { actions.push('edit'); if (!pendingImport && !changeRequestUnchanged(v)) { actions.push('submit'); } if (page.liveVersion && (lead || isMine(page, actor) || v.author === actor.name)) { actions.push('discard'); } }
     if ((v.status === STATUS.DRAFT || v.status === STATUS.SENT_BACK || v.status === STATUS.SUBMITTED) && canPublishDirectly(actor, team, page) && !pendingImport) { actions.push('publish'); }
     if (v.status === STATUS.SUBMITTED) {
       // Locked for its owner until the team lead decides: no edit. The owner can cancel the review (withdraw); the lead can also edit it, take it back, publish it or send it back.

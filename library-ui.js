@@ -1429,7 +1429,7 @@
       var row = el('tr', 'lib-row');
       var expiry = expiryOf(p);
       if (p.deleteRequest) { row.classList.add('is-delete-requested'); }
-      if (isOwnDraft(p)) { row.classList.add(p.state === 'sent_back' ? 'is-sent-back' : 'is-draft'); }
+      if (isOwnDraft(p)) { row.classList.add(p.state === 'sent_back' && p.changeRequestPending ? 'is-sent-back' : 'is-draft'); }   // yellow only while the change request still needs reviewing
       if (p.importPending && p.state === 'draft') { row.classList.add('is-import-pending'); }   // an imported document waiting for its review: an orange bar   // a blue bar; an orange one when changes were requested
       if (reviewsFirstBar() && isWaitingForReview(p)) { row.classList.add('is-waiting'); }   // light green, for the lead
       if (expiry && expiry.soon) { row.classList.add(expiry.expired ? 'is-expired' : 'is-expiring'); }   // the row tint: light yellow; red once expired
@@ -1598,7 +1598,7 @@
         var lead = actorIsLead();
         // Edit: opens the version being worked on, or starts a new draft from the live one (same as the page's own Edit button)
         var editButton;
-        if (p.state === 'sent_back' && p.workingVersion) {
+        if (p.state === 'sent_back' && p.workingVersion && p.changeRequestPending) {
           // A page the lead sent back with changes requested: the button reads Review Change Request, in yellow like Review Imported Document
           editButton = button('Review Change Request', 'row-btn row-btn-imported', function () { location.hash = '#/edit/' + p.id + '/' + p.workingVersion.n; });
           editButton.setAttribute('aria-label', 'Review the change request for ' + p.title);
@@ -1626,7 +1626,7 @@
         if (lockedInReview) { row.classList.add('is-locked'); }   // grey: it cannot be acted on until the lead decides
         // Someone who is not the team lead sends their own draft to the lead from here. Once sent, the page is locked and reads "In Review".
         // A live page's draft counts only once it has saved changes: opening Edit and leaving without saving leaves a copy of the live text, which is not worth sending
-        if (!lead && !actingAsAdmin() && p.workingVersion && (p.workingVersion.status === 'draft' || p.workingVersion.status === 'sent_back') && (!p.liveVersion || p.workingVersion.changed) && !p.importPending) {
+        if (!lead && !actingAsAdmin() && p.workingVersion && (p.workingVersion.status === 'draft' || p.workingVersion.status === 'sent_back') && !p.changeRequestPending && (!p.liveVersion || p.workingVersion.changed) && !p.importPending) {
           var submitButton = button('Submit for approval', 'row-btn row-btn-publish', async function () {
             if (!(await confirmSubmit(p.title))) { return; }
             if (await attempt(backend().act(p.id, p.workingVersion.n, 'submit'))) {
@@ -2099,6 +2099,8 @@
     window.PageEditor.setLabel(data.version.title || 'Untitled page');
     current = { id: id, n: Number(n), backTo: '#/' };
     var detail = await attempt(backend().get(id));
+    current.changeRequest = !!(detail && detail.page && detail.page.changeRequestPending);   // sent back and not changed yet: Submit waits for a change
+    current.requestBaseText = current.changeRequest ? data.text : undefined;   // the text that was sent back: the page is 'changed' once it differs
     current.ownerPublishes = !!(detail && detail.page && detail.page.ownerPublishes && !actorIsLead() && !actingAsAdmin());
     current.liveEdit = !!(detail && detail.page && detail.page.liveVersion);   // changes to a live page are saved only by hand
     current.draftChanged = !!(current.liveEdit && detail.page.workingVersion && detail.page.workingVersion.changed);
@@ -5083,6 +5085,7 @@
         window.PageEditor.refresh();
       } else {
         await backend().save(current.id, current.n, text);
+        if (current.requestBaseText !== undefined) { current.changeRequest = text === current.requestBaseText; }
         if (current.liveEdit) { current.draftChanged = true; }   // there is now a saved draft that differs from the live page
         renderUnseen(null);                                      // saving on top of the draft means having seen it
       }
@@ -5133,6 +5136,7 @@
       var name = (ownerKey && personFor(ownerKey)) || 'the owner';
       return askAllowOwnerRepublish(name, window.PageEditor.title());
     },
+    changeRequestOpen: function () { return !!current.changeRequest; },   // sent back and not changed yet
     isSavedPage: function () { return current.id !== null; },   // the page exists in the library (Delete draft needs that)
     hasSavedDraftChanges: function () { return !!current.draftChanged; },   // the saved draft of this live page differs from the live version
     // Every draft is autosaved, a draft of a live page too (it never touches the live page). The editor only autosaves after a change to the page's
@@ -5147,6 +5151,7 @@
         return true;
       }
       await backend().save(current.id, current.n, text);
+      if (current.requestBaseText !== undefined) { current.changeRequest = text === current.requestBaseText; }
       if (current.liveEdit) { current.draftChanged = true; }   // there is now a saved draft that differs from the live page
       window.PageEditor.setLabel(window.PageEditor.title() || 'Untitled page');
       await this.keepImportRecord();

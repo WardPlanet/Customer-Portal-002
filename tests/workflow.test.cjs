@@ -841,3 +841,20 @@ test('an imported draft counts as reviewed only once it is saved with a visibili
   assert.equal(W.summary(page).importPending, false);
   assert.equal(page.importRecord.reviewedBy, 'Scott Archer');
 });
+
+test('a page sent back cannot go for approval again until something has changed', () => {
+  const page = W.createPage(team, draftText('Needs work'), scott, t(1));
+  W.submit(page, 1, scott, team, t(2));
+  W.sendBack(page, 1, 'Add the refund limit.', micah, team, t(3));
+  assert.equal(W.summary(page).changeRequestPending, true);
+  assert.ok(!W.history(page, scott, team).find((h) => h.n === 1).actions.includes('submit'));
+  assert.throws(() => W.submit(page, 1, scott, team, t(4)), (e) => e.code === 'no_changes');
+  // Saving the same text changes nothing; a real change does
+  W.saveDraft(page, 1, draftText('Needs work'), scott, t(5), team);
+  assert.equal(W.summary(page).changeRequestPending, true);
+  W.saveDraft(page, 1, draftText('Needs work', 'plain detail plus the refund limit'), scott, t(6), team);
+  assert.equal(W.summary(page).changeRequestPending, false);
+  assert.ok(W.history(page, scott, team).find((h) => h.n === 1).actions.includes('submit'));
+  W.submit(page, 1, scott, team, t(7));
+  assert.equal(W.summary(page).state, 'in_review');
+});
