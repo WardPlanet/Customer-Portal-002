@@ -2145,7 +2145,10 @@
     var lines = [];
     var tone = 'info';
     // The team lead sees what the author changed since asking for changes: a bar at the top listing each change
-    if (data.resubmitted && data.resubmitted.ops && data.resubmitted.ops.length && window.PageEditor.showResubmitted) {
+    var resubmittedKey = 'wiki-resubmitted-dismissed:' + (window.Store.getActor ? window.Store.getActor() : '') + ':' + id + ':' + n + ':' + (data.resubmitted ? data.resubmitted.at : '');
+    var resubmittedDismissed = false;
+    try { resubmittedDismissed = !!localStorage.getItem(resubmittedKey); } catch (error) { resubmittedDismissed = false; }
+    if (!resubmittedDismissed && data.resubmitted && data.resubmitted.ops && data.resubmitted.ops.length && window.PageEditor.showResubmitted) {
       var plainOf = function (raw) {
         // One line per change: a step's number is dropped and its title, detail and items are joined with a dash
         var parts = String(raw || '').split('\n').map(function (line) { return line.trim(); }).filter(function (line) { return line && !/^\[[A-Z0-9 \-]+\]$/.test(line); });
@@ -2156,7 +2159,7 @@
       window.PageEditor.showResubmitted({
         title: (data.resubmitted.by || 'The author') + ' resubmitted this \u00B7 ' + changeCount + (changeCount === 1 ? ' change' : ' changes') + ' since you asked for changes',
         items: data.resubmitted.ops.map(function (op) { return { head: (OP_WORDS[op.op] || 'Changed') + ': ' + op.label, before: plainOf(op.before), after: plainOf(op.after) }; })
-      });
+      }, function () { try { localStorage.setItem(resubmittedKey, '1'); } catch (error) { /* it shows again next time */ } });   // the X keeps it gone for this resubmission
     }
     // The team lead's note when the page was sent back: a yellow bar like the Import Notes, until the creator dismisses it with the X or submits the page again
     if (hist && hist.status === 'sent_back' && hist.decisionComment && window.PageEditor.showChangeRequest) {

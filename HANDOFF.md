@@ -395,3 +395,5 @@ When a sent-back page is resubmitted, the lead's Review (editor) shows a blue ba
 ## AI suggestions on headings, and the resubmitted bar is an accordion
 - Applying an AI suggestion to a heading deleted it when the AI answered with a title and no text (applySuggestion set the field to an empty text). It now uses the text, else the title, and never writes an empty replacement.
 - The 'resubmitted this' bar for the lead starts closed like the other accordions.
+
+The 'resubmitted this' bar has an X like the other banners: it hides the list for that resubmission (kept in this browser per person, page, version and resubmission time).

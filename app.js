@@ -4018,6 +4018,12 @@
       saveImportRecordSoon();
     });
     // For the team lead: what the author changed since the page was sent back (a blue bar at the top, open, with a list the lead can fold)
+    var resubmittedDismissed = null;
+    byId('resubmitted-changes-close').innerHTML = CLOSE_ICON;
+    byId('resubmitted-changes-close').addEventListener('click', function () {
+      byId('resubmitted-changes').hidden = true;
+      if (resubmittedDismissed) { resubmittedDismissed(); }
+    });
     byId('resubmitted-changes-head').addEventListener('click', function () { setBarOpen('resubmitted-changes', byId('resubmitted-changes-head').getAttribute('aria-expanded') !== 'true'); });
     // The team lead's note when a page was sent back: a yellow bar, the same colour as the Import Notes, until the creator dismisses it
     var changeRequestDismissed = null;
@@ -5692,7 +5698,8 @@
         return { ok: true, count: reply.suggestions.length, error: '' };
       },
       // The page is being submitted for approval: the import banners have done their job
-      showResubmitted: function (info) {
+      showResubmitted: function (info, onDismiss) {
+        resubmittedDismissed = onDismiss || null;
         var list = byId('resubmitted-changes-list');
         list.textContent = '';
         (info.items || []).forEach(function (item) {
