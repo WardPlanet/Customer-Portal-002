@@ -391,3 +391,7 @@ A page sent back with changes requested shows only a yellow 'Review Change Reque
 
 ## What changed since the page was sent back (for the team lead)
 When a sent-back page is resubmitted, the lead's Review (editor) shows a blue bar at the top: '<author> resubmitted this · N changes since you asked for changes', with each change as Was / Now (title, description and blocks, via Workflow.diffContent against version.sentBackText). The server returns it to leads only (getVersion.resubmitted = Workflow.resubmittedChanges). Not shown to the owner.
+
+## AI suggestions on headings, and the resubmitted bar is an accordion
+- Applying an AI suggestion to a heading deleted it when the AI answered with a title and no text (applySuggestion set the field to an empty text). It now uses the text, else the title, and never writes an empty replacement.
+- The 'resubmitted this' bar for the lead starts closed like the other accordions.

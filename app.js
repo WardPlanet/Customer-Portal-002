@@ -3460,7 +3460,9 @@
         if (suggestion.title) { setFieldText(host.querySelector('.step-title'), suggestion.title); }
         if (suggestion.text) { setFieldText(host.querySelector('.step-text'), suggestion.text); }
       } else {
-        setFieldText(host.querySelector('[contenteditable]'), suggestion.text);
+        // A heading (or any single field) takes the suggestion's text; an AI that answered with a title only gives the title. Never an empty replacement.
+        var replacement = suggestion.text || suggestion.title;
+        if (replacement) { setFieldText(host.querySelector('[contenteditable]'), replacement); }
       }
       markDirty();
       refreshOutline();
@@ -5709,7 +5711,7 @@
         });
         byId('resubmitted-changes-title').textContent = info.title;
         byId('resubmitted-changes').hidden = !(info.items && info.items.length);
-        setBarOpen('resubmitted-changes', true);
+        setBarOpen('resubmitted-changes', false);   // an accordion, closed like the others
       },
       showChangeRequest: function (request, onDismiss) {
         changeRequestDismissed = onDismiss || null;
