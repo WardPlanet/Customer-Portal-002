@@ -3331,3 +3331,7 @@ body.is-readonly .prop-strip .select-field, body.is-readonly .prop-strip .owner-
 /* Heading levels that cannot go here (a heading steps down one level at a time) are greyed out like every other unavailable control, text and tag included */
 #menu-headers button[aria-disabled="true"], #menu-headers button[aria-disabled="true"] * { color: var(--disabled-ink); }
 #menu-headers button[aria-disabled="true"] { cursor: not-allowed; }
+
+/* The team lead's change request (yellow, like the Import Notes): the note is shown in the bar itself */
+.change-request-head { cursor: default; }
+.change-request-note { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }

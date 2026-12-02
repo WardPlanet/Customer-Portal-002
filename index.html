@@ -241,6 +241,15 @@
           </div>
           <!-- After an import: two expandable bars at the top. AI suggestions (each approved or denied) and the points the AI flagged to check. -->
           <div class="import-bars">
+            <div class="lib-bar is-yellow" id="change-request" hidden>
+              <div class="import-bar-top">
+                <div class="lib-bar-head change-request-head">
+                  <span class="lib-bar-text" id="change-request-title"></span>
+                </div>
+                <button type="button" class="import-bar-close" id="change-request-close" aria-label="Dismiss the change request" title="Dismiss the change request"></button>
+              </div>
+              <div class="import-bar-body" id="change-request-body"><p class="change-request-note" id="change-request-note"></p></div>
+            </div>
             <div class="lib-bar is-blue" id="import-suggestions" hidden>
               <div class="import-bar-top">
                 <button type="button" class="lib-bar-head" id="import-suggestions-head" aria-expanded="false" aria-controls="import-suggestions-body">

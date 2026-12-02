@@ -377,3 +377,7 @@ In the add-block menu the heading levels that would skip a level (for example H3
 
 ## A + line under the last block too
 Every block now has its + insert line, including the last block above the 'Add block' button (it used to be removed as 'redundant'). removeRedundantInserters only drops a line directly BELOW the Add block button and double lines; layoutContent no longer skips the line above the button.
+
+## Banners stay until dismissed; change requests
+- The AI suggestions bar and the Import Notes bar start closed and now show every time the draft is opened, until the creator dismisses each with its X or the page is submitted for approval (workflow.submit sets dismissedSuggestions/dismissedPoints on the import record). A dismissed suggestion card stays dismissed (import record 'suppressed' keys); suggestions already applied no longer show (they change nothing). Single-document imports now keep their AI suggestions (record.pending) so they can be shown again too.
+- When the team lead sends a page back, the note shows in a yellow bar (same colour as Import Notes) with an X, every time the page is opened until the creator dismisses it (kept in this browser, per person/page/version) or submits again. In the library the owner's button on that row is a yellow 'Review Change Request' (row-btn-imported), opening the editor.

@@ -716,6 +716,8 @@
     version.submittedAt = now;
     version.submittedBy = actor.name;
     version.decisionComment = '';
+    // Submitting the page ends the import banners (AI suggestions, Import Notes) for good, even if it is sent back later
+    if (page.importRecord) { page.importRecord.dismissedSuggestions = true; page.importRecord.dismissedPoints = true; }
     touch(page, version, actor, now);
     return version;
   }
@@ -1325,6 +1327,10 @@
       needsReview: raw.needsReview === true,
       reviewedAt: text(raw.reviewedAt, 40),
       reviewedBy: text(raw.reviewedBy, 200),
+      // The banners (AI suggestions, Import Notes) stay until the creator dismisses them or submits the page: what was dismissed is kept here
+      dismissedSuggestions: raw.dismissedSuggestions === true,
+      dismissedPoints: raw.dismissedPoints === true,
+      suppressed: (Array.isArray(raw.suppressed) ? raw.suppressed : []).slice(0, 60).map(function (k) { return text(k, 300); }).filter(Boolean),
       // The AI's suggestions as it gave them, to be shown when the draft is first opened (batch only; the browser cannot change them later)
       pending: (Array.isArray(raw.pending) ? raw.pending : []).slice(0, 30).map(function (item) {
         item = item && typeof item === 'object' ? item : {};
@@ -1366,6 +1372,8 @@
     if (existing && existing.importedAt !== record.importedAt) { return false; }   // an earlier import's record stays as it was
     // Whether a review is needed, and whether it has happened, are not the browser's to change after the first save
     if (existing) {
+      record.dismissedSuggestions = record.dismissedSuggestions || existing.dismissedSuggestions === true;   // once dismissed, it stays dismissed
+      record.dismissedPoints = record.dismissedPoints || existing.dismissedPoints === true;
       record.needsReview = existing.needsReview; record.reviewedAt = existing.reviewedAt; record.reviewedBy = existing.reviewedBy; record.pending = existing.pending || [];
     } else { record.reviewedAt = ''; record.reviewedBy = ''; }
     // Who decided and when is set here, not taken from the browser

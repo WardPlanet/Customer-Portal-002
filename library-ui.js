@@ -1597,11 +1597,18 @@
         var deleteCell = el('td', 'lib-row-actions');
         var lead = actorIsLead();
         // Edit: opens the version being worked on, or starts a new draft from the live one (same as the page's own Edit button)
-        var editButton = button('Edit', 'row-btn', async function () {
-          var result = await attempt(backend().edit(p.id, editSession));
-          if (result) { location.hash = '#/edit/' + p.id + '/' + result.version; }
-        });
-        editButton.setAttribute('aria-label', 'Edit ' + p.title);
+        var editButton;
+        if (p.state === 'sent_back' && p.workingVersion) {
+          // A page the lead sent back with changes requested: the button reads Review Change Request, in yellow like Review Imported Document
+          editButton = button('Review Change Request', 'row-btn row-btn-imported', function () { location.hash = '#/edit/' + p.id + '/' + p.workingVersion.n; });
+          editButton.setAttribute('aria-label', 'Review the change request for ' + p.title);
+        } else {
+          editButton = button('Edit', 'row-btn', async function () {
+            var result = await attempt(backend().edit(p.id, editSession));
+            if (result) { location.hash = '#/edit/' + p.id + '/' + result.version; }
+          });
+          editButton.setAttribute('aria-label', 'Edit ' + p.title);
+        }
         var rowLockNote = lockEditButton(editButton, p);
         // Review is the main button for an expired page, and for a page just submitted (the team lead's to approve or send back)
         var submittedForLead = lead && p.workingVersion && isWaitingForReview(p);
@@ -2097,8 +2104,12 @@
     current.draftChanged = !!(current.liveEdit && detail.page.workingVersion && detail.page.workingVersion.changed);
     // A batch-uploaded draft opened for the first time: the import notes show at the top, as after an individual upload, and it now counts as reviewed
     var batchRecord = detail && detail.page && detail.page.importRecord;
-    if (batchRecord && batchRecord.needsReview && !batchRecord.reviewedAt) {
-      if (window.PageEditor.showImportNotes) { window.PageEditor.showImportNotes(batchRecord); }
+    var firstImportOpen = !!(batchRecord && batchRecord.needsReview && !batchRecord.reviewedAt);
+    // The import banners (AI suggestions, Import Notes) stay every time the draft is opened, until the creator dismisses them with the X or submits the page
+    var bannerStatus = data.version && (data.version.status === 'draft' || data.version.status === 'sent_back');
+    var bannerContent = !!(batchRecord && ((batchRecord.points || []).length || (batchRecord.pending || []).length) && !(batchRecord.dismissedSuggestions && batchRecord.dismissedPoints));
+    if (batchRecord && window.PageEditor.showImportNotes && (firstImportOpen || (bannerStatus && bannerContent))) { window.PageEditor.showImportNotes(batchRecord); }
+    if (firstImportOpen) {
       await attempt(backend().markImportReviewed(id));
       // No suggestions came with it (the AI could not be asked at the time, or the draft is from before suggestions were part of a batch): ask now
       if (!(batchRecord.pending || []).length && window.PageEditor.suggestForOpenPage) {
@@ -2131,9 +2142,14 @@
     // The banner appears only when there is something to act on: a sent-back note, or the points flagged by an import
     var lines = [];
     var tone = 'info';
-    if (hist && hist.status === 'sent_back' && hist.decisionComment) {
-      lines.push('Sent back by ' + hist.decidedBy + ': \u201c' + hist.decisionComment + '\u201d');
-      tone = 'warn';
+    // The team lead's note when the page was sent back: a yellow bar like the Import Notes, until the creator dismisses it with the X or submits the page again
+    if (hist && hist.status === 'sent_back' && hist.decisionComment && window.PageEditor.showChangeRequest) {
+      var requestKey = 'wiki-change-request-dismissed:' + (window.Store.getActor ? window.Store.getActor() : '') + ':' + id + ':' + n;
+      var requestDismissed = false;
+      try { requestDismissed = !!localStorage.getItem(requestKey); } catch (error) { requestDismissed = false; }
+      if (!requestDismissed) {
+        window.PageEditor.showChangeRequest({ by: hist.decidedBy, comment: hist.decisionComment }, function () { try { localStorage.setItem(requestKey, '1'); } catch (error) { /* it shows again next time */ } });
+      }
     }
     // The blue bar stays while the page is edited, with the same buttons as the review view, except that Edit has become Review (it goes back to
     // reading the page). The owner: Submit and Review. The team lead (and Admin): Publish, Review, and Request changes when the page is waiting for review.
@@ -5078,6 +5094,7 @@
       // The team lead (and Admin) do not send their own work for review: the main button publishes
       if (actorIsLead() || actingAsAdmin() || current.ownerPublishes) { return this.publish(text); }
       if (!(await confirmSubmit(window.PageEditor.title()))) { throw new Error('Not submitted. Your changes are still here.'); }
+      if (window.PageEditor.dismissImportBars) { window.PageEditor.dismissImportBars(); }   // submitting the page ends the import banners
       await this.save(text);
       await backend().act(current.id, current.n, 'submit');
       var id = current.id;

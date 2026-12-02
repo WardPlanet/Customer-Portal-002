@@ -3535,6 +3535,8 @@
       if (importBox) { importBox.hidden = true; byId('import-suggestions-list').textContent = ''; }
       var pointsBox = byId('import-points');
       if (pointsBox) { pointsBox.hidden = true; byId('import-points-list').textContent = ''; }
+      var requestBox = byId('change-request');
+      if (requestBox) { requestBox.hidden = true; }
     }
 
     // Shows one suggestion card inside its section, replacing any card that section already has
@@ -3996,12 +3998,26 @@
       box.hidden = true;
       byId('import-suggestions-list').textContent = '';
       pendingSuggestions = [];
-      if (importRecord) { importRecord.suggestions.forEach(function (entry) { if (entry.outcome === 'open') { entry.outcome = 'dismissed'; } }); }   // removing the bar dismisses what was left
+      if (importRecord) { importRecord.suggestions.forEach(function (entry) { if (entry.outcome === 'open') { entry.outcome = 'dismissed'; } }); importRecord.dismissedSuggestions = true; }   // removing the bar dismisses what was left, for good
+      saveImportRecordSoon();
     });
     byId('import-points-close').addEventListener('click', function () {
       byId('import-points').hidden = true;
       byId('import-points-list').textContent = '';
+      if (importRecord) { importRecord.dismissedPoints = true; }   // for good: the notes do not come back when the page is opened again
+      saveImportRecordSoon();
     });
+    // The team lead's note when a page was sent back: a yellow bar, the same colour as the Import Notes, until the creator dismisses it
+    var changeRequestDismissed = null;
+    byId('change-request-close').innerHTML = CLOSE_ICON;
+    byId('change-request-close').addEventListener('click', function () {
+      byId('change-request').hidden = true;
+      if (changeRequestDismissed) { changeRequestDismissed(); }
+    });
+    // The banners stay until the creator dismisses them or submits the page, so what they dismissed is kept with the page's import record
+    function saveImportRecordSoon() {
+      if (window.PageHost && window.PageHost.keepImportRecord) { Promise.resolve(window.PageHost.keepImportRecord()).catch(function () { /* kept with the next save */ }); }
+    }
 
     // ---------- AI suggestions after an import ----------
     // The import never changes wording. Whatever the AI would improve comes back as suggestions, listed at the top of the page with Approve
@@ -4207,6 +4223,11 @@
       });
 
       // A missing title, then a missing description, always come first
+      // Suggestions the person dismissed in an earlier session stay dismissed when the page is opened again
+      function rowKey(row) { return [row.action, String(row.now || '').slice(0, 120), String(row.proposed || '').slice(0, 120)].join('|'); }
+      if (importRecord && importRecord.suppressed && importRecord.suppressed.length) {
+        rows = rows.filter(function (row) { return importRecord.suppressed.indexOf(rowKey(row)) < 0; });
+      }
       function rank(row) {
         var fills = row.action === 'add' || row.action === 'combine';
         return fills && row.suggestion.target === 'title' ? 0 : fills && row.suggestion.target === 'description' ? 1 : 2;
@@ -4293,6 +4314,15 @@
           return b;
         }
         function changed() { syncPending(); updateTitle(); }
+        // A dismissed suggestion is kept in the import record, so it does not come back when the page is opened again
+        function rememberDismissed(row, dismissed) {
+          if (!importRecord) { return; }
+          importRecord.suppressed = importRecord.suppressed || [];
+          var key = rowKey(row), at = importRecord.suppressed.indexOf(key);
+          if (dismissed && at < 0) { importRecord.suppressed.push(key); }
+          if (!dismissed && at >= 0) { importRecord.suppressed.splice(at, 1); }
+          saveImportRecordSoon();
+        }
         row.decide = function (value) { decide(value); };   // used to apply the automatic style fixes below
         function showChoices() {
           choices.textContent = '';
@@ -4345,6 +4375,7 @@
           }
           row.decision = value;
           row.entry.outcome = value === 'approved' ? 'applied' : 'dismissed';
+          rememberDismissed(row, value === 'denied');
           showChoices();
           changed();
         }
@@ -4371,6 +4402,7 @@
           row.decision = '';
           row.gone = false;
           row.entry.outcome = 'open';
+          rememberDismissed(row, false);
           showChoices();
           changed();
         }
@@ -4675,7 +4707,7 @@
         await addMissingOpeners(result, sample);
         applyDraft(importResultToSections(result));
         setStatus('Imported, not saved yet', false);
-        importRecord = { source: result.source || file.name, importedAt: new Date().toISOString(), points: (result.review_notes || []).map(function (note) { return { text: note }; }), suggestions: [] };
+        importRecord = { source: result.source || file.name, importedAt: new Date().toISOString(), points: (result.review_notes || []).map(function (note) { return { text: note }; }), suggestions: [], pending: (result.suggestions || []).slice(0, 30), suppressed: [] };
         showImportSuggestions(result);
         showImportPoints(result.review_notes);
         return true;
@@ -5643,18 +5675,35 @@
         if (reply.suggestions.length) {
           if (!importRecord) { importRecord = { source: '', importedAt: new Date().toISOString(), points: [], suggestions: [] }; }
           showImportSuggestions({ suggestions: reply.suggestions });
-          if (!byId('import-suggestions').hidden) { setBarOpen('import-suggestions', true); }
         }
         return { ok: true, count: reply.suggestions.length, error: '' };
       },
+      // The page is being submitted for approval: the import banners have done their job
+      showChangeRequest: function (request, onDismiss) {
+        changeRequestDismissed = onDismiss || null;
+        byId('change-request-title').textContent = 'Changes requested' + (request.by ? ' by ' + request.by : '');
+        byId('change-request-note').textContent = request.comment || '';
+        byId('change-request').hidden = false;
+      },
+      dismissImportBars: function () {
+        if (importRecord) { importRecord.dismissedSuggestions = true; importRecord.dismissedPoints = true; }
+        byId('import-suggestions').hidden = true;
+        byId('import-points').hidden = true;
+      },
       showImportNotes: function (record) {
         if (!record) { return; }
-        importRecord = { source: record.source || '', importedAt: record.importedAt || '', points: (record.points || []).map(function (p) { return { text: p.text }; }), suggestions: [] };
-        showImportSuggestions({ suggestions: record.pending || [] });
-        showImportPoints((record.points || []).map(function (p) { return p.text; }));
-        // This is the review, so the suggestions are open the first time (after an individual upload they start closed). The Import Notes stay
-        // closed until clicked.
-        if (!byId('import-suggestions').hidden) { setBarOpen('import-suggestions', true); }
+        // What was already decided stays in the record; the suggestions still open are found again from the page as it is now (a suggestion that has
+        // been applied no longer changes anything, so it does not show), and those the person dismissed are left out.
+        importRecord = {
+          source: record.source || '', importedAt: record.importedAt || '',
+          points: (record.points || []).map(function (p) { return { text: p.text }; }),
+          suggestions: (record.suggestions || []).filter(function (entry) { return entry.outcome && entry.outcome !== 'open'; }),
+          pending: record.pending || [], suppressed: (record.suppressed || []).slice(),
+          dismissedSuggestions: !!record.dismissedSuggestions, dismissedPoints: !!record.dismissedPoints
+        };
+        if (!importRecord.dismissedSuggestions) { showImportSuggestions({ suggestions: record.pending || [] }); }
+        if (!importRecord.dismissedPoints) { showImportPoints((record.points || []).map(function (p) { return p.text; })); }
+        // Both bars start closed (an accordion) and stay until the creator dismisses them or submits the page
       },
       refresh: function () { renderOwner(); updateSaveState(); },   // after "Acting as" changes: who may choose the owner, and whether Publish shows
       isDirty: function () { return byId('save-status').classList.contains('is-unsaved') && pageHasContent(); },

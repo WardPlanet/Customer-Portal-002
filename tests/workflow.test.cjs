@@ -809,3 +809,20 @@ test('a draft cannot be saved without a visibility, except an imported document 
   const page = W.createPage(team, draftText('Plain'), scott, t(1));
   assert.throws(() => W.saveDraft(page, 1, noVisibility, scott, t(2), team), (e) => e.code === 'visibility_required');
 });
+
+test('the import banners are dismissed for good once the page is submitted', () => {
+  const page = W.createPage(team, draftText('Imported page'), scott, t(1), '', { importing: true });
+  W.setImportRecord(page, { source: 'a.docx', importedAt: t(1), needsReview: true, points: [{ text: 'Check the dates' }], suggestions: [], pending: [{ action: 'remove', target: 'block 1', original: 'x', reason: 'r' }] }, scott, team, t(1));
+  W.markImportReviewed(page, scott, team, t(2));
+  assert.equal(page.importRecord.dismissedPoints, false);
+  // The creator dismisses one banner with its X: the choice is kept, and cannot be taken back by a later save
+  W.setImportRecord(page, { source: 'a.docx', importedAt: t(1), points: [{ text: 'Check the dates' }], suggestions: [], dismissedPoints: true, suppressed: ['remove|a|b'] }, scott, team, t(3));
+  assert.equal(page.importRecord.dismissedPoints, true);
+  assert.equal(page.importRecord.dismissedSuggestions, false);
+  assert.deepEqual(page.importRecord.suppressed, ['remove|a|b']);
+  W.setImportRecord(page, { source: 'a.docx', importedAt: t(1), points: [{ text: 'Check the dates' }], suggestions: [], dismissedPoints: false }, scott, team, t(4));
+  assert.equal(page.importRecord.dismissedPoints, true);
+  // Submitting ends the other one too
+  W.submit(page, 1, scott, team, t(5));
+  assert.equal(page.importRecord.dismissedSuggestions, true);
+});
