@@ -404,3 +404,6 @@ The 'resubmitted this' bar has an X like the other banners: it hides the list fo
 
 ## Approve (no changes needed) goes back to the library
 After approving an expiring or expired page with no changes, the person is taken back to the library, where the page reads Updated 'today' and is no longer expiring (it counts as an update: its 180 days restart).
+
+## A separate AI pass for capitalization and punctuation
+The main import prompt did many jobs and was patchy about style fixes. After it, suggestForResult now runs styleFixesFor: a narrow AI call that only fixes the capitalization/punctuation of the page title, headings and step titles (sentence case, no period, names and acronyms kept; the page text is given so names are recognised). Each fix is checked in code (same words in the same order, else dropped) and offered as an ordinary 'style' suggestion, which applies automatically. Targets another suggestion already covers are skipped. Tested with a stand-in AI (the real AI was not run).

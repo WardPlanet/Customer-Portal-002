@@ -5580,6 +5580,52 @@
     // The same suggestions (and flagged points) a single-document import gives, for a page already laid out: title and description to add,
     // copy to fix, leftovers to remove, sections to combine. The page itself is never changed. Resolves to { suggestions, review_notes }, or
     // { suggestions: [], review_notes: [] } when the AI cannot be reached (the batch still creates the draft).
+    // A separate, narrow AI pass for style: only the capitalization and punctuation of the page title, headings and step titles, with every word kept.
+    // What comes back is checked here (same words, in the same order) and offered as ordinary "style" suggestions, which are applied automatically.
+    async function styleFixesFor(page, existing) {
+      var sample = await getSample();
+      if (!sample) { return []; }
+      var items = [];
+      if (page.title) { items.push({ target: 'title', field: 'text', text: String(page.title) }); }
+      (page.blocks || []).forEach(function (block, index) {
+        if (block.type === 'header' && block.text) { items.push({ target: 'block ' + (index + 1), field: 'text', text: String(block.text) }); }
+        if (block.type === 'step' && block.title) { items.push({ target: 'block ' + (index + 1), field: 'title', text: String(block.title) }); }
+      });
+      // A target another suggestion already covers is left to that suggestion
+      items = items.filter(function (item) { return !existing.some(function (s) { return String(s && s.target || '').toLowerCase().replace(/\s+/g, ' ').trim() === item.target; }); });
+      if (!items.length) { return []; }
+      var context = (page.blocks || []).map(function (block) { return block.text || ''; }).join(' ').replace(/\s+/g, ' ').slice(0, 1800);
+      var prompt = [
+        'You fix ONLY the capitalization and punctuation of short headings. You never change a word.',
+        'Rules:',
+        '- Sentence case: capitalize the first word and proper nouns only, not Title Case. Keep product names, brand names, people, places and acronyms exactly as given (for example Google Analytics, GA4, Duda, HIPAA, Legwork). The page text below shows how names are written.',
+        '- No ALL CAPS for emphasis (an acronym stays in capitals).',
+        '- A heading or title does not end with a period. A question mark stays.',
+        '- Collapse double spaces and use plain quotation marks as the text already does.',
+        '- Keep every word, number, spelling and the word order exactly. If an item is already right, leave it out.',
+        'Reply with ONLY JSON: { "fixes": [ { "n": 1, "text": "the fixed heading" } ] }. n is the item number below. Use an empty array if nothing needs fixing.',
+        '',
+        'Items: ' + JSON.stringify(items.map(function (item, i) { return { n: i + 1, text: item.text }; })),
+        '',
+        'The page text, for the names: ' + context
+      ].join(NL);
+      var reply = await sample.json(prompt, { modelTier: 'default', skipStyleGuide: true });
+      var fixes = Array.isArray(reply && reply.fixes) ? reply.fixes : [];
+      function tokens(text) { return String(text || '').replace(/[*_\\]/g, '').split(/\s+/).map(function (t) { return t.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ''); }).filter(Boolean); }
+      var out = [];
+      fixes.forEach(function (fix) {
+        var item = fix && items[Number(fix.n) - 1];
+        var fixed = fix && typeof fix.text === 'string' ? fix.text.trim() : '';
+        if (!item || !fixed || fixed === item.text.trim()) { return; }
+        var before = tokens(item.text), after = tokens(fixed);
+        if (before.length !== after.length || !before.every(function (token, i) { return token === after[i]; })) { return; }   // a word changed: not a style fix
+        var suggestion = { action: 'replace', kind: 'style', target: item.target, original: item.text, reason: 'Capitalization and punctuation follow the style guide' };
+        suggestion[item.field] = fixed;
+        out.push(suggestion);
+      });
+      return out;
+    }
+
     async function suggestForResult(result) {
       var empty = { suggestions: [], review_notes: [], ok: false, error: '' };
       try {
@@ -5608,6 +5654,8 @@
           await addMissingOpeners(forOpeners, sample2);
           cleaned.suggestions = forOpeners.suggestions;
         }
+        // The AI's main pass does many jobs and is patchy about the small ones, so capitalization and punctuation in headings get a pass of their own
+        try { cleaned.suggestions = cleaned.suggestions.concat(await styleFixesFor(page, cleaned.suggestions)); } catch (styleError) { /* the other suggestions still stand */ }
         cleaned.ok = true;
         return cleaned;
       } catch (error) { empty.error = importErrorMessage(error); return empty; }
