@@ -4731,6 +4731,10 @@
       try {
         var result = aiMode === 'server' ? await importViaServer(file) : await importViaClaude(file, sample);
         await addMissingOpeners(result, sample);
+        // The same separate style pass as a batch import: capitalization and punctuation in the title, headings and step titles
+        try {
+          result.suggestions = (Array.isArray(result.suggestions) ? result.suggestions : []).concat(await styleFixesFor({ title: result.title, description: result.description, blocks: result.blocks || [] }, result.suggestions || []));
+        } catch (styleError) { /* the other suggestions still stand */ }
         applyDraft(importResultToSections(result));
         setStatus('Imported, not saved yet', false);
         importRecord = { source: result.source || file.name, importedAt: new Date().toISOString(), points: (result.review_notes || []).map(function (note) { return { text: note }; }), suggestions: [], pending: (result.suggestions || []).slice(0, 30), suppressed: [] };
